@@ -1,0 +1,122 @@
+{
+  "codigo": "3106200",
+  "municipio": "Belo Horizonte",
+  "status": "completo",
+  "atualizado_em": "2026-12-03",
+  "populacao": 2315560,
+  "area_km2": 331,
+  "densidade": 6995.6,
+  "empregos_formais": 1729215,
+  "renda_pessoa": 2749,
+  "superior": 32.9,
+  "alfabetizacao": 97.8,
+  "esgoto": 97.0,
+  "agua": 99.3,
+  "idade_mediana": 38,
+  "idhm": 0.81,
+  "desastres": 3,
+  "cobertura": {
+    "Floresta": 5.0,
+    "Cerrado e campos": 6.1,
+    "Pasto": 2.6,
+    "Cidade": 82.8
+  },
+  "economia": {
+    "Agropecuária": 0.0,
+    "Indústria": 17.5,
+    "Serviços": 68.6,
+    "Administração pública": 13.8
+  },
+  "fe": {
+    "Católicos": 53.1,
+    "Evangélicos": 27.3,
+    "Espíritas": 3.9,
+    "Matriz africana": 0.8,
+    "Sem religião": 9.8,
+    "Outras": 5.1
+  },
+  "colheita": {
+    "Leite": 886000,
+    "Alface": 154000,
+    "Ovos de galinha": 74000
+  },
+  "universidades": {
+    "PUC Minas": 41876,
+    "UEMG": 20325,
+    "Universidade Fumec": 3706
+  },
+  "energia_mw": {
+    "Contagem": 19,
+    "Ativas Data Center": 4,
+    "Horizonte Têxtil": 3,
+    "Vilma Alimentos": 3,
+    "Hospital Mater Dei - Contorno I": 2,
+    "Hospital Mater Dei - Contorno II": 2,
+    "BH - Santa Efigênia": 2,
+    "Espírito Santo": 1,
+    "Central Mineirão": 1
+  },
+  "maravilhas": [
+    "UFMG",
+    "Conjunto Arquitetônico da Pampulha"
+  ],
+  "ocupacoes": [
+    [
+      "Educação",
+      305100,
+      17.6,
+      2.7
+    ],
+    [
+      "Serviços administrativos",
+      239800,
+      13.9,
+      1.3
+    ],
+    [
+      "Comércio",
+      221600,
+      12.8,
+      null
+    ],
+    [
+      "Administração pública",
+      191900,
+      11.1,
+      null
+    ],
+    [
+      "Construção",
+      140800,
+      8.1,
+      1.7
+    ],
+    [
+      "Saúde",
+      129300,
+      7.5,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      111100,
+      6.4,
+      1.5
+    ],
+    [
+      "Hotéis e restaurantes",
+      63400,
+      3.7,
+      null
+    ]
+  ],
+  "producao_bilhoes": 16.1,
+  "ouro_bilhoes": 130.2,
+  "ciencia_mil": 173.1,
+  "energia_total_mw": 38,
+  "cultura_mil": 14.2,
+  "comida_milhoes": 4.4,
+  "pib_per_capita": 56227,
+  "recursos_cfem": "Areia de fundição — R$ 3.236",
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais."
+}

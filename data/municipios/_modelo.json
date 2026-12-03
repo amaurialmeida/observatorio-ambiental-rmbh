@@ -1,0 +1,51 @@
+{
+  "codigo": "0000000",
+  "municipio": "Nome do município",
+  "status": "parcial",
+  "atualizado_em": "AAAA-MM-DD",
+  "populacao": 0,
+  "area_km2": 0,
+  "densidade": 0,
+  "producao_bilhoes": 0,
+  "ouro_bilhoes": 0,
+  "ciencia_mil": 0,
+  "energia_total_mw": 0,
+  "cultura_mil": 0,
+  "comida_milhoes": 0,
+  "maravilhas": [
+    "Nome"
+  ],
+  "colheita": {
+    "Produto": 0
+  },
+  "universidades": {
+    "Instituição": 0
+  },
+  "energia_mw": {
+    "Instalação": 0
+  },
+  "empregos_formais": 0,
+  "ocupacoes": [
+    [
+      "Setor",
+      0,
+      0.0,
+      null
+    ]
+  ],
+  "renda_pessoa": 0,
+  "superior": 0.0,
+  "alfabetizacao": 0.0,
+  "esgoto": 0.0,
+  "agua": 0.0,
+  "idhm": 0.0,
+  "cobertura": {
+    "Floresta": 0.0,
+    "Cidade": 0.0
+  },
+  "economia": {
+    "Serviços": 0.0
+  },
+  "recursos_cfem": "",
+  "fonte": "De onde vieram os números e os anos-base"
+}
