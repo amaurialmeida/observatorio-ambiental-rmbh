@@ -395,17 +395,19 @@ def extrair_codigo_feature(feature):
 @st.cache_data(ttl=2592000, show_spinner=False)
 def carregar_malhas_rmbh():
     geometrias = gpd.GeoDataFrame(
-    [
-        {
-            "codigo": item["codigo"],
-            "municipio": item["municipio"],
-            "geometry": shape(item["geometry"])
-        }
-        for item in linhas
-    ],
-    geometry="geometry",
-    crs=DISPLAY_CRS
-)
+        [
+            {
+                "codigo": item["codigo"],
+                "municipio": item["municipio"],
+                "geometry": shape(item["geometry"])
+            }
+            for item in linhas
+        ],
+        geometry="geometry",
+        crs=DISPLAY_CRS
+    )
+
+    return geometrias
     """
     Busca as geometrias municipais na API de malhas do IBGE.
     Primeiro tenta obter os municípios de MG em uma consulta.
