@@ -1,7 +1,120 @@
 {
   "codigo": "3132206",
   "municipio": "Itaguara",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 13846,
+  "area_km2": 410,
+  "densidade": 33.8,
+  "empregos_formais": 4360,
+  "renda_pessoa": 1430,
+  "superior": 12.1,
+  "alfabetizacao": 94.6,
+  "esgoto": 78.9,
+  "agua": 79.2,
+  "idade_mediana": 38,
+  "idhm": 0.691,
+  "desastres": 2,
+  "cobertura": {
+    "Floresta": 21.3,
+    "Cerrado e campos": 4.4,
+    "Pasto": 63.4,
+    "Silvicultura": 2.3
+  },
+  "economia": {
+    "Agropecuária": 8.7,
+    "Indústria": 24.6,
+    "Serviços": 47,
+    "Administração pública": 19.7
+  },
+  "fe": {
+    "Católicos": 76.3,
+    "Evangélicos": 17.2,
+    "Espíritas": 2.3,
+    "Matriz africana": 0.6,
+    "Sem religião": 2.3,
+    "Outras": 1.2
+  },
+  "colheita": {
+    "Leite": 58400000,
+    "Cana-de-açúcar": 5500000,
+    "Soja": 3700000,
+    "Carvão vegetal": 2400000,
+    "Milho": 1500000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Comércio",
+      1163,
+      26.7,
+      1.3
+    ],
+    [
+      "Indústria de transformação",
+      1112,
+      25.5,
+      2
+    ],
+    [
+      "Administração pública",
+      455,
+      10.4,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      443,
+      10.2,
+      2.1
+    ],
+    [
+      "Saúde",
+      225,
+      5.2,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      141,
+      3.2,
+      null
+    ],
+    [
+      "Água, esgoto e resíduos",
+      133,
+      3.1,
+      4.3
+    ],
+    [
+      "Serviços administrativos",
+      127,
+      2.9,
+      null
+    ]
+  ],
+  "pib_per_capita": 33657,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 31100000,
+    "producao_reais": 87500000,
+    "ouro_reais": 466000000,
+    "ciencia": 175,
+    "energia_mw": 0,
+    "cultura": 31
+  },
+  "mineracao_cfem": {
+    "substancia": "Areia",
+    "valor_reais": 5791
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
