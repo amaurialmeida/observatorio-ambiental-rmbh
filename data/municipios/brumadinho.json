@@ -1,0 +1,140 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-03",
+  "codigo": "3109006",
+  "municipio": "Brumadinho",
+  "populacao": 38915,
+  "area_km2": 641,
+  "densidade": 60.7,
+  "rendimentos": {
+    "comida_reais": 31000000.0,
+    "producao_reais": 2900000000.0,
+    "ouro_reais": 2800000000.0,
+    "ciencia": 496,
+    "energia_mw": 6,
+    "cultura": 676
+  },
+  "colheita": {
+    "Tangerina": 42600000.0,
+    "Alface": 13800000.0,
+    "Leite": 13500000.0,
+    "Laranja": 8600000.0,
+    "Chuchu": 1700000.0
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 112600000.0
+  },
+  "energia_mw": {
+    "Empresa de Mineração Esperança S A - EMESA": 3,
+    "Mineração Esperança": 3
+  },
+  "distritos": [
+    "Mina",
+    "Arena Cultural",
+    "Sede do Governo"
+  ],
+  "empregos_formais": 14750,
+  "destaque_cidadaos": "1 em cada 5 trabalhadores com carteira de Brumadinho está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Administração pública",
+      3553,
+      24.1,
+      1.9
+    ],
+    [
+      "Indústria extrativa",
+      2745,
+      18.6,
+      45.7
+    ],
+    [
+      "Comércio",
+      1907,
+      12.9,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      892,
+      6,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      891,
+      6,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      792,
+      5.4,
+      1.4
+    ],
+    [
+      "Artes, cultura e esporte",
+      676,
+      4.6,
+      5.5
+    ],
+    [
+      "Indústria de transformação",
+      621,
+      4.2,
+      null
+    ]
+  ],
+  "renda_pessoa": 2128,
+  "superior": 20.9,
+  "alfabetizacao": 95.9,
+  "esgoto": 53.3,
+  "agua": 79.2,
+  "idade_mediana": 38,
+  "idhm": 0.747,
+  "indigenas": 0.3,
+  "quilombolas": 1.7,
+  "desastres": 3,
+  "fe": {
+    "Católicos": 66.8,
+    "Evangélicos": 20.7,
+    "Espíritas": 2.1,
+    "Matriz africana": 0.3,
+    "Sem religião": 6.1,
+    "Outras": 4.1
+  },
+  "cobertura": {
+    "Floresta": 39.3,
+    "Cerrado e campos": 13.2,
+    "Pasto": 32.6,
+    "Cidade": 1.9,
+    "Água": 1.5
+  },
+  "pib_per_capita": 73117,
+  "economia": {
+    "Agropecuária": 0.7,
+    "Indústria": 67.6,
+    "Serviços": 24.4,
+    "Administração pública": 7.3
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri em 03/12/2026). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}
