@@ -1,7 +1,121 @@
 {
   "codigo": "3133709",
   "municipio": "Itatiaiuçu",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 12966,
+  "area_km2": 294,
+  "densidade": 44.1,
+  "empregos_formais": 6036,
+  "renda_pessoa": 1308,
+  "superior": 8.3,
+  "alfabetizacao": 94.1,
+  "esgoto": 66.5,
+  "agua": 74.3,
+  "idade_mediana": 36,
+  "idhm": 0.677,
+  "desastres": 1,
+  "cobertura": {
+    "Floresta": 23.9,
+    "Cerrado e campos": 15.1,
+    "Pasto": 40.6,
+    "Silvicultura": 3.4,
+    "Cidade": 2.3
+  },
+  "economia": {
+    "Agropecuária": 0.5,
+    "Indústria": 80,
+    "Serviços": 18.3,
+    "Administração pública": 1.2
+  },
+  "fe": {
+    "Católicos": 70.2,
+    "Evangélicos": 21.8,
+    "Espíritas": 0.9,
+    "Matriz africana": 0.2,
+    "Sem religião": 4.5,
+    "Outras": 2.4
+  },
+  "colheita": {
+    "Leite": 6200000,
+    "Chuchu": 4500000,
+    "Pimentão": 1600000,
+    "Tomate": 1100000,
+    "Milho": 878000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Indústria extrativa",
+      2396,
+      39.7,
+      97.5
+    ],
+    [
+      "Administração pública",
+      891,
+      14.8,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      573,
+      9.5,
+      2
+    ],
+    [
+      "Comércio",
+      549,
+      9.1,
+      null
+    ],
+    [
+      "Construção",
+      439,
+      7.3,
+      1.6
+    ],
+    [
+      "Indústria de transformação",
+      375,
+      6.2,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      263,
+      4.4,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      194,
+      3.2,
+      null
+    ]
+  ],
+  "pib_per_capita": 187766,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 34300000,
+    "producao_reais": 5500000000,
+    "ouro_reais": 2400000000,
+    "ciencia": 79,
+    "energia_mw": 0,
+    "cultura": 23
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 108200000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
