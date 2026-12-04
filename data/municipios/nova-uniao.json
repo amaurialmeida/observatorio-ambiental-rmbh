@@ -1,7 +1,121 @@
 {
   "codigo": "3136603",
   "municipio": "Nova União",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 5909,
+  "area_km2": 172,
+  "densidade": 34.4,
+  "empregos_formais": 1024,
+  "renda_pessoa": 1219,
+  "superior": 9.8,
+  "alfabetizacao": 90.7,
+  "esgoto": 71.3,
+  "agua": 73.6,
+  "idade_mediana": 38,
+  "idhm": 0.662,
+  "desastres": 3,
+  "cobertura": {
+    "Floresta": 34.2,
+    "Cerrado e campos": 6.2,
+    "Pasto": 33.8,
+    "Silvicultura": 5,
+    "Cidade": 1
+  },
+  "economia": {
+    "Agropecuária": 19,
+    "Indústria": 8.4,
+    "Serviços": 41.2,
+    "Administração pública": 31.5
+  },
+  "fe": {
+    "Católicos": 68.5,
+    "Evangélicos": 28.1,
+    "Espíritas": 0.6,
+    "Matriz africana": 0.1,
+    "Sem religião": 1,
+    "Outras": 1.7
+  },
+  "colheita": {
+    "Banana": 63500000,
+    "Leite": 5000000,
+    "Alface": 435000,
+    "Cana-de-açúcar": 386000,
+    "Manga": 356000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Administração pública",
+      337,
+      32.9,
+      2.6
+    ],
+    [
+      "Comércio",
+      252,
+      24.6,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      112,
+      10.9,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      85,
+      8.3,
+      2.1
+    ],
+    [
+      "Indústria extrativa",
+      45,
+      4.4,
+      10.8
+    ],
+    [
+      "Construção",
+      34,
+      3.3,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      34,
+      3.3,
+      null
+    ],
+    [
+      "Agropecuária e pesca",
+      24,
+      2.3,
+      null
+    ]
+  ],
+  "pib_per_capita": 24892,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 18900000,
+    "producao_reais": 8300000,
+    "ouro_reais": 147100000,
+    "ciencia": 17,
+    "energia_mw": 0,
+    "cultura": 0
+  },
+  "mineracao_cfem": {
+    "substancia": "Filito",
+    "valor_reais": 78200
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
