@@ -1,7 +1,121 @@
 {
   "codigo": "3118601",
   "municipio": "Contagem",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 621863,
+  "area_km2": 195,
+  "densidade": 3189,
+  "empregos_formais": 267307,
+  "renda_pessoa": 1663,
+  "superior": 20.4,
+  "alfabetizacao": 97.3,
+  "esgoto": 94,
+  "agua": 99.3,
+  "idade_mediana": 36,
+  "idhm": 0.756,
+  "desastres": 3,
+  "cobertura": {
+    "Floresta": 15.3,
+    "Cerrado e campos": 4.3,
+    "Pasto": 14.3,
+    "Cidade": 55.9,
+    "Água": 1.7
+  },
+  "economia": {
+    "Agropecuária": 0,
+    "Indústria": 30.8,
+    "Serviços": 59.1,
+    "Administração pública": 10.1
+  },
+  "fe": {
+    "Católicos": 48.6,
+    "Evangélicos": 35.8,
+    "Espíritas": 2.1,
+    "Matriz africana": 0.5,
+    "Sem religião": 8.2,
+    "Outras": 4.7
+  },
+  "colheita": {
+    "Leite": 2900000,
+    "Alface": 378000,
+    "Ovos de galinha": 119000,
+    "Banana": 30000,
+    "Milho": 9000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Comércio",
+      81400,
+      30.5,
+      1.5
+    ],
+    [
+      "Indústria de transformação",
+      52100,
+      19.5,
+      1.5
+    ],
+    [
+      "Transporte e armazenagem",
+      27100,
+      10.1,
+      2.1
+    ],
+    [
+      "Serviços administrativos",
+      26500,
+      9.9,
+      null
+    ],
+    [
+      "Administração pública",
+      13100,
+      4.9,
+      null
+    ],
+    [
+      "Outros serviços",
+      11400,
+      4.3,
+      1.8
+    ],
+    [
+      "Saúde",
+      9676,
+      3.6,
+      null
+    ],
+    [
+      "Construção",
+      9046,
+      3.4,
+      null
+    ]
+  ],
+  "pib_per_capita": 72512,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 3100000,
+    "producao_reais": 9100000000,
+    "ouro_reais": 45100000000,
+    "ciencia": 11600,
+    "energia_mw": 0,
+    "cultura": 1541
+  },
+  "mineracao_cfem": {
+    "substancia": "Granito",
+    "valor_reais": 1800000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
