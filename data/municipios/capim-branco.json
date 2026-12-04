@@ -1,7 +1,121 @@
 {
   "codigo": "3112505",
   "municipio": "Capim Branco",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 10663,
+  "area_km2": 95,
+  "densidade": 112.2,
+  "empregos_formais": 1490,
+  "renda_pessoa": 1307,
+  "superior": 12.9,
+  "alfabetizacao": 95,
+  "esgoto": 32.9,
+  "agua": 93.6,
+  "idade_mediana": 37,
+  "idhm": 0.695,
+  "desastres": 1,
+  "cobertura": {
+    "Floresta": 18.8,
+    "Pasto": 63.2,
+    "Lavoura": 1.1,
+    "Silvicultura": 1.1,
+    "Cidade": 5.1
+  },
+  "economia": {
+    "Agropecuária": 3.3,
+    "Indústria": 16.9,
+    "Serviços": 42.2,
+    "Administração pública": 37.7
+  },
+  "fe": {
+    "Católicos": 60.4,
+    "Evangélicos": 31.6,
+    "Espíritas": 1.4,
+    "Matriz africana": 0.2,
+    "Sem religião": 4.5,
+    "Outras": 1.9
+  },
+  "colheita": {
+    "Leite": 2200000,
+    "Tomate": 1300000,
+    "Alho": 1100000,
+    "Alface": 620000,
+    "Cenoura": 224000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Administração pública",
+      436,
+      29.3,
+      2.3
+    ],
+    [
+      "Comércio",
+      304,
+      20.4,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      199,
+      13.4,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      101,
+      6.8,
+      null
+    ],
+    [
+      "Construção",
+      81,
+      5.4,
+      null
+    ],
+    [
+      "Saúde",
+      60,
+      4,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      58,
+      3.9,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      52,
+      3.5,
+      null
+    ]
+  ],
+  "pib_per_capita": 16836,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 3800000,
+    "producao_reais": 19500000,
+    "ouro_reais": 179500000,
+    "ciencia": 65,
+    "energia_mw": 0,
+    "cultura": 28
+  },
+  "mineracao_cfem": {
+    "substancia": "Areia",
+    "valor_reais": 12
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
