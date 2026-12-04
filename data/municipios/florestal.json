@@ -1,7 +1,120 @@
 {
   "codigo": "3126000",
   "municipio": "Florestal",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 8045,
+  "area_km2": 195,
+  "densidade": 41.3,
+  "empregos_formais": 1626,
+  "renda_pessoa": 1858,
+  "superior": 20.6,
+  "alfabetizacao": 96.2,
+  "esgoto": 80.8,
+  "agua": 81.3,
+  "idade_mediana": 39,
+  "idhm": 0.724,
+  "desastres": 2,
+  "cobertura": {
+    "Floresta": 34.3,
+    "Pasto": 54.4,
+    "Cidade": 1.6,
+    "Água": 1.2
+  },
+  "economia": {
+    "Agropecuária": 12.9,
+    "Indústria": 10.2,
+    "Serviços": 46.5,
+    "Administração pública": 30.4
+  },
+  "fe": {
+    "Católicos": 70.6,
+    "Evangélicos": 19,
+    "Espíritas": 2.3,
+    "Matriz africana": 0.3,
+    "Sem religião": 5.4,
+    "Outras": 2.4
+  },
+  "colheita": {
+    "Leite": 13000000,
+    "Tomate": 2100000,
+    "Mandioca": 1600000,
+    "Alface": 1200000,
+    "Pimentão": 710000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Comércio",
+      404,
+      24.8,
+      null
+    ],
+    [
+      "Administração pública",
+      346,
+      21.3,
+      1.7
+    ],
+    [
+      "Indústria de transformação",
+      210,
+      12.9,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      170,
+      10.5,
+      2.6
+    ],
+    [
+      "Agropecuária e pesca",
+      90,
+      5.5,
+      2.9
+    ],
+    [
+      "Saúde",
+      64,
+      3.9,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      58,
+      3.6,
+      null
+    ],
+    [
+      "Construção",
+      57,
+      3.5,
+      null
+    ]
+  ],
+  "pib_per_capita": 22736,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 16900000,
+    "producao_reais": 13300000,
+    "ouro_reais": 182900000,
+    "ciencia": 39,
+    "energia_mw": 0,
+    "cultura": 15
+  },
+  "mineracao_cfem": {
+    "substancia": "Areia",
+    "valor_reais": 1325
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
