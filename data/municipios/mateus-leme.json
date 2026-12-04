@@ -1,7 +1,121 @@
 {
-  "codigo": "3140703",
+  "codigo": "3140704",
   "municipio": "Mateus Leme",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 37841,
+  "area_km2": 302,
+  "densidade": 125.3,
+  "empregos_formais": 8933,
+  "renda_pessoa": 1176,
+  "superior": 11.6,
+  "alfabetizacao": 94.6,
+  "esgoto": 59.4,
+  "agua": 87.5,
+  "idade_mediana": 35,
+  "idhm": 0.704,
+  "desastres": 3,
+  "cobertura": {
+    "Floresta": 26.8,
+    "Cerrado e campos": 11,
+    "Pasto": 43.2,
+    "Cidade": 5.9,
+    "Água": 1.7
+  },
+  "economia": {
+    "Agropecuária": 3.3,
+    "Indústria": 44.6,
+    "Serviços": 35.9,
+    "Administração pública": 16.2
+  },
+  "fe": {
+    "Católicos": 55.5,
+    "Evangélicos": 33.5,
+    "Espíritas": 1.3,
+    "Matriz africana": 0.5,
+    "Sem religião": 4,
+    "Outras": 5.1
+  },
+  "colheita": {
+    "Leite": 30600000,
+    "Pimentão": 6500000,
+    "Tomate": 4100000,
+    "Milho verde": 3600000,
+    "Abóbora": 2400000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Indústria de transformação",
+      3204,
+      35.9,
+      2.8
+    ],
+    [
+      "Comércio",
+      1596,
+      17.9,
+      null
+    ],
+    [
+      "Administração pública",
+      1559,
+      17.5,
+      1.4
+    ],
+    [
+      "Saúde",
+      392,
+      4.4,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      360,
+      4,
+      null
+    ],
+    [
+      "Construção",
+      353,
+      4,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      237,
+      2.7,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      183,
+      2,
+      null
+    ]
+  ],
+  "pib_per_capita": 28963,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 32700000,
+    "producao_reais": 437400000,
+    "ouro_reais": 1100000000,
+    "ciencia": 223,
+    "energia_mw": 0,
+    "cultura": 50
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 9100000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
