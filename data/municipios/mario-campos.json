@@ -1,7 +1,120 @@
 {
-  "codigo": "3140158",
+  "codigo": "3140159",
   "municipio": "Mário Campos",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 15900,
+  "area_km2": 35,
+  "densidade": 454.3,
+  "empregos_formais": 2318,
+  "renda_pessoa": 1367,
+  "superior": 8.5,
+  "alfabetizacao": 95.2,
+  "esgoto": 52.3,
+  "agua": 93,
+  "idade_mediana": 33,
+  "idhm": 0.699,
+  "desastres": 3,
+  "cobertura": {
+    "Floresta": 31,
+    "Cerrado e campos": 12.6,
+    "Pasto": 20.4,
+    "Cidade": 14
+  },
+  "economia": {
+    "Agropecuária": 8.3,
+    "Indústria": 7.6,
+    "Serviços": 45.2,
+    "Administração pública": 38.8
+  },
+  "fe": {
+    "Católicos": 44.9,
+    "Evangélicos": 42.1,
+    "Espíritas": 0.8,
+    "Matriz africana": 0.5,
+    "Sem religião": 5.2,
+    "Outras": 6.6
+  },
+  "colheita": {
+    "Alface": 32500000,
+    "Ovos de galinha": 5300000,
+    "Chuchu": 3100000,
+    "Alho": 435000,
+    "Pimentão": 300000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Administração pública",
+      580,
+      25,
+      2
+    ],
+    [
+      "Comércio",
+      543,
+      23.4,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      322,
+      13.9,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      309,
+      13.3,
+      null
+    ],
+    [
+      "Construção",
+      95,
+      4.1,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      85,
+      3.7,
+      null
+    ],
+    [
+      "Água, esgoto e resíduos",
+      70,
+      3,
+      4.2
+    ],
+    [
+      "Hotéis e restaurantes",
+      61,
+      2.6,
+      null
+    ]
+  ],
+  "pib_per_capita": 15124,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 15300000,
+    "producao_reais": 13900000,
+    "ouro_reais": 240500000,
+    "ciencia": 87,
+    "energia_mw": 0,
+    "cultura": 28
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 267900
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
