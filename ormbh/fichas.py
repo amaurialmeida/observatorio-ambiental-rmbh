@@ -1,0 +1,239 @@
+"""Fichas municipais: leitura dos JSON em data/municipios/ e painel lateral de perfil.
+
+Cada município tem um arquivo `data/municipios/<slug>.json`. A ficha só mostra as seções
+que existirem no arquivo; o que não foi preenchido simplesmente não aparece (nada é estimado).
+Veja docs/FICHAS.md para o formato e `data/municipios/_modelo.json` para um arquivo em branco.
+"""
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from .config import MUNICIPIOS
+
+PASTA_FICHAS = Path(__file__).resolve().parent.parent / "data" / "municipios"
+
+STATUS_ROTULOS = {"completo": "Ficha completa", "parcial": "Ficha parcial", "aguardando": "Aguardando dados"}
+
+
+def slug(nome):
+    """'São José da Lapa' → 'sao-jose-da-lapa' (nome do arquivo da ficha)."""
+    texto = unicodedata.normalize("NFKD", str(nome)).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "-", texto.lower()).strip("-")
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def carregar_ficha(nome):
+    """Lê a ficha do município; devolve None se o arquivo não existir ou estiver inválido."""
+    caminho = PASTA_FICHAS / f"{slug(nome)}.json"
+    try:
+        return json.loads(caminho.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def contar_fichas():
+    """Quantas fichas há em cada status (para o indicador de progresso)."""
+    contagem = {"completo": 0, "parcial": 0, "aguardando": 0}
+    for nome in MUNICIPIOS.values():
+        ficha = carregar_ficha(nome) or {}
+        status = ficha.get("status", "aguardando")
+        contagem[status if status in contagem else "aguardando"] += 1
+    return contagem
+
+
+def _fmt_int(valor):
+    return f"{valor:,.0f}".replace(",", ".") if pd.notna(valor) else "—"
+
+
+def _num_br(x, casas=1):
+    """12.5 → '12,5'; 3.0 → '3' (vírgula decimal, ponto de milhar)."""
+    texto = f"{x:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return texto[:-2] if casas and texto.endswith(",0" * 1) and casas == 1 else texto
+
+
+def _brl_curto(v):
+    """R$ 2,9 bi · R$ 24,1 mi · R$ 239 mil · R$ 3.236."""
+    if v >= 1e9:
+        return f"R$ {_num_br(v / 1e9)} bi"
+    if v >= 1e6:
+        return f"R$ {_num_br(v / 1e6)} mi"
+    if v >= 1e4:
+        return f"R$ {_num_br(v / 1e3, 0 if v >= 1e5 else 1)} mil"
+    return f"R$ {_fmt_int(v)}"
+
+
+def _cont_curto(v):
+    """Contagens: 25 · 6.985 · 173,1 mil."""
+    return f"{_num_br(v / 1e3)} mil" if v >= 1e4 else _fmt_int(v)
+
+
+def _tem(ficha, *chaves):
+    return any(ficha.get(c) not in (None, "", [], {}) for c in chaves)
+
+
+def _metricas(pares):
+    """Mostra métricas em 2 colunas, só as que têm valor. pares = [(rótulo, texto_ou_None)]."""
+    pares = [(r, v) for r, v in pares if v is not None]
+    for i in range(0, len(pares), 2):
+        colunas = st.columns(2)
+        for coluna, (rotulo, valor) in zip(colunas, pares[i:i + 2]):
+            coluna.metric(rotulo, valor)
+
+
+def _linha_br(rotulo, valor, texto_valor, ref, texto_ref, menor_e_melhor=False):
+    """Linha 'rótulo · valor ▲/▼ BR referência' (verde = melhor que o Brasil)."""
+    seta = ""
+    if ref is not None and valor is not None:
+        acima = valor > ref
+        bom = (not acima) if menor_e_melhor else acima
+        cor = "#2e7d32" if bom else "#c0392b"
+        seta = f" <span style='color:{cor};font-size:.85em'>{'▲' if acima else '▼'} BR {texto_ref}</span>"
+    st.markdown(f"{rotulo}: **{texto_valor}**{seta}", unsafe_allow_html=True)
+
+
+CORES_COBERTURA = {"Floresta": "#2d7a4f", "Cerrado e campos": "#a9b857", "Pasto": "#e5cf85", "Lavoura": "#f0a04b",
+                   "Silvicultura": "#8a6aa8", "Cidade": "#d9534f", "Água": "#4a90c8"}
+CORES_FE = {"Católicos": "#8470c0", "Evangélicos": "#c76a97", "Espíritas": "#4a7fc6", "Matriz africana": "#3aa9a0",
+            "Sem religião": "#b8c0bb", "Outras": "#5a6870"}
+
+
+def _barra_empilhada(dados, cores, titulo):
+    df = pd.DataFrame({"Classe": list(dados.keys()), "Valor": list(dados.values())})
+    df["Linha"] = titulo
+    fig = px.bar(df, x="Valor", y="Linha", color="Classe", orientation="h", barmode="stack",
+                 color_discrete_map=cores, text="Valor")
+    fig.update_traces(texttemplate="%{text}%", textposition="inside", insidetextanchor="middle")
+    fig.update_layout(height=150, margin=dict(l=0, r=0, t=5, b=0), yaxis_title=None, xaxis_title=None,
+                      yaxis=dict(showticklabels=False), legend=dict(orientation="h", y=-0.3, title=None))
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def _bloco_ibge(nome, dados_ibge):
+    linha = dados_ibge[dados_ibge["municipio"] == nome]
+    if linha.empty:
+        return
+    reg = linha.iloc[0]
+    st.markdown("#### Indicadores IBGE disponíveis")
+    st.metric("População · Censo 2022", _fmt_int(reg.get("populacao_2022", np.nan)))
+    pib = reg.get("pib_total_mil_reais", np.nan)
+    st.metric("PIB · 2023", f"R$ {_fmt_int(pib)} mil" if pd.notna(pib) else "Indisponível")
+    for rotulo, campo in [("Agropecuária", "vab_agropecuaria_mil_reais"), ("Indústria", "vab_industria_mil_reais"),
+                          ("Serviços", "vab_servicos_mil_reais"), ("Administração pública", "vab_administracao_mil_reais")]:
+        valor = reg.get(campo, np.nan)
+        st.write(f"{rotulo}: **R$ {_fmt_int(valor)} mil**" if pd.notna(valor) else f"{rotulo}: —")
+
+
+def exibir_perfil_municipal(nome, dados_ibge):
+    """Painel lateral de perfil municipal; mostra só dados disponíveis."""
+    st.markdown(f"<div class='profile-kicker'>★ MUNICÍPIO · MINAS GERAIS</div><div class='profile-name'>{nome}</div>",
+                unsafe_allow_html=True)
+    ficha = carregar_ficha(nome) or {}
+    status = ficha.get("status", "aguardando")
+
+    if status == "aguardando" or not ficha:
+        st.info("A ficha detalhada deste município ainda está sendo preenchida. "
+                "Nenhum indicador foi estimado ou inventado para esta ficha.")
+        _bloco_ibge(nome, dados_ibge)
+        return
+
+    anos = ficha.get("anos", {})
+    br = ficha.get("referencia_br", {})
+
+    if _tem(ficha, "populacao"):
+        partes = [f"**{_fmt_int(ficha['populacao'])} habitantes**"]
+        if _tem(ficha, "area_km2"):
+            partes.append(f"{_fmt_int(ficha['area_km2'])} km²")
+        if _tem(ficha, "densidade"):
+            partes.append(f"{_num_br(ficha['densidade'])}/km²")
+        st.markdown(" · ".join(partes))
+    st.caption(f"{STATUS_ROTULOS.get(status, status)} · indicadores com anos-base distintos")
+
+    r = ficha.get("rendimentos", {})
+    _metricas([
+        ("Comida", _brl_curto(r["comida_reais"]) if "comida_reais" in r else None),
+        ("Produção", _brl_curto(r["producao_reais"]) if "producao_reais" in r else None),
+        ("Ouro", _brl_curto(r["ouro_reais"]) if "ouro_reais" in r else None),
+        ("Ciência", _cont_curto(r["ciencia"]) if "ciencia" in r else None),
+        ("Energia", f"{_fmt_int(r['energia_mw'])} MW" if "energia_mw" in r else None),
+        ("Cultura", _cont_curto(r["cultura"]) if "cultura" in r else None),
+    ])
+
+    if _tem(ficha, "colheita"):
+        st.markdown(f"#### Colheita · valor da produção {anos.get('colheita', '')}")
+        for produto, valor in ficha["colheita"].items():
+            st.write(f"{produto}: **{_brl_curto(valor)}**")
+    if _tem(ficha, "mineracao_cfem", "energia_mw", "universidades"):
+        st.markdown("#### Recursos e infraestrutura")
+        cfem = ficha.get("mineracao_cfem")
+        if cfem:
+            st.write(f"⛏️ Mineração (CFEM) · {cfem['substancia']}: **{_brl_curto(cfem['valor_reais'])}**")
+        for unidade, mw in (ficha.get("energia_mw") or {}).items():
+            st.write(f"⚡ {unidade}: **{_fmt_int(mw)} MW**")
+        for instituicao, matriculas in (ficha.get("universidades") or {}).items():
+            st.write(f"🎓 {instituicao}: **{_fmt_int(matriculas)} matrículas**")
+    if _tem(ficha, "distritos"):
+        st.markdown("#### Distritos · onde o município se especializou")
+        st.write(" · ".join(ficha["distritos"]))
+    if _tem(ficha, "maravilhas"):
+        st.markdown("#### Maravilhas")
+        st.write(" · ".join(ficha["maravilhas"]))
+    if _tem(ficha, "empregos_formais", "ocupacoes"):
+        st.markdown(f"#### Cidadãos · empregos formais {anos.get('empregos', '')}")
+        if _tem(ficha, "empregos_formais"):
+            st.metric("Empregos formais", _fmt_int(ficha["empregos_formais"]))
+        if _tem(ficha, "destaque_cidadaos"):
+            st.info(ficha["destaque_cidadaos"])
+        if _tem(ficha, "ocupacoes"):
+            ocup = pd.DataFrame(ficha["ocupacoes"], columns=["Setor", "Empregos", "Participação (%)", "× Brasil"])
+            st.dataframe(ocup, hide_index=True, use_container_width=True)
+    if _tem(ficha, "renda_pessoa", "superior", "alfabetizacao", "esgoto", "agua", "idhm", "idade_mediana"):
+        st.markdown("#### Comodidades")
+        if _tem(ficha, "renda_pessoa"):
+            _linha_br("Renda por pessoa", ficha["renda_pessoa"], f"R$ {_fmt_int(ficha['renda_pessoa'])}",
+                      br.get("renda_pessoa"), f"R$ {_fmt_int(br['renda_pessoa'])}" if "renda_pessoa" in br else "")
+        for rotulo, campo in [("Curso superior (25+)", "superior"), ("Alfabetização (15+)", "alfabetizacao"),
+                              ("Esgoto adequado", "esgoto"), ("Água da rede geral", "agua")]:
+            if _tem(ficha, campo):
+                _linha_br(rotulo, ficha[campo], f"{_num_br(ficha[campo])}%", br.get(campo),
+                          f"{_num_br(br[campo])}%" if campo in br else "")
+        if _tem(ficha, "idade_mediana"):
+            st.markdown(f"Idade mediana: **{ficha['idade_mediana']} anos**")
+        if _tem(ficha, "idhm"):
+            _linha_br(f"IDHM ({anos.get('idhm', 2010)})", ficha["idhm"], f"{ficha['idhm']:.3f}".replace(".", ","),
+                      br.get("idhm"), f"{br['idhm']:.3f}".replace(".", ",") if "idhm" in br else "")
+        for rotulo, campo in [("Indígenas", "indigenas"), ("Quilombolas", "quilombolas")]:
+            if ficha.get(campo) is not None:
+                st.markdown(f"{rotulo}: **{_num_br(ficha[campo])}%**")
+        if ficha.get("desastres") is not None:
+            _linha_br("Desastres reconhecidos", ficha["desastres"], str(ficha["desastres"]),
+                      br.get("desastres"), str(br["desastres"]) if "desastres" in br else "", menor_e_melhor=True)
+    if _tem(ficha, "fe"):
+        st.markdown(f"#### Fé · Censo {anos.get('fe', 2022)}")
+        _barra_empilhada(ficha["fe"], CORES_FE, "Fé")
+    if _tem(ficha, "cobertura"):
+        st.markdown(f"#### Cobertura do solo · MapBiomas {anos.get('cobertura', '')}")
+        _barra_empilhada(ficha["cobertura"], CORES_COBERTURA, "Solo")
+        if _tem(ficha, "floresta_perdida_pct"):
+            st.caption(f"Desde 1985, {_num_br(ficha['floresta_perdida_pct'])}% da floresta natural virou outra coisa.")
+    if _tem(ficha, "economia", "pib_per_capita"):
+        st.markdown(f"#### Economia · PIB {anos.get('pib', '')}")
+        if _tem(ficha, "pib_per_capita"):
+            _linha_br("PIB por habitante", ficha["pib_per_capita"], f"R$ {_fmt_int(ficha['pib_per_capita'])}",
+                      br.get("pib_per_capita"), f"R$ {_fmt_int(br['pib_per_capita'])}" if "pib_per_capita" in br else "")
+        if _tem(ficha, "economia"):
+            econ = pd.DataFrame({"Setor": list(ficha["economia"].keys()), "Participação (%)": list(ficha["economia"].values())})
+            fig = px.pie(econ, names="Setor", values="Participação (%)", hole=.55)
+            fig.update_layout(height=260, margin=dict(l=0, r=0, t=15, b=0))
+            st.plotly_chart(fig, use_container_width=True)
+    if _tem(ficha, "codigo"):
+        st.caption(f"Código IBGE {ficha['codigo']}")
+    if _tem(ficha, "fonte"):
+        st.caption(ficha["fonte"])
+    if status != "completo":
+        _bloco_ibge(nome, dados_ibge)
