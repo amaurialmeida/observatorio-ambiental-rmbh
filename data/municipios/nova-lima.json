@@ -1,7 +1,128 @@
 {
   "codigo": "3144805",
   "municipio": "Nova Lima",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 111697,
+  "area_km2": 430,
+  "densidade": 259.8,
+  "empregos_formais": 79921,
+  "renda_pessoa": 4300,
+  "superior": 36.1,
+  "alfabetizacao": 98,
+  "esgoto": 81.5,
+  "agua": 90.9,
+  "idade_mediana": 37,
+  "idhm": 0.813,
+  "desastres": 2,
+  "cobertura": {
+    "Floresta": 34.1,
+    "Cerrado e campos": 39.6,
+    "Pasto": 2.7,
+    "Cidade": 8.1,
+    "Água": 1.4
+  },
+  "economia": {
+    "Agropecuária": 0,
+    "Indústria": 70,
+    "Serviços": 26.2,
+    "Administração pública": 3.7
+  },
+  "fe": {
+    "Católicos": 62.3,
+    "Evangélicos": 22.4,
+    "Espíritas": 2.6,
+    "Matriz africana": 0.5,
+    "Sem religião": 7.6,
+    "Outras": 4.7
+  },
+  "colheita": {
+    "Carvão vegetal": 2600000,
+    "Alface": 620000,
+    "Leite": 237000,
+    "Lenha": 193000,
+    "Madeira em tora para outras finalidades": 188000
+  },
+  "universidades": {},
+  "energia_mw": {
+    "F": 4,
+    "E Nova": 3,
+    "Codorna": 2,
+    "G": 1,
+    "E": 1,
+    "D": 1
+  },
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Construção",
+      9735,
+      12.2,
+      2.6
+    ],
+    [
+      "Comércio",
+      9346,
+      11.7,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      9159,
+      11.5,
+      2.7
+    ],
+    [
+      "Indústria extrativa",
+      8120,
+      10.2,
+      25
+    ],
+    [
+      "Serviços administrativos",
+      6547,
+      8.2,
+      null
+    ],
+    [
+      "Saúde",
+      6172,
+      7.7,
+      null
+    ],
+    [
+      "Administração pública",
+      4794,
+      6,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      4469,
+      5.6,
+      null
+    ]
+  ],
+  "pib_per_capita": 111440,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 3300000,
+    "producao_reais": 13900000000,
+    "ouro_reais": 12400000000,
+    "ciencia": 12200,
+    "energia_mw": 13,
+    "cultura": 1061
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 302400000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
