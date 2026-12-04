@@ -1,7 +1,124 @@
 {
-  "codigo": "3141107",
+  "codigo": "3141108",
   "municipio": "Matozinhos",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 37618,
+  "area_km2": 252,
+  "densidade": 149.3,
+  "empregos_formais": 16677,
+  "renda_pessoa": 1233,
+  "superior": 13.2,
+  "alfabetizacao": 96,
+  "esgoto": 79.4,
+  "agua": 97.4,
+  "idade_mediana": 36,
+  "idhm": 0.731,
+  "desastres": 1,
+  "cobertura": {
+    "Floresta": 30.4,
+    "Cerrado e campos": 1.5,
+    "Pasto": 45.5,
+    "Lavoura": 4.6,
+    "Silvicultura": 4.7,
+    "Cidade": 5.1
+  },
+  "economia": {
+    "Agropecuária": 1,
+    "Indústria": 53.7,
+    "Serviços": 31.6,
+    "Administração pública": 13.8
+  },
+  "fe": {
+    "Católicos": 59.8,
+    "Evangélicos": 29.9,
+    "Espíritas": 1.3,
+    "Matriz africana": 0.4,
+    "Sem religião": 4.6,
+    "Outras": 4.1
+  },
+  "colheita": {
+    "Leite": 11200000,
+    "Carvão vegetal": 9400000,
+    "Milho": 3300000,
+    "Soja": 3200000,
+    "Madeira em tora para outras finalidades": 748000
+  },
+  "universidades": {},
+  "energia_mw": {
+    "COSIMAT": 2
+  },
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Indústria de transformação",
+      5553,
+      33.3,
+      2.6
+    ],
+    [
+      "Construção",
+      5326,
+      31.9,
+      6.8
+    ],
+    [
+      "Comércio",
+      1896,
+      11.4,
+      null
+    ],
+    [
+      "Administração pública",
+      1360,
+      8.2,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      509,
+      3.1,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      347,
+      2.1,
+      null
+    ],
+    [
+      "Saúde",
+      283,
+      1.7,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      280,
+      1.7,
+      null
+    ]
+  ],
+  "pib_per_capita": 50386,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 13200000,
+    "producao_reais": 702600000,
+    "ouro_reais": 1900000000,
+    "ciencia": 351,
+    "energia_mw": 2,
+    "cultura": 76
+  },
+  "mineracao_cfem": {
+    "substancia": "Calcário",
+    "valor_reais": 2600000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
