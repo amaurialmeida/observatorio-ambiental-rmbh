@@ -1,7 +1,120 @@
 {
   "codigo": "3129806",
   "municipio": "Ibirité",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 170537,
+  "area_km2": 72,
+  "densidade": 2368.6,
+  "empregos_formais": 24044,
+  "renda_pessoa": 1185,
+  "superior": 8.9,
+  "alfabetizacao": 95.8,
+  "esgoto": 89.5,
+  "agua": 99.2,
+  "idade_mediana": 33,
+  "idhm": 0.704,
+  "desastres": 4,
+  "cobertura": {
+    "Floresta": 18,
+    "Cerrado e campos": 19,
+    "Pasto": 12.8,
+    "Silvicultura": 1.6,
+    "Cidade": 36.1
+  },
+  "economia": {
+    "Agropecuária": 0.1,
+    "Indústria": 40.4,
+    "Serviços": 30.6,
+    "Administração pública": 28.9
+  },
+  "fe": {
+    "Católicos": 42.5,
+    "Evangélicos": 42,
+    "Espíritas": 0.6,
+    "Matriz africana": 0.4,
+    "Sem religião": 8.1,
+    "Outras": 6.5
+  },
+  "colheita": {
+    "Chuchu": 6800000,
+    "Leite": 761000,
+    "Alface": 240000,
+    "Tomate": 154000,
+    "Cebola": 113000
+  },
+  "universidades": {},
+  "energia_mw": {
+    "Ibirité (Aureliano Chaves)": 226
+  },
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Comércio",
+      4801,
+      20,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      4326,
+      18,
+      1.4
+    ],
+    [
+      "Administração pública",
+      4030,
+      16.8,
+      1.3
+    ],
+    [
+      "Construção",
+      2652,
+      11,
+      2.4
+    ],
+    [
+      "Saúde",
+      2438,
+      10.1,
+      1.4
+    ],
+    [
+      "Educação",
+      1254,
+      5.2,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      1146,
+      4.8,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      770,
+      3.2,
+      null
+    ]
+  ],
+  "pib_per_capita": 18973,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 2900000,
+    "producao_reais": 1200000000,
+    "ouro_reais": 3200000000,
+    "ciencia": 1039,
+    "energia_mw": 226,
+    "cultura": 185
+  },
+  "mineracao_cfem": null,
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
