@@ -1,7 +1,121 @@
 {
   "codigo": "3136652",
   "municipio": "Juatuba",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 30716,
+  "area_km2": 98,
+  "densidade": 313.4,
+  "empregos_formais": 11897,
+  "renda_pessoa": 1183,
+  "superior": 12.4,
+  "alfabetizacao": 94.9,
+  "esgoto": 43.8,
+  "agua": 96.7,
+  "idade_mediana": 34,
+  "idhm": 0.717,
+  "desastres": 3,
+  "cobertura": {
+    "Floresta": 20.9,
+    "Cerrado e campos": 11.9,
+    "Pasto": 36.3,
+    "Cidade": 19.2,
+    "Água": 3
+  },
+  "economia": {
+    "Agropecuária": 0.3,
+    "Indústria": 48.4,
+    "Serviços": 36.8,
+    "Administração pública": 14.5
+  },
+  "fe": {
+    "Católicos": 53.9,
+    "Evangélicos": 33.8,
+    "Espíritas": 0.9,
+    "Matriz africana": 0.4,
+    "Sem religião": 6.4,
+    "Outras": 4.6
+  },
+  "colheita": {
+    "Leite": 3600000,
+    "Milho": 1500000,
+    "Banana": 1500000,
+    "Tomate": 863000,
+    "Tangerina": 725000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Indústria de transformação",
+      4932,
+      41.5,
+      3.2
+    ],
+    [
+      "Serviços administrativos",
+      1979,
+      16.6,
+      1.6
+    ],
+    [
+      "Administração pública",
+      1257,
+      10.6,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      1230,
+      10.3,
+      2.2
+    ],
+    [
+      "Comércio",
+      1205,
+      10.1,
+      null
+    ],
+    [
+      "Construção",
+      298,
+      2.5,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      275,
+      2.3,
+      null
+    ],
+    [
+      "Outros serviços",
+      131,
+      1.1,
+      null
+    ]
+  ],
+  "pib_per_capita": 69161,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 4000000,
+    "producao_reais": 564200000,
+    "ouro_reais": 2100000000,
+    "ciencia": 150,
+    "energia_mw": 0,
+    "cultura": 47
+  },
+  "mineracao_cfem": {
+    "substancia": "Água mineral",
+    "valor_reais": 96800
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
