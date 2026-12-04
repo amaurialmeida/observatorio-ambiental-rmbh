@@ -1,7 +1,122 @@
 {
   "codigo": "3149309",
   "municipio": "Pedro Leopoldo",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 62580,
+  "area_km2": 293,
+  "densidade": 213.6,
+  "empregos_formais": 23012,
+  "renda_pessoa": 1581,
+  "superior": 17.4,
+  "alfabetizacao": 96.4,
+  "esgoto": 76,
+  "agua": 94,
+  "idade_mediana": 37,
+  "idhm": 0.757,
+  "desastres": 2,
+  "cobertura": {
+    "Floresta": 29.8,
+    "Cerrado e campos": 1.3,
+    "Pasto": 46.9,
+    "Cidade": 7
+  },
+  "economia": {
+    "Agropecuária": 0.7,
+    "Indústria": 40.1,
+    "Serviços": 40.3,
+    "Administração pública": 18.9
+  },
+  "fe": {
+    "Católicos": 57.2,
+    "Evangélicos": 28.6,
+    "Espíritas": 4.6,
+    "Matriz africana": 0.4,
+    "Sem religião": 3.8,
+    "Outras": 5.5
+  },
+  "colheita": {
+    "Leite": 12600000,
+    "Alface": 819000,
+    "Abacate": 313000,
+    "Abóbora": 242000,
+    "Repolho": 218000
+  },
+  "universidades": {},
+  "energia_mw": {
+    "Precon Minas Gerais PL": 2
+  },
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Indústria de transformação",
+      6776,
+      29.4,
+      2.3
+    ],
+    [
+      "Comércio",
+      3580,
+      15.6,
+      null
+    ],
+    [
+      "Administração pública",
+      2275,
+      9.9,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      2116,
+      9.2,
+      2.2
+    ],
+    [
+      "Serviços administrativos",
+      2073,
+      9,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      1226,
+      5.3,
+      null
+    ],
+    [
+      "Construção",
+      947,
+      4.1,
+      null
+    ],
+    [
+      "Saúde",
+      792,
+      3.4,
+      null
+    ]
+  ],
+  "pib_per_capita": 40179,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 12300000,
+    "producao_reais": 681100000,
+    "ouro_reais": 2500000000,
+    "ciencia": 2329,
+    "energia_mw": 2,
+    "cultura": 138
+  },
+  "mineracao_cfem": {
+    "substancia": "Calcário",
+    "valor_reais": 4200000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
