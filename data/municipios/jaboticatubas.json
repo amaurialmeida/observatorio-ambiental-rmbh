@@ -1,7 +1,125 @@
 {
   "codigo": "3134608",
   "municipio": "Jaboticatubas",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 20406,
+  "area_km2": 1115,
+  "densidade": 18.3,
+  "empregos_formais": 3420,
+  "renda_pessoa": 1322,
+  "superior": 12.4,
+  "alfabetizacao": 92.9,
+  "esgoto": 35.9,
+  "agua": 62.1,
+  "idade_mediana": 40,
+  "idhm": 0.681,
+  "desastres": 4,
+  "cobertura": {
+    "Floresta": 22.9,
+    "Cerrado e campos": 21.7,
+    "Pasto": 28.3,
+    "Cidade": 1.5
+  },
+  "economia": {
+    "Agropecuária": 7,
+    "Indústria": 6,
+    "Serviços": 52.1,
+    "Administração pública": 34.9
+  },
+  "fe": {
+    "Católicos": 66.6,
+    "Evangélicos": 25.9,
+    "Espíritas": 1,
+    "Matriz africana": 0.3,
+    "Sem religião": 4.2,
+    "Outras": 1.9
+  },
+  "colheita": {
+    "Leite": 14100000,
+    "Tomate": 3500000,
+    "Laranja": 3000000,
+    "Banana": 2500000,
+    "Manga": 1800000
+  },
+  "universidades": {},
+  "energia_mw": {
+    "Pedro Leopoldo 1": 45,
+    "Pedro Leopoldo 2": 45
+  },
+  "maravilhas": [
+    "Parque Nacional da Serra do Cipó"
+  ],
+  "ocupacoes": [
+    [
+      "Comércio",
+      958,
+      28,
+      1.4
+    ],
+    [
+      "Administração pública",
+      467,
+      13.7,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      331,
+      9.7,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      287,
+      8.4,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      262,
+      7.7,
+      1.9
+    ],
+    [
+      "Transporte e armazenagem",
+      195,
+      5.7,
+      null
+    ],
+    [
+      "Outros serviços",
+      174,
+      5.1,
+      2.2
+    ],
+    [
+      "Saúde",
+      149,
+      4.4,
+      null
+    ]
+  ],
+  "pib_per_capita": 18318,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 19400000,
+    "producao_reais": 16600000,
+    "ouro_reais": 373800000,
+    "ciencia": 93,
+    "energia_mw": 90,
+    "cultura": 34
+  },
+  "mineracao_cfem": {
+    "substancia": "Quartzo",
+    "valor_reais": 70500
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
