@@ -1,7 +1,121 @@
 {
   "codigo": "3130101",
   "municipio": "Igarapé",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 45847,
+  "area_km2": 111,
+  "densidade": 413,
+  "empregos_formais": 11783,
+  "renda_pessoa": 1435,
+  "superior": 14,
+  "alfabetizacao": 95.2,
+  "esgoto": 57.7,
+  "agua": 95.1,
+  "idade_mediana": 34,
+  "idhm": 0.698,
+  "desastres": 1,
+  "cobertura": {
+    "Floresta": 17.6,
+    "Cerrado e campos": 12.6,
+    "Pasto": 33.6,
+    "Cidade": 17.3,
+    "Água": 1.3
+  },
+  "economia": {
+    "Agropecuária": 10.1,
+    "Indústria": 20.2,
+    "Serviços": 44.1,
+    "Administração pública": 25.6
+  },
+  "fe": {
+    "Católicos": 45.3,
+    "Evangélicos": 38.2,
+    "Espíritas": 1.3,
+    "Matriz africana": 0.3,
+    "Sem religião": 9.6,
+    "Outras": 5.3
+  },
+  "colheita": {
+    "Tomate": 6800000,
+    "Pimentão": 5800000,
+    "Leite": 5400000,
+    "Chuchu": 3200000,
+    "Abóbora": 2700000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Comércio",
+      3096,
+      26.3,
+      1.3
+    ],
+    [
+      "Indústria de transformação",
+      1871,
+      15.9,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      1770,
+      15,
+      3.2
+    ],
+    [
+      "Administração pública",
+      1384,
+      11.7,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      802,
+      6.8,
+      null
+    ],
+    [
+      "Saúde",
+      581,
+      4.9,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      426,
+      3.6,
+      null
+    ],
+    [
+      "Construção",
+      414,
+      3.5,
+      null
+    ]
+  ],
+  "pib_per_capita": 30576,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 88000000,
+    "producao_reais": 176900000,
+    "ouro_reais": 1400000000,
+    "ciencia": 349,
+    "energia_mw": 0,
+    "cultura": 84
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 6600000
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
