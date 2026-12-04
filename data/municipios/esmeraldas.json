@@ -1,7 +1,120 @@
 {
   "codigo": "3124104",
   "municipio": "Esmeraldas",
-  "status": "aguardando",
-  "atualizado_em": null,
-  "fonte": null
+  "status": "completo",
+  "atualizado_em": "2026-12-04",
+  "populacao": 85598,
+  "area_km2": 910,
+  "densidade": 94.1,
+  "empregos_formais": 10366,
+  "renda_pessoa": 1207,
+  "superior": 9.4,
+  "alfabetizacao": 94.8,
+  "esgoto": 21.5,
+  "agua": 84.5,
+  "idade_mediana": 33,
+  "idhm": 0.671,
+  "desastres": 2,
+  "cobertura": {
+    "Floresta": 27.5,
+    "Cerrado e campos": 7.5,
+    "Pasto": 51.2,
+    "Cidade": 3.8
+  },
+  "economia": {
+    "Agropecuária": 5.5,
+    "Indústria": 10.5,
+    "Serviços": 47.4,
+    "Administração pública": 36.5
+  },
+  "fe": {
+    "Católicos": 48.1,
+    "Evangélicos": 37,
+    "Espíritas": 1.3,
+    "Matriz africana": 0.4,
+    "Sem religião": 6.5,
+    "Outras": 6.8
+  },
+  "colheita": {
+    "Leite": 30200000,
+    "Ovos de galinha": 27300000,
+    "Café": 1900000,
+    "Carvão vegetal": 1700000,
+    "Tomate": 1100000
+  },
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [
+    [
+      "Comércio",
+      2716,
+      26.2,
+      null
+    ],
+    [
+      "Administração pública",
+      2021,
+      19.5,
+      1.5
+    ],
+    [
+      "Indústria de transformação",
+      1125,
+      10.9,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      859,
+      8.3,
+      1.7
+    ],
+    [
+      "Serviços administrativos",
+      683,
+      6.6,
+      null
+    ],
+    [
+      "Construção",
+      521,
+      5,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      508,
+      4.9,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      319,
+      3.1,
+      null
+    ]
+  ],
+  "pib_per_capita": 15359,
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "rendimentos": {
+    "comida_reais": 49700000,
+    "producao_reais": 94700000,
+    "ouro_reais": 1300000000,
+    "ciencia": 440,
+    "energia_mw": 0,
+    "cultura": 159
+  },
+  "mineracao_cfem": {
+    "substancia": "Areia",
+    "valor_reais": 205200
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
 }
