@@ -1,0 +1,12 @@
+{
+  "municipio": "Taquaraçu de Minas",
+  "codigo": "3168309",
+  "campos": {
+    "populacao": {
+      "valor": 4224,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-05"
+    }
+  }
+}

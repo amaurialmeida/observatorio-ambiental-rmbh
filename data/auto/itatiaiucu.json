@@ -1,0 +1,12 @@
+{
+  "municipio": "Itatiaiuçu",
+  "codigo": "3133709",
+  "campos": {
+    "populacao": {
+      "valor": 12966,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-05"
+    }
+  }
+}

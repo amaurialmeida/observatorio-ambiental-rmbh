@@ -1,0 +1,12 @@
+{
+  "municipio": "Sarzedo",
+  "codigo": "3165537",
+  "campos": {
+    "populacao": {
+      "valor": 36844,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-05"
+    }
+  }
+}

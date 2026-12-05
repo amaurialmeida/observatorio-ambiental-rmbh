@@ -1,0 +1,12 @@
+{
+  "municipio": "Vespasiano",
+  "codigo": "3171204",
+  "campos": {
+    "populacao": {
+      "valor": 129246,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-05"
+    }
+  }
+}
