@@ -1,0 +1,135 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-05",
+  "codigo": "3154804",
+  "municipio": "Rio Acima",
+  "populacao": 10261,
+  "area_km2": 229,
+  "densidade": 44.8,
+  "rendimentos": {
+    "comida_reais": 772000.0,
+    "producao_reais": 270300000.0,
+    "ouro_reais": 260400000.0,
+    "ciencia": 387,
+    "energia_mw": 0,
+    "cultura": 32
+  },
+  "colheita": {
+    "Carvão vegetal": 1100000.0,
+    "Leite": 659000.0,
+    "Ovos de galinha": 226000.0,
+    "Madeira em tora para outras finalidades": 144000.0,
+    "Alface": 125000.0
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 17300000.0
+  },
+  "distritos": [
+    "Mina",
+    "Tecnopolo",
+    "Escritórios Técnicos",
+    "Sede do Governo"
+  ],
+  "empregos_formais": 2545,
+  "destaque_cidadaos": "1 em cada 14 trabalhadores com carteira de Rio Acima está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Administração pública",
+      626,
+      24.6,
+      1.9
+    ],
+    [
+      "Comércio",
+      410,
+      16.1,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      277,
+      10.9,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      220,
+      8.6,
+      2.1
+    ],
+    [
+      "Indústria extrativa",
+      177,
+      7,
+      17.1
+    ],
+    [
+      "Informação e comunicação",
+      167,
+      6.6,
+      2.6
+    ],
+    [
+      "Construção",
+      131,
+      5.1,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      116,
+      4.6,
+      null
+    ]
+  ],
+  "renda_pessoa": 1428,
+  "superior": 10.9,
+  "alfabetizacao": 95.4,
+  "esgoto": 81.1,
+  "agua": 87.7,
+  "idade_mediana": 36,
+  "idhm": 0.673,
+  "indigenas": 0.2,
+  "quilombolas": 0,
+  "desastres": 2,
+  "fe": {
+    "Católicos": 57.1,
+    "Evangélicos": 31.6,
+    "Espíritas": 1.1,
+    "Matriz africana": 0.2,
+    "Sem religião": 5.8,
+    "Outras": 4.2
+  },
+  "cobertura": {
+    "Floresta": 44.4,
+    "Cerrado e campos": 47.2,
+    "Pasto": 2.8
+  },
+  "pib_per_capita": 25374,
+  "economia": {
+    "Agropecuária": 0.2,
+    "Indústria": 58.6,
+    "Serviços": 25.8,
+    "Administração pública": 15.4
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri em 05/12/2026). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}

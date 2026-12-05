@@ -1,0 +1,140 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-05",
+  "codigo": "3156700",
+  "municipio": "Sabará",
+  "populacao": 129380,
+  "area_km2": 302,
+  "densidade": 428.4,
+  "rendimentos": {
+    "comida_reais": 3200000.0,
+    "producao_reais": 1800000000.0,
+    "ouro_reais": 3800000000.0,
+    "ciencia": 646,
+    "energia_mw": 12,
+    "cultura": 251
+  },
+  "colheita": {
+    "Banana": 4800000.0,
+    "Leite": 2400000.0,
+    "Alface": 563000.0,
+    "Tomate": 515000.0,
+    "Ovos de galinha": 453000.0
+  },
+  "mineracao_cfem": {
+    "substancia": "Ouro",
+    "valor_reais": 77200000.0
+  },
+  "energia_mw": {
+    "Asja Sabará": 7,
+    "Arrudas": 2,
+    "Marzagão": 2
+  },
+  "distritos": [
+    "Mina",
+    "Entreposto"
+  ],
+  "empregos_formais": 27099,
+  "destaque_cidadaos": "1 em cada 12 trabalhadores com carteira de Sabará está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Comércio",
+      4662,
+      17.2,
+      null
+    ],
+    [
+      "Administração pública",
+      4056,
+      15,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      3928,
+      14.5,
+      3.1
+    ],
+    [
+      "Indústria de transformação",
+      3762,
+      13.9,
+      null
+    ],
+    [
+      "Saúde",
+      2582,
+      9.5,
+      null
+    ],
+    [
+      "Indústria extrativa",
+      2195,
+      8.1,
+      19.9
+    ],
+    [
+      "Serviços administrativos",
+      1212,
+      4.5,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      872,
+      3.2,
+      null
+    ]
+  ],
+  "renda_pessoa": 1462,
+  "superior": 14.8,
+  "alfabetizacao": 96.2,
+  "esgoto": 85.4,
+  "agua": 95.9,
+  "idade_mediana": 36,
+  "idhm": 0.731,
+  "indigenas": 0.1,
+  "quilombolas": 0,
+  "desastres": 3,
+  "fe": {
+    "Católicos": 48.5,
+    "Evangélicos": 36.7,
+    "Espíritas": 1.9,
+    "Matriz africana": 0.6,
+    "Sem religião": 8.3,
+    "Outras": 4
+  },
+  "cobertura": {
+    "Floresta": 46,
+    "Cerrado e campos": 21.6,
+    "Pasto": 14.5,
+    "Cidade": 8.1
+  },
+  "floresta_perdida_pct": 10.5,
+  "pib_per_capita": 29658,
+  "economia": {
+    "Agropecuária": 0.1,
+    "Indústria": 47.9,
+    "Serviços": 36.4,
+    "Administração pública": 15.6
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri em 05/12/2026). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}
