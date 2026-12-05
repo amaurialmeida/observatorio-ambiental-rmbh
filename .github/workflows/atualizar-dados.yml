@@ -1,0 +1,28 @@
+name: Atualizar dados oficiais
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"   # dia 1 de cada mês, 06:00 UTC (03:00 em Brasília)
+  workflow_dispatch:       # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Consultar fontes oficiais
+        run: python scripts/atualizar_dados.py
+      - name: Gravar mudanças (se houver)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/auto
+          git diff --cached --quiet || git commit -m "Atualiza dados oficiais (data/auto)"
+          git push
