@@ -40,9 +40,9 @@ RODAPE = {
         ("Administração", caderno.administracao),
     ],
 }
-ICONES = {"Visão geral": "🌎", "Painel de Risco": "🚨", "Mapas": "🗺️", "Municípios": "🏙️",
-          "Tempo e Satélites": "🛰️", "Notícias e Eventos": "📰", "Previsão El Niño": "🌊",
-          "Dados e Administração": "⚙️"}
+ICONES = {"Visão geral": "◉", "Painel de Risco": "△", "Mapas": "⌁", "Municípios": "▦",
+          "Tempo e Satélites": "◌", "Notícias e Eventos": "≡", "Previsão El Niño": "≈",
+          "Dados e Administração": "⚙"}
 
 
 def _rotulo(nome):
