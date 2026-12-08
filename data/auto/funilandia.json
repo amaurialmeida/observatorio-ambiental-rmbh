@@ -1,0 +1,12 @@
+{
+  "municipio": "Funilândia",
+  "codigo": "3127206",
+  "campos": {
+    "populacao": {
+      "valor": 4686,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-08"
+    }
+  }
+}

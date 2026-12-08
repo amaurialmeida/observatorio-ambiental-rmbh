@@ -1,0 +1,12 @@
+{
+  "municipio": "Belo Vale",
+  "codigo": "3106408",
+  "campos": {
+    "populacao": {
+      "valor": 8627,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-08"
+    }
+  }
+}

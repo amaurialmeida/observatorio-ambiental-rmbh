@@ -1,0 +1,12 @@
+{
+  "municipio": "Prudente de Morais",
+  "codigo": "3153608",
+  "campos": {
+    "populacao": {
+      "valor": 11466,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-08"
+    }
+  }
+}
