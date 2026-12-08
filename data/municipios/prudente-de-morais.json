@@ -1,48 +1,136 @@
 {
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
   "codigo": "3153608",
   "municipio": "Prudente de Morais",
-  "status": "parcial",
-  "atualizado_em": "2026-12-07",
   "populacao": 11466,
-  "area_km2": 124.189,
-  "densidade": 92.33,
-  "empregos_formais": 2208,
-  "renda_pessoa": null,
-  "superior": null,
-  "alfabetizacao": null,
-  "esgoto": 72.49,
-  "agua": null,
-  "idade_mediana": null,
-  "idhm": 0.69,
-  "desastres": null,
-  "cobertura": {},
-  "economia": {},
-  "fe": {},
-  "colheita": {},
-  "universidades": {},
-  "energia_mw": {},
-  "maravilhas": [],
-  "ocupacoes": [],
-  "pib_per_capita": 29044.33,
-  "fonte": "IBGE Cidades / PNUD (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "area_km2": 124,
+  "densidade": 92.5,
   "rendimentos": {
-    "comida_reais": null,
-    "producao_reais": null,
-    "ouro_reais": null,
-    "ciencia": null,
-    "energia_mw": null,
-    "cultura": null
+    "comida_reais": 3400000,
+    "producao_reais": 50800000,
+    "ouro_reais": 333000000,
+    "ciencia": 110,
+    "energia_mw": 1,
+    "cultura": 12
+  },
+  "colheita": {
+    "Leite": 2900000,
+    "Milho": 596000,
+    "Carvão vegetal": 386000,
+    "Alface": 72000,
+    "Ovos de galinha": 54000
   },
   "mineracao_cfem": {
-    "substancia": null,
-    "valor_reais": null
+    "substancia": "Calcário",
+    "valor_reais": 422000
+  },
+  "distritos": [
+    "Sede do Governo",
+    "Canteiro de Obras"
+  ],
+  "empregos_formais": 2292,
+  "destaque_cidadaos": "1 em cada 15 trabalhadores com carteira de Prudente de Morais está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Administração pública",
+      574,
+      25,
+      2
+    ],
+    [
+      "Comércio",
+      436,
+      19,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      273,
+      11.9,
+      null
+    ],
+    [
+      "Construção",
+      206,
+      9,
+      1.9
+    ],
+    [
+      "Indústria extrativa",
+      149,
+      6.5,
+      16
+    ],
+    [
+      "Serviços administrativos",
+      130,
+      5.7,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      110,
+      4.8,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      94,
+      4.1,
+      null
+    ]
+  ],
+  "renda_pessoa": 1219,
+  "superior": 12.3,
+  "alfabetizacao": 96,
+  "esgoto": 72.5,
+  "agua": 96.1,
+  "idade_mediana": 34,
+  "idhm": 0.69,
+  "indigenas": 0.5,
+  "quilombolas": 0,
+  "desastres": 0,
+  "fe": {
+    "Católicos": 56.6,
+    "Evangélicos": 28.6,
+    "Espíritas": 1.9,
+    "Matriz africana": 0.3,
+    "Sem religião": 6,
+    "Outras": 6.6
+  },
+  "cobertura": {
+    "Floresta": 27.9,
+    "Cerrado e campos": 2.2,
+    "Pasto": 57.1,
+    "Lavoura": 1.4,
+    "Cidade": 3.3
+  },
+  "floresta_perdida_pct": 47.4,
+  "pib_per_capita": 29044,
+  "economia": {
+    "Agropecuária": 1.9,
+    "Indústria": 28.8,
+    "Serviços": 39.8,
+    "Administração pública": 29.4
   },
   "anos": {
     "colheita": 2025,
-    "empregos": 2023,
+    "empregos": 2024,
     "fe": 2022,
     "cobertura": 2025,
     "pib": 2023,
     "idhm": 2010
-  }
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
 }
