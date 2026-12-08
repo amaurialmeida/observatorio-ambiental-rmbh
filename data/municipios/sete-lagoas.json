@@ -1,0 +1,48 @@
+{
+  "codigo": "3167202",
+  "municipio": "Sete Lagoas",
+  "status": "parcial",
+  "atualizado_em": "2026-12-07",
+  "populacao": 227397,
+  "area_km2": 536.9,
+  "densidade": null,
+  "empregos_formais": null,
+  "renda_pessoa": null,
+  "superior": null,
+  "alfabetizacao": null,
+  "esgoto": null,
+  "agua": null,
+  "idade_mediana": null,
+  "idhm": 0.76,
+  "desastres": null,
+  "cobertura": {},
+  "economia": {},
+  "fe": {},
+  "colheita": {},
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [],
+  "pib_per_capita": null,
+  "fonte": "IBGE Cidades / PNUD (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "rendimentos": {
+    "comida_reais": null,
+    "producao_reais": null,
+    "ouro_reais": null,
+    "ciencia": null,
+    "energia_mw": null,
+    "cultura": null
+  },
+  "mineracao_cfem": {
+    "substancia": null,
+    "valor_reais": null
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
+}
