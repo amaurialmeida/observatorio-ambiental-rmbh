@@ -1,0 +1,48 @@
+{
+  "codigo": "3147105",
+  "municipio": "Pará de Minas",
+  "status": "parcial",
+  "atualizado_em": "2026-12-07",
+  "populacao": 97139,
+  "area_km2": 551.105,
+  "densidade": 176.22,
+  "empregos_formais": 36150,
+  "renda_pessoa": null,
+  "superior": null,
+  "alfabetizacao": null,
+  "esgoto": 93.57,
+  "agua": null,
+  "idade_mediana": null,
+  "idhm": 0.725,
+  "desastres": null,
+  "cobertura": {},
+  "economia": {},
+  "fe": {},
+  "colheita": {},
+  "universidades": {},
+  "energia_mw": {},
+  "maravilhas": [],
+  "ocupacoes": [],
+  "pib_per_capita": 53134.48,
+  "fonte": "IBGE Cidades / PNUD (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "rendimentos": {
+    "comida_reais": null,
+    "producao_reais": null,
+    "ouro_reais": null,
+    "ciencia": null,
+    "energia_mw": null,
+    "cultura": null
+  },
+  "mineracao_cfem": {
+    "substancia": null,
+    "valor_reais": null
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2023,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  }
+}
