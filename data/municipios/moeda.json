@@ -1,41 +1,116 @@
 {
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
   "codigo": "3142304",
   "municipio": "Moeda",
-  "status": "parcial",
-  "atualizado_em": "2026-12-07",
   "populacao": 5125,
-  "area_km2": 154.129,
-  "densidade": 33.04,
-  "empregos_formais": null,
-  "renda_pessoa": null,
-  "superior": null,
-  "alfabetizacao": null,
-  "esgoto": null,
-  "agua": null,
-  "idade_mediana": null,
-  "idhm": null,
-  "desastres": null,
-  "cobertura": {},
-  "economia": {},
-  "fe": {},
-  "colheita": {},
-  "universidades": {},
-  "energia_mw": {},
-  "maravilhas": [],
-  "ocupacoes": [],
-  "pib_per_capita": null,
-  "fonte": "IBGE Cidades (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "area_km2": 154,
+  "densidade": 33.3,
   "rendimentos": {
-    "comida_reais": null,
-    "producao_reais": null,
-    "ouro_reais": null,
-    "ciencia": null,
-    "energia_mw": null,
-    "cultura": null
+    "comida_reais": 3900000,
+    "producao_reais": 4500000,
+    "ouro_reais": 104100000,
+    "ciencia": 18,
+    "energia_mw": 0,
+    "cultura": 17
+  },
+  "colheita": {
+    "Leite": 6600000,
+    "Tangerina": 3200000,
+    "Alface": 306000,
+    "Tomate": 223000,
+    "Milho": 203000
   },
   "mineracao_cfem": {
-    "substancia": null,
-    "valor_reais": null
+    "substancia": "Areia",
+    "valor_reais": 6826
+  },
+  "distritos": [
+    "Entreposto",
+    "Sede do Governo"
+  ],
+  "empregos_formais": 982,
+  "destaque_cidadaos": "1 em cada 7 trabalhadores com carteira de Moeda está em transporte e armazenagem, contra 1 em 21 no Brasil.",
+  "ocupacoes": [
+    [
+      "Comércio",
+      275,
+      28,
+      1.4
+    ],
+    [
+      "Administração pública",
+      223,
+      22.7,
+      1.8
+    ],
+    [
+      "Transporte e armazenagem",
+      150,
+      15.3,
+      3.2
+    ],
+    [
+      "Indústria de transformação",
+      107,
+      10.9,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      44,
+      4.5,
+      null
+    ],
+    [
+      "Outros serviços",
+      44,
+      4.5,
+      1.9
+    ],
+    [
+      "Hotéis e restaurantes",
+      41,
+      4.2,
+      null
+    ],
+    [
+      "Finanças e seguros",
+      21,
+      2.1,
+      null
+    ]
+  ],
+  "renda_pessoa": 1552,
+  "superior": 11.4,
+  "alfabetizacao": 94.1,
+  "esgoto": 30.1,
+  "agua": 55.7,
+  "idade_mediana": 40,
+  "idhm": 0.638,
+  "indigenas": 0,
+  "quilombolas": 5.6,
+  "desastres": 2,
+  "fe": {
+    "Católicos": 73.2,
+    "Evangélicos": 17.6,
+    "Espíritas": 0.6,
+    "Matriz africana": 0,
+    "Sem religião": 5.4,
+    "Outras": 3.2
+  },
+  "cobertura": {
+    "Floresta": 28.7,
+    "Cerrado e campos": 17.8,
+    "Pasto": 43
+  },
+  "floresta_perdida_pct": null,
+  "pib_per_capita": 20318,
+  "economia": {
+    "Agropecuária": 5.6,
+    "Indústria": 6.4,
+    "Serviços": 49.6,
+    "Administração pública": 38.4
   },
   "anos": {
     "colheita": 2025,
@@ -44,5 +119,16 @@
     "cobertura": 2025,
     "pib": 2023,
     "idhm": 2010
-  }
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
 }
