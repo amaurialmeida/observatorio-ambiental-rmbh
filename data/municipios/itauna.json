@@ -1,48 +1,137 @@
 {
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
   "codigo": "3133808",
   "municipio": "Itaúna",
-  "status": "parcial",
-  "atualizado_em": "2026-12-07",
   "populacao": 97669,
-  "area_km2": 494.559,
-  "densidade": 197.01,
-  "empregos_formais": 38604,
-  "renda_pessoa": null,
-  "superior": null,
-  "alfabetizacao": null,
-  "esgoto": 93.65,
-  "agua": null,
-  "idade_mediana": null,
-  "idhm": 0.758,
-  "desastres": null,
-  "cobertura": {},
-  "economia": {},
-  "fe": {},
-  "colheita": {},
-  "universidades": {},
-  "energia_mw": {},
-  "maravilhas": [],
-  "ocupacoes": [],
-  "pib_per_capita": 50947.27,
-  "fonte": "IBGE Cidades / PNUD (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "area_km2": 495,
+  "densidade": 197.3,
   "rendimentos": {
-    "comida_reais": null,
-    "producao_reais": null,
-    "ouro_reais": null,
-    "ciencia": null,
-    "energia_mw": null,
-    "cultura": null
+    "comida_reais": 43700000,
+    "producao_reais": 2200000000,
+    "ouro_reais": 5000000000,
+    "ciencia": 1603,
+    "energia_mw": 8,
+    "cultura": 318
+  },
+  "colheita": {
+    "Leite": 59200000,
+    "Ovos de galinha": 25500000,
+    "Milho": 1800000,
+    "Alface": 1700000,
+    "Tomate": 1600000
   },
   "mineracao_cfem": {
-    "substancia": null,
-    "valor_reais": null
+    "substancia": "Ferro",
+    "valor_reais": 1400000
+  },
+  "distritos": [
+    "Canteiro de Obras",
+    "Polo Industrial"
+  ],
+  "empregos_formais": 40038,
+  "destaque_cidadaos": "1 em cada 9 trabalhadores com carteira de Itaúna está em construção, contra 1 em 21 no Brasil.",
+  "ocupacoes": [
+    [
+      "Indústria de transformação",
+      10600,
+      26.4,
+      2.1
+    ],
+    [
+      "Comércio",
+      7667,
+      19.1,
+      null
+    ],
+    [
+      "Construção",
+      4588,
+      11.5,
+      2.4
+    ],
+    [
+      "Administração pública",
+      2364,
+      5.9,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      2352,
+      5.9,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      2342,
+      5.8,
+      null
+    ],
+    [
+      "Saúde",
+      1987,
+      5,
+      null
+    ],
+    [
+      "Educação",
+      1727,
+      4.3,
+      null
+    ]
+  ],
+  "renda_pessoa": 1859,
+  "superior": 21.3,
+  "alfabetizacao": 97.3,
+  "esgoto": 93.7,
+  "agua": 96.9,
+  "idade_mediana": 37,
+  "idhm": 0.758,
+  "indigenas": 0.1,
+  "quilombolas": 0,
+  "desastres": 1,
+  "fe": {
+    "Católicos": 74.5,
+    "Evangélicos": 19.2,
+    "Espíritas": 1.1,
+    "Matriz africana": 0.3,
+    "Sem religião": 3,
+    "Outras": 2
+  },
+  "cobertura": {
+    "Floresta": 22,
+    "Cerrado e campos": 2.4,
+    "Pasto": 57.4,
+    "Silvicultura": 2.4,
+    "Cidade": 5.2,
+    "Água": 1
+  },
+  "floresta_perdida_pct": 25.6,
+  "pib_per_capita": 50947,
+  "economia": {
+    "Agropecuária": 1,
+    "Indústria": 51.5,
+    "Serviços": 36.5,
+    "Administração pública": 11
   },
   "anos": {
     "colheita": 2025,
-    "empregos": 2023,
+    "empregos": 2024,
     "fe": 2022,
     "cobertura": 2025,
     "pib": 2023,
     "idhm": 2010
-  }
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
 }
