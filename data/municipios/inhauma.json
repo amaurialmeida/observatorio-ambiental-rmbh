@@ -1,0 +1,136 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
+  "codigo": "3131000",
+  "municipio": "Inhaúma",
+  "populacao": 6239,
+  "area_km2": 245,
+  "densidade": 25.5,
+  "rendimentos": {
+    "comida_reais": 22800000,
+    "producao_reais": 29000000,
+    "ouro_reais": 157800000,
+    "ciencia": 56,
+    "energia_mw": 0,
+    "cultura": 0
+  },
+  "colheita": {
+    "Leite": 57300000,
+    "Soja": 10300000,
+    "Carvão vegetal": 2700000,
+    "Milho": 1900000,
+    "Ovos de galinha": 278000
+  },
+  "mineracao_cfem": {
+    "substancia": "Caulim",
+    "valor_reais": 521200
+  },
+  "distritos": [
+    "Sede do Governo",
+    "Polo Industrial"
+  ],
+  "empregos_formais": 1570,
+  "destaque_cidadaos": "1 em cada 4 trabalhadores com carteira de Inhaúma está em administração pública, contra 1 em 8 no Brasil.",
+  "ocupacoes": [
+    [
+      "Administração pública",
+      425,
+      27.1,
+      2.1
+    ],
+    [
+      "Indústria de transformação",
+      307,
+      19.6,
+      1.5
+    ],
+    [
+      "Comércio",
+      272,
+      17.3,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      127,
+      8.1,
+      null
+    ],
+    [
+      "Agropecuária e pesca",
+      88,
+      5.6,
+      3
+    ],
+    [
+      "Indústria extrativa",
+      72,
+      4.6,
+      11.3
+    ],
+    [
+      "Transporte e armazenagem",
+      58,
+      3.7,
+      null
+    ],
+    [
+      "Construção",
+      43,
+      2.7,
+      null
+    ]
+  ],
+  "renda_pessoa": 1288,
+  "superior": 10.8,
+  "alfabetizacao": 94.4,
+  "esgoto": 26.3,
+  "agua": 84.7,
+  "idade_mediana": 38,
+  "idhm": 0.702,
+  "indigenas": 0.1,
+  "quilombolas": 0,
+  "desastres": 0,
+  "fe": {
+    "Católicos": 72.5,
+    "Evangélicos": 21.1,
+    "Espíritas": 1,
+    "Matriz africana": 0.1,
+    "Sem religião": 3.8,
+    "Outras": 1.4
+  },
+  "cobertura": {
+    "Floresta": 19.7,
+    "Cerrado e campos": 4.9,
+    "Pasto": 61.9,
+    "Lavoura": 3.9,
+    "Cidade": 1.2
+  },
+  "floresta_perdida_pct": 50.4,
+  "pib_per_capita": 25286,
+  "economia": {
+    "Agropecuária": 17.2,
+    "Indústria": 21.8,
+    "Serviços": 33.2,
+    "Administração pública": 27.9
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}

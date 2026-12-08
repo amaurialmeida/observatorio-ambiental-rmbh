@@ -1,0 +1,137 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
+  "codigo": "3106408",
+  "municipio": "Belo Vale",
+  "populacao": 8627,
+  "area_km2": 365,
+  "densidade": 23.6,
+  "rendimentos": {
+    "comida_reais": 30200000,
+    "producao_reais": 114700000,
+    "ouro_reais": 268600000,
+    "ciencia": 39,
+    "energia_mw": 1,
+    "cultura": 22
+  },
+  "colheita": {
+    "Tangerina": 69400000,
+    "Leite": 16500000,
+    "Batata-doce": 6900000,
+    "Mandioca": 2100000,
+    "Maracujá": 932000
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 97200000
+  },
+  "energia_mw": {
+    "POLARIS MINERAÇÃO": 1
+  },
+  "distritos": [
+    "Mina",
+    "Sede do Governo"
+  ],
+  "empregos_formais": 1884,
+  "destaque_cidadaos": "1 em cada 9 trabalhadores com carteira de Belo Vale está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Administração pública",
+      901,
+      47.8,
+      3.7
+    ],
+    [
+      "Comércio",
+      304,
+      16.1,
+      null
+    ],
+    [
+      "Indústria extrativa",
+      200,
+      10.6,
+      26.1
+    ],
+    [
+      "Transporte e armazenagem",
+      134,
+      7.1,
+      1.5
+    ],
+    [
+      "Hotéis e restaurantes",
+      51,
+      2.7,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      51,
+      2.7,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      39,
+      2.1,
+      null
+    ],
+    [
+      "Outros serviços",
+      39,
+      2.1,
+      null
+    ]
+  ],
+  "renda_pessoa": 1301,
+  "superior": 10.2,
+  "alfabetizacao": 94.4,
+  "esgoto": 41,
+  "agua": 52.3,
+  "idade_mediana": 39,
+  "idhm": 0.655,
+  "indigenas": 0.1,
+  "quilombolas": 4.1,
+  "desastres": 2,
+  "fe": {
+    "Católicos": 77.6,
+    "Evangélicos": 16.4,
+    "Espíritas": 0.5,
+    "Matriz africana": 0,
+    "Sem religião": 4.3,
+    "Outras": 1.3
+  },
+  "cobertura": {
+    "Floresta": 19.9,
+    "Cerrado e campos": 4.6,
+    "Pasto": 63.6
+  },
+  "floresta_perdida_pct": 6.1,
+  "pib_per_capita": 31137,
+  "economia": {
+    "Agropecuária": 11.2,
+    "Indústria": 42.5,
+    "Serviços": 24.5,
+    "Administração pública": 21.9
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}

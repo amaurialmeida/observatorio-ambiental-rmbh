@@ -1,0 +1,137 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
+  "codigo": "3105400",
+  "municipio": "Barão de Cocais",
+  "populacao": 30778,
+  "area_km2": 340,
+  "densidade": 90.5,
+  "rendimentos": {
+    "comida_reais": 19300000,
+    "producao_reais": 1500000000,
+    "ouro_reais": 1500000000,
+    "ciencia": 195,
+    "energia_mw": 0,
+    "cultura": 69
+  },
+  "colheita": {
+    "Carvão vegetal": 7700000,
+    "Leite": 4200000,
+    "Banana": 1000000,
+    "Madeira em tora para outras finalidades": 540000,
+    "Mel de abelha": 336000
+  },
+  "mineracao_cfem": {
+    "substancia": "Ferro",
+    "valor_reais": 127800000
+  },
+  "distritos": [
+    "Mina",
+    "Canteiro de Obras",
+    "Entreposto"
+  ],
+  "empregos_formais": 9954,
+  "destaque_cidadaos": "1 em cada 10 trabalhadores com carteira de Barão de Cocais está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Comércio",
+      1781,
+      17.9,
+      null
+    ],
+    [
+      "Serviços administrativos",
+      1362,
+      13.7,
+      1.3
+    ],
+    [
+      "Administração pública",
+      1303,
+      13.1,
+      null
+    ],
+    [
+      "Construção",
+      1204,
+      12.1,
+      2.6
+    ],
+    [
+      "Transporte e armazenagem",
+      1145,
+      11.5,
+      2.4
+    ],
+    [
+      "Indústria extrativa",
+      1013,
+      10.2,
+      25
+    ],
+    [
+      "Hotéis e restaurantes",
+      505,
+      5.1,
+      null
+    ],
+    [
+      "Indústria de transformação",
+      480,
+      4.8,
+      null
+    ]
+  ],
+  "renda_pessoa": 1540,
+  "superior": 15.2,
+  "alfabetizacao": 95.7,
+  "esgoto": 86.1,
+  "agua": 90.2,
+  "idade_mediana": 35,
+  "idhm": 0.722,
+  "indigenas": 0.1,
+  "quilombolas": 0,
+  "desastres": 2,
+  "fe": {
+    "Católicos": 72.8,
+    "Evangélicos": 20.1,
+    "Espíritas": 1.2,
+    "Matriz africana": 0.2,
+    "Sem religião": 2.9,
+    "Outras": 3
+  },
+  "cobertura": {
+    "Floresta": 49.8,
+    "Cerrado e campos": 9.2,
+    "Pasto": 16.7,
+    "Silvicultura": 10.9,
+    "Cidade": 2.6
+  },
+  "floresta_perdida_pct": 20.2,
+  "pib_per_capita": 50269,
+  "economia": {
+    "Agropecuária": 0.8,
+    "Indústria": 65.2,
+    "Serviços": 26.1,
+    "Administração pública": 7.9
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}

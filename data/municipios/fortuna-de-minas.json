@@ -1,0 +1,134 @@
+{
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
+  "codigo": "3126406",
+  "municipio": "Fortuna de Minas",
+  "populacao": 3093,
+  "area_km2": 199,
+  "densidade": 15.5,
+  "rendimentos": {
+    "comida_reais": 11100000,
+    "producao_reais": 3800000,
+    "ouro_reais": 71000000,
+    "ciencia": 10,
+    "energia_mw": 0,
+    "cultura": 0
+  },
+  "colheita": {
+    "Leite": 10400000,
+    "Tomate": 3500000,
+    "Pimentão": 1100000,
+    "Ovos de galinha": 375000,
+    "Madeira em tora para outras finalidades": 216000
+  },
+  "mineracao_cfem": {
+    "substancia": "Areia",
+    "valor_reais": 14400
+  },
+  "distritos": [
+    "Sede do Governo"
+  ],
+  "empregos_formais": 619,
+  "destaque_cidadaos": "1 em cada 2 trabalhadores com carteira de Fortuna de Minas está em administração pública, contra 1 em 8 no Brasil.",
+  "ocupacoes": [
+    [
+      "Administração pública",
+      276,
+      44.6,
+      3.5
+    ],
+    [
+      "Comércio",
+      81,
+      13.1,
+      null
+    ],
+    [
+      "Indústria extrativa",
+      51,
+      8.2,
+      20.2
+    ],
+    [
+      "Indústria de transformação",
+      48,
+      7.8,
+      null
+    ],
+    [
+      "Agropecuária e pesca",
+      28,
+      4.5,
+      2.4
+    ],
+    [
+      "Transporte e armazenagem",
+      24,
+      3.9,
+      null
+    ],
+    [
+      "Finanças e seguros",
+      23,
+      3.7,
+      1.5
+    ],
+    [
+      "Serviços administrativos",
+      23,
+      3.7,
+      null
+    ]
+  ],
+  "renda_pessoa": 1481,
+  "superior": 12.1,
+  "alfabetizacao": 95.2,
+  "esgoto": 62,
+  "agua": 83.2,
+  "idade_mediana": 39,
+  "idhm": 0.696,
+  "indigenas": 0,
+  "quilombolas": 6.2,
+  "desastres": 0,
+  "fe": {
+    "Católicos": 73.6,
+    "Evangélicos": 15.8,
+    "Espíritas": 2.5,
+    "Matriz africana": 0.5,
+    "Sem religião": 4.9,
+    "Outras": 2.7
+  },
+  "cobertura": {
+    "Floresta": 26.4,
+    "Cerrado e campos": 5.8,
+    "Pasto": 60.5,
+    "Água": 1.3
+  },
+  "floresta_perdida_pct": 35.7,
+  "pib_per_capita": 22942,
+  "economia": {
+    "Agropecuária": 22.5,
+    "Indústria": 7.7,
+    "Serviços": 29.1,
+    "Administração pública": 40.6
+  },
+  "anos": {
+    "colheita": 2025,
+    "empregos": 2024,
+    "fe": 2022,
+    "cobertura": 2025,
+    "pib": 2023,
+    "idhm": 2010
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+}
