@@ -1,48 +1,136 @@
 {
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
   "codigo": "3147105",
   "municipio": "Pará de Minas",
-  "status": "parcial",
-  "atualizado_em": "2026-12-07",
   "populacao": 97139,
-  "area_km2": 551.105,
-  "densidade": 176.22,
-  "empregos_formais": 36150,
-  "renda_pessoa": null,
-  "superior": null,
-  "alfabetizacao": null,
-  "esgoto": 93.57,
-  "agua": null,
-  "idade_mediana": null,
-  "idhm": 0.725,
-  "desastres": null,
-  "cobertura": {},
-  "economia": {},
-  "fe": {},
-  "colheita": {},
-  "universidades": {},
-  "energia_mw": {},
-  "maravilhas": [],
-  "ocupacoes": [],
-  "pib_per_capita": 53134.48,
-  "fonte": "IBGE Cidades / PNUD (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "area_km2": 551,
+  "densidade": 176.3,
   "rendimentos": {
-    "comida_reais": null,
-    "producao_reais": null,
-    "ouro_reais": null,
-    "ciencia": null,
-    "energia_mw": null,
-    "cultura": null
+    "comida_reais": 129000000,
+    "producao_reais": 1100000000,
+    "ouro_reais": 5200000000,
+    "ciencia": 1570,
+    "energia_mw": 11,
+    "cultura": 358
+  },
+  "colheita": {
+    "Leite": 98000000,
+    "Ovos de galinha": 49700000,
+    "Tomate": 3500000,
+    "Carvão vegetal": 3000000,
+    "Alface": 1500000
   },
   "mineracao_cfem": {
-    "substancia": null,
-    "valor_reais": null
+    "substancia": "Agalmatolito",
+    "valor_reais": 755800
+  },
+  "distritos": [
+    "Polo Industrial"
+  ],
+  "empregos_formais": 37265,
+  "destaque_cidadaos": "1 em cada 4 trabalhadores com carteira de Pará de Minas está em indústria de transformação, contra 1 em 8 no Brasil.",
+  "ocupacoes": [
+    [
+      "Indústria de transformação",
+      10000,
+      26.9,
+      2.1
+    ],
+    [
+      "Comércio",
+      8471,
+      22.7,
+      null
+    ],
+    [
+      "Administração pública",
+      3647,
+      9.8,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      2598,
+      7,
+      1.5
+    ],
+    [
+      "Serviços administrativos",
+      2476,
+      6.6,
+      null
+    ],
+    [
+      "Saúde",
+      1709,
+      4.6,
+      null
+    ],
+    [
+      "Construção",
+      1477,
+      4,
+      null
+    ],
+    [
+      "Serviços técnicos e científicos",
+      1244,
+      3.3,
+      null
+    ]
+  ],
+  "renda_pessoa": 1717,
+  "superior": 17.5,
+  "alfabetizacao": 96.9,
+  "esgoto": 93.6,
+  "agua": 94.8,
+  "idade_mediana": 35,
+  "idhm": 0.725,
+  "indigenas": 0.1,
+  "quilombolas": 0,
+  "desastres": 3,
+  "fe": {
+    "Católicos": 77,
+    "Evangélicos": 16.3,
+    "Espíritas": 1.3,
+    "Matriz africana": 0.3,
+    "Sem religião": 2.8,
+    "Outras": 2.5
+  },
+  "cobertura": {
+    "Floresta": 22.3,
+    "Cerrado e campos": 2,
+    "Pasto": 59.7,
+    "Lavoura": 1.4,
+    "Silvicultura": 1.1,
+    "Cidade": 5.2
+  },
+  "floresta_perdida_pct": 28.9,
+  "pib_per_capita": 53134,
+  "economia": {
+    "Agropecuária": 3.8,
+    "Indústria": 33.5,
+    "Serviços": 49,
+    "Administração pública": 13.7
   },
   "anos": {
     "colheita": 2025,
-    "empregos": 2023,
+    "empregos": 2024,
     "fe": 2022,
     "cobertura": 2025,
     "pib": 2023,
     "idhm": 2010
-  }
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
 }
