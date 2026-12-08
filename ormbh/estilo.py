@@ -1,86 +1,103 @@
 """Identidade visual (CSS) do app."""
 import streamlit as st
 
+
 CSS = """
 <style>
-    .stApp {
-        background: #ffffff;
-        color: #26372e;
+    :root {
+        --ink: #18242b;
+        --muted: #718087;
+        --line: #e3eaed;
+        --canvas: #f5f8fa;
+        --panel: #ffffff;
+        --teal-900: #124d53;
+        --teal-800: #14635f;
+        --teal-700: #217c73;
+        --teal-100: #e6f2ef;
+        --blue: #3d83d8;
+        --green: #27a57a;
+        --amber: #e5a72d;
+        --red: #d95f67;
     }
+
+    .stApp {
+        background: var(--canvas);
+        color: var(--ink);
+    }
+
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stToolbar"] { visibility: hidden; }
+    footer { visibility: hidden; }
 
     [data-testid="stSidebar"] {
-        background: #174d35;
+        background: linear-gradient(180deg, var(--teal-900) 0%, #155d5b 48%, #124b55 100%);
+        border-right: 0;
     }
 
-    [data-testid="stSidebar"] * {
-        color: #ffffff;
+    [data-testid="stSidebar"] > div:first-child { padding: 1.15rem 0.9rem 1.25rem; }
+    [data-testid="stSidebar"] * { color: rgba(255,255,255,.9); }
+    [data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.14); margin: 1rem 0; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: rgba(225,245,240,.68); }
+    [data-testid="stSidebar"] label p { color: rgba(255,255,255,.62); font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    [data-testid="stSidebar"] [role="radiogroup"] { gap: .2rem; }
+    [data-testid="stSidebar"] [role="radiogroup"] label {
+        border-radius: 9px;
+        padding: .5rem .65rem;
+        transition: background .15s ease, color .15s ease;
     }
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover { background: rgba(255,255,255,.09); }
+    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+        background: rgba(151,225,211,.18);
+        box-shadow: inset 3px 0 0 #a0e0d0;
+    }
+    [data-testid="stSidebar"] [role="radiogroup"] label p { color: rgba(255,255,255,.9); font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div {
+        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: white;
+    }
+    [data-testid="stSidebar"] .stButton button {
+        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); color: white;
+    }
+    [data-testid="stSidebar"] .stButton button:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); }
 
-    [data-testid="stSidebar"] input {
-        color: #26372e !important;
+    [data-testid="stMainBlockContainer"] { padding: 2.1rem 3.2rem 3rem; max-width: 1540px; }
+    .ormbh-brand { display:flex; align-items:center; gap:10px; margin: .1rem 0 1.25rem; }
+    .ormbh-brand-mark {
+        width:34px; height:34px; display:grid; place-items:center; border-radius:10px;
+        background: linear-gradient(145deg,#8bd3bc,#2b8d7b); color:#103f45; font-size:18px; box-shadow:0 5px 14px rgba(0,0,0,.14);
     }
+    .ormbh-brand-name { color:#fff; font-size:1.05rem; font-weight:800; letter-spacing:.08em; }
+    .ormbh-brand-sub { color:rgba(255,255,255,.6); font-size:.58rem; letter-spacing:.16em; margin-top:2px; }
 
-    .ormbh-title {
-        font-size: 34px;
-        font-weight: 850;
-        color: #174d35;
-        letter-spacing: -1px;
-        margin-bottom: 0;
-    }
-
-    .ormbh-subtitle {
-        color: #718078;
-        font-size: 12px;
-        letter-spacing: 1.4px;
-        font-weight: 650;
-    }
-
-    .section-title {
-        font-size: 22px;
-        color: #174d35;
-        font-weight: 750;
-    }
-
-    .source-note {
-        background: #f1f7f3;
-        border-left: 4px solid #2b8051;
-        padding: 12px 15px;
-        border-radius: 6px;
-        font-size: 13px;
-        color: #405347;
-    }
-
-    .small-muted {
-        color: #77857d;
-        font-size: 12px;
-    }
+    .page-kicker { color: var(--teal-700); font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .45rem; }
+    .ormbh-title { color: var(--ink); font-size: clamp(1.7rem, 2vw, 2.25rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
+    .ormbh-subtitle { color: var(--muted); font-size: .92rem; margin-top: .45rem; }
+    .section-title { color: var(--ink); font-size: 1.45rem; font-weight: 800; letter-spacing: -.035em; }
+    .block-container p, .block-container li { color: #64737a; }
+    .block-container h3 { color: var(--ink); font-size: 1.08rem; letter-spacing: -.02em; margin-top: 1.8rem; }
+    .block-container hr { border-color: var(--line); margin: 1.15rem 0 1.4rem; }
 
     div[data-testid="stMetric"] {
-        background: #f4f8f5;
-        padding: 14px;
-        border-radius: 10px;
-        border: 1px solid #e2ebe5;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        padding: 1rem 1.1rem; min-height: 112px; box-shadow: 0 5px 18px rgba(24,48,58,.045);
     }
+    div[data-testid="stMetricLabel"] p { color: #77868d; font-size: .73rem; font-weight: 700; }
+    div[data-testid="stMetricValue"] { color: var(--ink); font-size: 1.45rem; font-weight: 800; letter-spacing: -.04em; }
+    div[data-testid="stMetricDelta"] { font-size: .7rem; }
 
-    div.stButton > button {
-        background: #237447;
-        color: white;
-        border: 0;
-        border-radius: 8px;
+    [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 5px 18px rgba(24,48,58,.04); }
+    [data-testid="stExpander"] { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    .source-note { background: #edf7f3; border: 1px solid #cfe9df; border-left: 4px solid var(--teal-700); padding: 12px 15px; border-radius: 10px; font-size: 13px; color: #48665f; }
+    .small-muted { color: var(--muted); font-size: 12px; }
+
+    div.stButton > button, [data-testid="stDownloadButton"] button {
+        background: var(--teal-700); color: white; border: 0; border-radius: 9px; font-weight: 700;
     }
-
-    div.stButton > button:hover {
-        background: #174d35;
-        color: white;
-    }
-
-    .profile-kicker { color:#b29b53; font-size:10px; letter-spacing:1.6px; font-weight:800; }
-    .profile-name { color:#173b31; font-family:Georgia,serif; font-size:30px; line-height:1.1; margin:4px 0 12px; }
-    div[data-testid="stMetric"] { background:#f5f3e8; border:1px solid #e8e1c7; }
-    .map-legend { background:#f5f0d8; border:1px solid #e4d9aa; padding:10px 12px; border-radius:8px; color:#34483a; font-size:12px; }
-    div[data-testid="stMetricValue"] { font-size: 1.35rem; }
-    div[data-testid="stMetricValue"] > div { white-space: normal; overflow: visible; text-overflow: clip; }
-    footer { visibility: hidden; }
+    div.stButton > button:hover, [data-testid="stDownloadButton"] button:hover { background: var(--teal-900); color: white; }
+    [data-baseweb="tab-list"] { gap: 1.2rem; border-bottom: 1px solid var(--line); }
+    [data-baseweb="tab"] { color: var(--muted); font-weight: 700; }
+    [aria-selected="true"] { color: var(--teal-700) !important; }
+    [data-testid="stSegmentedControl"] { background: #eaf1f2; border-radius: 10px; padding: 3px; }
+    [data-testid="stSegmentedControl"] button[aria-checked="true"] { background: white; color: var(--teal-900); box-shadow: 0 2px 7px rgba(24,48,58,.1); }
 </style>
 """
 
