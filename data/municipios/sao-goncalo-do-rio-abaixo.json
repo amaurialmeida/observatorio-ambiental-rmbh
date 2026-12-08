@@ -1,41 +1,117 @@
 {
+  "status": "completo",
+  "atualizado_em": "2026-12-07",
   "codigo": "3161908",
   "municipio": "São Gonçalo do Rio Abaixo",
-  "status": "parcial",
-  "atualizado_em": "2026-12-07",
   "populacao": 11850,
-  "area_km2": 363.8,
-  "densidade": null,
-  "empregos_formais": null,
-  "renda_pessoa": null,
-  "superior": null,
-  "alfabetizacao": null,
-  "esgoto": null,
-  "agua": null,
-  "idade_mediana": null,
-  "idhm": null,
-  "desastres": null,
-  "cobertura": {},
-  "economia": {},
-  "fe": {},
-  "colheita": {},
-  "universidades": {},
-  "energia_mw": {},
-  "maravilhas": [],
-  "ocupacoes": [],
-  "pib_per_capita": null,
-  "fonte": "IBGE Cidades (dados base); campos do Terra Brasilis / Almanaque pendentes de preenchimento.",
+  "area_km2": 364,
+  "densidade": 32.6,
   "rendimentos": {
-    "comida_reais": null,
-    "producao_reais": null,
-    "ouro_reais": null,
-    "ciencia": null,
-    "energia_mw": null,
-    "cultura": null
+    "comida_reais": 12600000,
+    "producao_reais": 5800000000,
+    "ouro_reais": 3800000000,
+    "ciencia": 104,
+    "energia_mw": 20,
+    "cultura": 20
+  },
+  "colheita": {
+    "Madeira em tora para papel e celulose": 15800000,
+    "Leite": 11300000,
+    "Banana": 5100000,
+    "Cana-de-açúcar": 1200000,
+    "Ovos de galinha": 609000
   },
   "mineracao_cfem": {
-    "substancia": null,
-    "valor_reais": null
+    "substancia": "Ferro",
+    "valor_reais": 245600000
+  },
+  "distritos": [
+    "Mina"
+  ],
+  "empregos_formais": 7483,
+  "destaque_cidadaos": "1 em cada 4 trabalhadores com carteira de São Gonçalo do Rio Abaixo está em indústria extrativa, contra 1 em 246 no Brasil.",
+  "ocupacoes": [
+    [
+      "Indústria extrativa",
+      2085,
+      27.9,
+      68.4
+    ],
+    [
+      "Comércio",
+      1555,
+      20.8,
+      null
+    ],
+    [
+      "Administração pública",
+      1401,
+      18.7,
+      1.5
+    ],
+    [
+      "Serviços administrativos",
+      768,
+      10.3,
+      null
+    ],
+    [
+      "Construção",
+      468,
+      6.3,
+      1.3
+    ],
+    [
+      "Indústria de transformação",
+      315,
+      4.2,
+      null
+    ],
+    [
+      "Hotéis e restaurantes",
+      275,
+      3.7,
+      null
+    ],
+    [
+      "Transporte e armazenagem",
+      183,
+      2.4,
+      null
+    ]
+  ],
+  "renda_pessoa": 1260,
+  "superior": 11.9,
+  "alfabetizacao": 93.5,
+  "esgoto": 56.7,
+  "agua": 76.2,
+  "idade_mediana": 35,
+  "idhm": 0.667,
+  "indigenas": 0.1,
+  "quilombolas": 4.7,
+  "desastres": 2,
+  "fe": {
+    "Católicos": 72.7,
+    "Evangélicos": 21.8,
+    "Espíritas": 0.4,
+    "Matriz africana": 0.3,
+    "Sem religião": 2.5,
+    "Outras": 2.3
+  },
+  "cobertura": {
+    "Floresta": 39.6,
+    "Cerrado e campos": 2.5,
+    "Pasto": 35.4,
+    "Silvicultura": 13.1,
+    "Cidade": 1.2
+  },
+  "floresta_perdida_pct": 25,
+  "pib_per_capita": 317825,
+  "economia": {
+    "Agropecuária": 0.2,
+    "Indústria": 78.4,
+    "Serviços": 19,
+    "Administração pública": 2.4
   },
   "anos": {
     "colheita": 2025,
@@ -44,5 +120,16 @@
     "cobertura": 2025,
     "pib": 2023,
     "idhm": 2010
-  }
+  },
+  "referencia_br": {
+    "renda_pessoa": 1639,
+    "superior": 18,
+    "alfabetizacao": 92.9,
+    "esgoto": 62.5,
+    "agua": 82.9,
+    "idhm": 0.72,
+    "desastres": 5,
+    "pib_per_capita": 53887
+  },
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
 }
