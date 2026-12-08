@@ -1,0 +1,186 @@
+"fortuna-de-minas.json": {
+    "municipio": "Fortuna de Minas",
+    "uf": "Minas Gerais",
+    "codigo_ibge": "3126406",
+    "populacao_habitantes": 3093,
+    "area_km2": 199,
+    "densidade_hab_km2": 15.5,
+    "comodidades": {
+      "renda_por_pessoa": {
+        "valor": "R$ 1.481",
+        "comparacao_br": "R$ 1.639",
+        "direcao_br": "abaixo"
+      },
+      "curso_superior_25_mais_pct": {
+        "valor": 12.1,
+        "comparacao_br_pct": 18,
+        "direcao_br": "abaixo"
+      },
+      "alfabetizacao_15_mais_pct": {
+        "valor": 95.2,
+        "comparacao_br_pct": 92.9,
+        "direcao_br": "acima"
+      },
+      "esgoto_adequado_pct": {
+        "valor": 62,
+        "comparacao_br_pct": 62.5,
+        "direcao_br": "abaixo"
+      },
+      "agua_rede_geral_pct": {
+        "valor": 83.2,
+        "comparacao_br_pct": 82.9,
+        "direcao_br": "acima"
+      },
+      "idade_mediana_anos": 39,
+      "idhm_2010": {
+        "valor": 0.696,
+        "comparacao_br": 0.72,
+        "direcao_br": "abaixo"
+      },
+      "indigenas_pct": 0,
+      "quilombolas_pct": 6.2,
+      "desastres_reconhecidos": {
+        "valor": 0,
+        "comparacao_br": 5,
+        "direcao_br": "abaixo"
+      }
+    },
+    "fe_censo_2022_pct": {
+      "catolicos": 73.6,
+      "evangelicos": 15.8,
+      "espiritas": 2.5,
+      "matriz_africana": 0.5,
+      "sem_religiao": 4.9,
+      "outras": 2.7
+    },
+    "cobertura_do_solo_mapbiomas_2025_pct": {
+      "floresta": 26.4,
+      "cerrado_e_campos": 5.8,
+      "pasto": 60.5,
+      "agua": 1.3,
+      "perda_floresta_natural_desde_1985_pct": 35.7
+    },
+    "economia_pib_2023": {
+      "pib_por_habitante": {
+        "valor": "R$ 22.942",
+        "comparacao_br": "R$ 53.887",
+        "direcao_br": "abaixo"
+      },
+      "agropecuaria_pct": 22.5,
+      "industria_pct": 7.7,
+      "servicos_pct": 29.1,
+      "administracao_publica_pct": 40.6
+    },
+    "rendimentos": {
+      "total_municipios_referencia": 5571,
+      "comida": {
+        "valor": "R$ 11,1 mi",
+        "posicao": "4.628 de 5.570"
+      },
+      "producao": {
+        "valor": "R$ 3,8 mi",
+        "posicao": "4.526 de 5.570"
+      },
+      "ouro": {
+        "valor": "R$ 71 mi",
+        "posicao": "5.131 de 5.570"
+      },
+      "ciencia": {
+        "valor": "10",
+        "posicao": "4.216 de 5.571"
+      },
+      "energia": {
+        "valor": "0 MW",
+        "posicao": "3.458 de 5.571"
+      },
+      "cultura": {
+        "valor": "0",
+        "posicao": "4.905 de 5.571"
+      }
+    },
+    "colheita_2025": [
+      {
+        "produto": "Leite",
+        "valor": "R$ 10,4 mi"
+      },
+      {
+        "produto": "Tomate",
+        "valor": "R$ 3,5 mi"
+      },
+      {
+        "produto": "Pimentão",
+        "valor": "R$ 1,1 mi"
+      },
+      {
+        "produto": "Ovos de galinha",
+        "valor": "R$ 375 mil"
+      },
+      {
+        "produto": "Madeira em tora para outras finalidades",
+        "valor": "R$ 216 mil"
+      }
+    ],
+    "recursos": [
+      {
+        "tipo": "Mineração (CFEM) · AREIA",
+        "valor": "R$ 14.400"
+      }
+    ],
+    "distritos_especializacao": [
+      "Sede do Governo"
+    ],
+    "cidadaos_empregos_formais_2024": {
+      "total_empregos_formais": 619,
+      "destaque": "1 em cada 2 trabalhadores com carteira de Fortuna de Minas está em administração pública, contra 1 em 8 no Brasil.",
+      "setores": [
+        {
+          "setor": "Administração pública",
+          "empregos": 276,
+          "participacao_pct": 44.6,
+          "multiplicador": "x3,5"
+        },
+        {
+          "setor": "Comércio",
+          "empregos": 81,
+          "participacao_pct": 13.1,
+          "multiplicador": null
+        },
+        {
+          "setor": "Indústria extrativa",
+          "empregos": 51,
+          "participacao_pct": 8.2,
+          "multiplicador": "x20,2"
+        },
+        {
+          "setor": "Indústria de transformação",
+          "empregos": 48,
+          "participacao_pct": 7.8,
+          "multiplicador": null
+        },
+        {
+          "setor": "Agropecuária e pesca",
+          "empregos": 28,
+          "participacao_pct": 4.5,
+          "multiplicador": "x2,4"
+        },
+        {
+          "setor": "Transporte e armazenagem",
+          "empregos": 24,
+          "participacao_pct": 3.9,
+          "multiplicador": null
+        },
+        {
+          "setor": "Finanças e seguros",
+          "empregos": 23,
+          "participacao_pct": 3.7,
+          "multiplicador": "x1,5"
+        },
+        {
+          "setor": "Serviços administrativos",
+          "empregos": 23,
+          "participacao_pct": 3.7,
+          "multiplicador": null
+        }
+      ]
+    }
+  },
