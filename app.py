@@ -26,8 +26,18 @@ aplicar_estilo()
 
 with st.sidebar:
 
-    st.markdown("## 🌎 ORMBH-IA")
-    st.markdown("**OBSERVATÓRIO AMBIENTAL**")
+    st.markdown(
+        """
+        <div class="ormbh-brand">
+            <div class="ormbh-brand-mark">✦</div>
+            <div>
+                <div class="ormbh-brand-name">ORMBH-IA</div>
+                <div class="ormbh-brand-sub">OBSERVATÓRIO AMBIENTAL</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.caption("Região Metropolitana de Belo Horizonte")
 
     st.divider()
@@ -60,17 +70,11 @@ with st.sidebar:
 # CABEÇALHO
 # ============================================================
 
+st.markdown('<div class="page-kicker">Inteligência territorial · dados oficiais</div>', unsafe_allow_html=True)
+st.markdown('<div class="ormbh-title">Observatório Ambiental da RMBH</div>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="ormbh-title">ORMBH-IA</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="ormbh-subtitle">'
-    'OBSERVATÓRIO DA REGIÃO METROPOLITANA DE BELO HORIZONTE '
-    '| INTELIGÊNCIA AMBIENTAL'
-    '</div>',
-    unsafe_allow_html=True
+    '<div class="ormbh-subtitle">Painel estratégico para leitura do território e apoio à decisão.</div>',
+    unsafe_allow_html=True,
 )
 
 st.divider()
