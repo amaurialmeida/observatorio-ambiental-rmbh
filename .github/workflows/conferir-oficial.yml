@@ -1,0 +1,25 @@
+name: Conferir fichas com o IBGE
+
+on:
+  workflow_dispatch:       # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: write
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests streamlit pandas numpy plotly
+      - run: python scripts/conferir_oficial.py
+      - name: Gravar resultado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/CONFERENCIA_OFICIAL.md docs/conferencia_oficial.csv docs/metadados_ibge.md
+          git diff --cached --quiet || git commit -m "Conferência das fichas com o IBGE"
+          git push
