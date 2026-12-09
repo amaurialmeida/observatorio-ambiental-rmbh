@@ -26,7 +26,18 @@ CSS = """
     }
 
     [data-testid="stHeader"] { background: transparent; }
-    [data-testid="stToolbar"] { visibility: hidden; }
+    [data-testid="stToolbar"] { visibility: visible; }
+    [data-testid="stToolbar"] button { color: #d8f3e6 !important; opacity: .95; }
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stSidebarCollapsedControl"] button {
+        min-width: 44px; min-height: 36px; border-radius: 9px !important;
+        color: #d8f3e6 !important; background: rgba(27,64,55,.9) !important;
+        border: 1px solid rgba(144,201,180,.24) !important;
+    }
+    [data-testid="stSidebarCollapseButton"] button svg,
+    [data-testid="stSidebarCollapsedControl"] button svg { display: none; }
+    [data-testid="stSidebarCollapseButton"] button::after { content: "⬅️ OCULTAR PAINEL"; font-size: 11px; font-weight: 700; }
+    [data-testid="stSidebarCollapsedControl"] button::after { content: "VER PAINEL ➡️"; font-size: 11px; font-weight: 700; }
     footer { visibility: hidden; }
 
     [data-testid="stSidebar"] {
