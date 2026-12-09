@@ -1,5 +1,5 @@
 """Malhas oficiais do IBGE e mapa municipal do ORMBH-IA."""
-municipal do ORMBH-IA."""
+
 from __future__ import annotations
 
 import requests
