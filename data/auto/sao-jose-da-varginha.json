@@ -1,0 +1,12 @@
+{
+  "municipio": "São José da Varginha",
+  "codigo": "3163102",
+  "campos": {
+    "populacao": {
+      "valor": 4536,
+      "ano": 2022,
+      "fonte": "IBGE · SIDRA, Censo 2022 (tabela 4709)",
+      "consultado_em": "2026-12-09"
+    }
+  }
+}

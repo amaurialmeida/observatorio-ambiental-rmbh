@@ -5,7 +5,3 @@ Só aparecem diferenças: população com qualquer diferença; economia com mais
 | Município | Campo | Ficha | Oficial |
 |---|---|---|---|
 | — | nenhuma diferença | | |
-
-## Avisos
-
-- São José de Varginha: não encontrado na tabela 4709
