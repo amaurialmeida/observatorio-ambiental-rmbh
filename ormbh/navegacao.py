@@ -22,15 +22,15 @@ SECOES = {
 
 RODAPE = {}
 ICONES = {
-    "Painel Geral": "▦",
-    "Monitoramento Territorial": "◫",
-    "Risco & Vulnerabilidade": "△",
-    "Focos de Risco & Desmatamento": "♨",
-    "Clima & Recursos Hídricos": "♧",
-    "Áreas Protegidas & Biodiversidade": "♢",
-    "Análise de Dados": "▥",
-    "Relatórios": "▤",
-    "Configurações": "⚙",
+    "Painel Geral": "📌",
+    "Monitoramento Territorial": "🗺️",
+    "Risco & Vulnerabilidade": "🚨",
+    "Focos de Risco & Desmatamento": "🔥",
+    "Clima & Recursos Hídricos": "💧",
+    "Áreas Protegidas & Biodiversidade": "🌿",
+    "Análise de Dados": "📊",
+    "Relatórios": "📄",
+    "Configurações": "⚙️",
 }
 
 
@@ -55,3 +55,4 @@ def secao_ativa():
 def exibir(secao, *argumentos):
     visoes = SECOES.get(secao, SECOES["Painel Geral"])
     dict(visoes)[visoes[0][0]](*argumentos)
+    
