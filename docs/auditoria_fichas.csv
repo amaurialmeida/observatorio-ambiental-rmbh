@@ -1,0 +1,11 @@
+﻿municipio,recorte,gravidade,campo,mensagem,conferido_por_amauri,valor_correto_na_fonte
+Belo Horizonte,RMBH,CONFERIR,renda_pessoa,2 749 destoa dos outros municípios (mediana do conjunto ≈ 1 320),,
+Belo Horizonte,RMBH,CONFERIR,superior,32.9 destoa dos outros municípios (mediana do conjunto ≈ 12.1),,
+Nova Lima,RMBH,CONFERIR,renda_pessoa,4 300 destoa dos outros municípios (mediana do conjunto ≈ 1 320),,
+Nova Lima,RMBH,CONFERIR,superior,36.1 destoa dos outros municípios (mediana do conjunto ≈ 12.1),,
+Belo Vale,Colar,CONFERIR,agua,52.3 destoa dos outros municípios (mediana do conjunto ≈ 92.1),,
+Bom Jesus do Amparo,Colar,CONFERIR,agua,52.7 destoa dos outros municípios (mediana do conjunto ≈ 92.1),,
+Brumadinho,RMBH,CONFERIR,renda_pessoa,2 128 destoa dos outros municípios (mediana do conjunto ≈ 1 320),,
+Lagoa Santa,RMBH,CONFERIR,renda_pessoa,2 311 destoa dos outros municípios (mediana do conjunto ≈ 1 320),,
+Moeda,Colar,CONFERIR,agua,55.7 destoa dos outros municípios (mediana do conjunto ≈ 92.1),,
+São José da Varginha,Colar,INFO,oficial,sem dados oficiais em data/auto (rode o workflow “Atualizar dados oficiais”),,
