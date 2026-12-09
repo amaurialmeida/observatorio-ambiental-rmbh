@@ -1,4 +1,5 @@
 """Malhas oficiais do IBGE e mapa municipal do ORMBH-IA."""
+municipal do ORMBH-IA."""
 from __future__ import annotations
 
 import requests
@@ -121,3 +122,54 @@ def render_mapa_fronteiras(height=650, key="mapa_fronteiras"):
     event = st_folium(mapa, height=height, use_container_width=True, key=key, returned_objects=[])
     st.caption(f"{presentes} de {total} municípios desenhados com malhas oficiais do IBGE. As cores são identificadores visuais e não representam risco.")
     return event
+
+
+def mapa_operacional():
+    """Mapa fixo do dashboard: imagem Esri, somente fronteiras e sem seletor de cidade."""
+    df = municipios_frame()
+    mapa = folium.Map(
+        location=[-19.90, -44.03],
+        zoom_start=9,
+        control_scale=False,
+        tiles=None,
+        zoom_control=True,
+    )
+    folium.TileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        attr="Esri World Imagery",
+        name="Esri World Imagery",
+        overlay=False,
+        control=False,
+    ).add_to(mapa)
+    presentes = {item["codigo"]: item for item in carregar_malhas_50()}
+    for row in df.itertuples(index=False):
+        item = presentes.get(row.codigo)
+        if not item:
+            continue
+        cor = cor_municipio(row.municipio)
+        folium.GeoJson(
+            item["geo"],
+            name=row.municipio,
+            style_function=lambda feature, cor=cor: {
+                "color": "#d8f3e6",
+                "weight": 1.25,
+                "opacity": .9,
+                "fillColor": cor,
+                "fillOpacity": .22,
+            },
+            highlight_function=lambda feature, cor=cor: {
+                "color": "#ffffff",
+                "weight": 2.5,
+                "opacity": 1,
+                "fillColor": cor,
+                "fillOpacity": .42,
+            },
+            tooltip=folium.Tooltip(row.municipio, sticky=True),
+        ).add_to(mapa)
+    return mapa
+
+
+def render_mapa_operacional(height=520, key="mapa_operacional"):
+    """Renderiza o mapa do dashboard sem controles de cidade ou seleção de base."""
+    mapa = mapa_operacional()
+    return st_folium(mapa, height=height, use_container_width=True, key=key, returned_objects=[])
