@@ -76,7 +76,7 @@ Total: **0 erros**, **9 para conferir**, 1 informativos.
 
 ### Bom Jesus do Amparo (Colar)
 
-- **CONFERIR** · agua: 52.7 destoa dos outros municípios (mediana do conjunto ≈ 92.1)
+- **CONFERIR** · agua: 54.3 destoa dos outros municípios (mediana do conjunto ≈ 92.1)
 
 ### Brumadinho (RMBH)
 
