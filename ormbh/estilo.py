@@ -40,17 +40,19 @@ CSS = """
     [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: rgba(225,245,240,.68); }
     [data-testid="stSidebar"] label p { color: rgba(255,255,255,.62); font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     [data-testid="stSidebar"] [role="radiogroup"] { gap: .2rem; }
+    [data-testid="stSidebar"] [role="radiogroup"] input[type="radio"] { display: none; }
     [data-testid="stSidebar"] [role="radiogroup"] label {
         border-radius: 9px;
         padding: .5rem .65rem;
         transition: background .15s ease, color .15s ease;
+        margin: 0;
     }
     [data-testid="stSidebar"] [role="radiogroup"] label:hover { background: rgba(255,255,255,.09); }
     [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
         background: rgba(151,225,211,.18);
         box-shadow: inset 3px 0 0 #a0e0d0;
     }
-    [data-testid="stSidebar"] [role="radiogroup"] label p { color: rgba(255,255,255,.9); font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    [data-testid="stSidebar"] [role="radiogroup"] label p { color: rgba(255,255,255,.9); font-size: .86rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
     [data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div {
         background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: white;
     }
