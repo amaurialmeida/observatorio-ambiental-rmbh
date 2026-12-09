@@ -5,15 +5,15 @@ import streamlit as st
 CSS = """
 <style>
     :root {
-        --ink: #18242b;
-        --muted: #718087;
-        --line: #e3eaed;
-        --canvas: #f5f8fa;
-        --panel: #ffffff;
-        --teal-900: #124d53;
-        --teal-800: #14635f;
+        --ink: #eef8f3;
+        --muted: #91aaa2;
+        --line: rgba(144,201,180,.18);
+        --canvas: #071f1c;
+        --panel: #1b4037;
+        --teal-900: #0b2925;
+        --teal-800: #103d35;
         --teal-700: #217c73;
-        --teal-100: #e6f2ef;
+        --teal-100: #d8f3e6;
         --blue: #3d83d8;
         --green: #27a57a;
         --amber: #e5a72d;
@@ -21,7 +21,7 @@ CSS = """
     }
 
     .stApp {
-        background: var(--canvas);
+        background: radial-gradient(circle at 72% -10%, #123b32 0%, var(--canvas) 44%);
         color: var(--ink);
     }
 
@@ -30,7 +30,7 @@ CSS = """
     footer { visibility: hidden; }
 
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, var(--teal-900) 0%, #155d5b 48%, #124b55 100%);
+        background: linear-gradient(180deg, #0d302b 0%, #0a2926 48%, #071f1c 100%);
         border-right: 0;
     }
 
@@ -59,7 +59,7 @@ CSS = """
     }
     [data-testid="stSidebar"] .stButton button:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); }
 
-    [data-testid="stMainBlockContainer"] { padding: 2.1rem 3.2rem 3rem; max-width: 1540px; }
+    [data-testid="stMainBlockContainer"] { padding: 2.1rem 2.2rem 3rem; max-width: 1540px; }
     .ormbh-brand { display:flex; align-items:center; gap:10px; margin: .1rem 0 1.25rem; }
     .ormbh-brand-mark {
         width:34px; height:34px; display:grid; place-items:center; border-radius:10px;
@@ -72,20 +72,20 @@ CSS = """
     .ormbh-title { color: var(--ink); font-size: clamp(1.7rem, 2vw, 2.25rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.08; margin: 0; }
     .ormbh-subtitle { color: var(--muted); font-size: .92rem; margin-top: .45rem; }
     .section-title { color: var(--ink); font-size: 1.45rem; font-weight: 800; letter-spacing: -.035em; }
-    .block-container p, .block-container li { color: #64737a; }
+    .block-container p, .block-container li { color: #a6bbb3; }
     .block-container h3 { color: var(--ink); font-size: 1.08rem; letter-spacing: -.02em; margin-top: 1.8rem; }
     .block-container hr { border-color: var(--line); margin: 1.15rem 0 1.4rem; }
 
     div[data-testid="stMetric"] {
-        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        background: rgba(27,64,55,.82); border: 1px solid var(--line); border-radius: 14px;
         padding: 1rem 1.1rem; min-height: 112px; box-shadow: 0 5px 18px rgba(24,48,58,.045);
     }
-    div[data-testid="stMetricLabel"] p { color: #77868d; font-size: .73rem; font-weight: 700; }
+    div[data-testid="stMetricLabel"] p { color: #b1c7bd; font-size: .73rem; font-weight: 700; }
     div[data-testid="stMetricValue"] { color: var(--ink); font-size: 1.45rem; font-weight: 800; letter-spacing: -.04em; }
     div[data-testid="stMetricDelta"] { font-size: .7rem; }
 
-    [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 5px 18px rgba(24,48,58,.04); }
-    [data-testid="stExpander"] { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 5px 18px rgba(0,0,0,.14); }
+    [data-testid="stExpander"] { background: rgba(27,64,55,.82); border: 1px solid var(--line); border-radius: 12px; }
     .source-note { background: #edf7f3; border: 1px solid #cfe9df; border-left: 4px solid var(--teal-700); padding: 12px 15px; border-radius: 10px; font-size: 13px; color: #48665f; }
     .small-muted { color: var(--muted); font-size: 12px; }
 
