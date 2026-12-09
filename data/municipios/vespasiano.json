@@ -1,10 +1,10 @@
 {
   "status": "completo",
-  "atualizado_em": "2026-12-05",
+  "atualizado_em": "2026-12-09",
   "codigo": "3171204",
   "municipio": "Vespasiano",
   "populacao": 129246,
-  "area_km2": 70,
+  "area_km2": 71.0,
   "densidade": 1846.4,
   "rendimentos": {
     "comida_reais": 1200000.0,
@@ -129,5 +129,5 @@
     "desastres": 5,
     "pib_per_capita": 53887
   },
-  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri em 05/12/2026). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri em 05/12/2026). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais. Valores de área corrigidos em 09/12/2026 conforme o IBGE (Censo 2022, SIDRA/Agregados)."
 }

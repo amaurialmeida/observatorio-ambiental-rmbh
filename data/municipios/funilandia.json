@@ -1,6 +1,6 @@
 {
   "status": "completo",
-  "atualizado_em": "2026-12-07",
+  "atualizado_em": "2026-12-09",
   "codigo": "3127206",
   "municipio": "Funilândia",
   "populacao": 4686,
@@ -80,7 +80,7 @@
   "renda_pessoa": 1230,
   "superior": 8.4,
   "alfabetizacao": 93.8,
-  "esgoto": 44.3,
+  "esgoto": 42.5,
   "agua": 76.8,
   "idade_mediana": 38,
   "idhm": 0.655,
@@ -129,5 +129,5 @@
     "desastres": 5,
     "pib_per_capita": 53887
   },
-  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais."
+  "fonte": "Terra Brasilis / Almanaque (prints enviados por Amauri). Anos-base: colheita 2025, empregos formais 2024, fé Censo 2022, cobertura MapBiomas 2025, PIB 2023, IDHM 2010. A conferir um a um nas fontes originais. Valores de esgoto corrigidos em 09/12/2026 conforme o IBGE (Censo 2022, SIDRA/Agregados)."
 }

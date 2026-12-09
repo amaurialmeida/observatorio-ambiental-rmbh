@@ -2,7 +2,7 @@
   "codigo": "3134608",
   "municipio": "Jaboticatubas",
   "status": "completo",
-  "atualizado_em": "2026-12-04",
+  "atualizado_em": "2026-12-09",
   "populacao": 20406,
   "area_km2": 1115,
   "densidade": 18.3,
@@ -11,7 +11,7 @@
   "superior": 12.4,
   "alfabetizacao": 92.9,
   "esgoto": 35.9,
-  "agua": 62.1,
+  "agua": 60.4,
   "idade_mediana": 40,
   "idhm": 0.681,
   "desastres": 4,
@@ -101,7 +101,7 @@
     ]
   ],
   "pib_per_capita": 18318,
-  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais.",
+  "fonte": "Referência Terra Brasilis / Almanaque enviada por Amauri (print); anos-base variam por indicador. A conferir um a um nas fontes originais. Valores de água corrigidos em 09/12/2026 conforme o IBGE (Censo 2022, SIDRA/Agregados).",
   "rendimentos": {
     "comida_reais": 19400000,
     "producao_reais": 16600000,
