@@ -37,7 +37,7 @@ CHECKS = [
     dict(chave="superior", rotulo="25+ com superior completo (%)", tabela="10199", var=["25 anos"], tol=("pts", 0.7),
          ficha=lambda f: f.get("superior"),
          razao=dict(classe="instrucao", num=lambda n: n == "superior completo")),
-    dict(chave="esgoto", rotulo="Domicílios com esgoto por rede geral/pluvial (%)", tabela="10105",
+    dict(chave="esgoto", rotulo="Domicílios com esgoto adequado: rede geral, pluvial ou fossa ligada à rede (%)", tabela="10105",
          var=["domicilios particulares permanentes ocupados"], excl=["quilombola", "morador"], tol=("pts", 1.5),
          ficha=lambda f: f.get("esgoto"),
          razao=dict(classe="esgotamento", multi=True, num=lambda n: n.startswith("rede geral"))),
