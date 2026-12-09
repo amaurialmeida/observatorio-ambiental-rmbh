@@ -4,21 +4,17 @@ Compara os campos que o IBGE publica por município. Variáveis e categorias for
 
 | Campo | Tabela | Comparados | Divergentes | Situação |
 |---|---|---|---|---|
-| Área (km²) | 4714 | 50 | 1 | conferir as cidades abaixo |
+| Área (km²) | 4714 | 50 | 0 | ok |
 | Densidade (hab/km²) | 4714 | 50 | 0 | ok |
 | Taxa de alfabetização 15+ (%) | 10091 | 50 | 0 | ok |
 | Idade mediana (anos) | 9515 | 50 | 0 | ok |
 | 25+ com superior completo (%) | 10199 | 50 | 0 | ok |
-| Domicílios com esgoto por rede geral/pluvial (%) | 10105 | 50 | 2 | conferir as cidades abaixo |
-| Domicílios com água da rede geral (%) | 10103 | 50 | 2 | conferir as cidades abaixo |
+| Domicílios com esgoto adequado: rede geral, pluvial ou fossa ligada à rede (%) | 10105 | 50 | 0 | ok |
+| Domicílios com água da rede geral (%) | 10103 | 50 | 0 | ok |
 | PIB per capita (R$), PIB total ÷ população da ficha | 5938 | 50 | 0 | ok |
 
 ### Área (km²)
 Fonte: tabela 4714, variável “Área da unidade territorial”, período 2022.
-
-| Município | Ficha | IBGE | Diferença |
-|---|---|---|---|
-| Vespasiano | 70 | 71.0 | -1.0 |
 
 ### Densidade (hab/km²)
 Fonte: tabela 4714, variável “Densidade demográfica”, período 2022.
@@ -32,21 +28,11 @@ Fonte: tabela 9515, variável “Idade mediana”, período 2022.
 ### 25+ com superior completo (%)
 Fonte: tabela 10199, variável “Pessoas de 25 anos ou mais de idade”, período 2022 · numerador: “Superior completo”.
 
-### Domicílios com esgoto por rede geral/pluvial (%)
-Fonte: tabela 10105, variável “Domicílios particulares permanentes ocupados”, período 2022 · numerador: “Rede geral, rede pluvial ou fossa ligada à rede” (categorias testadas, com a mediana da diferença: “Rede geral, rede pluvial ou fossa ligada à rede” 0.5; “Rede geral ou pluvial” 1.1).
-
-| Município | Ficha | IBGE | Diferença |
-|---|---|---|---|
-| Funilândia | 44.3 | 42.5 | +1.8 |
-| Bom Jesus do Amparo | 50.3 | 52.0 | -1.7 |
+### Domicílios com esgoto adequado: rede geral, pluvial ou fossa ligada à rede (%)
+Fonte: tabela 10105, variável “Domicílios particulares permanentes ocupados”, período 2022 · numerador: “Rede geral, rede pluvial ou fossa ligada à rede” (categorias testadas, com a mediana da diferença: “Rede geral, rede pluvial ou fossa ligada à rede” 0.4; “Rede geral ou pluvial” 1.1).
 
 ### Domicílios com água da rede geral (%)
 Fonte: tabela 10103, variável “Domicílios particulares permanentes ocupados”, período 2022 · numerador: “Rede geral de distribuição”.
-
-| Município | Ficha | IBGE | Diferença |
-|---|---|---|---|
-| Jaboticatubas | 62.1 | 60.4 | +1.7 |
-| Bom Jesus do Amparo | 52.7 | 54.3 | -1.6 |
 
 ### PIB per capita (R$), PIB total ÷ população da ficha
 Fonte: tabela 5938, variável “Produto Interno Bruto a preços correntes”, período 2023 (PIB em R$ mil × 1000 ÷ população da ficha; a ficha pode usar outra base de população, por isso a tolerância é 10%).
