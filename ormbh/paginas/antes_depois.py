@@ -29,7 +29,7 @@ def _imagem(titulo, cena, lat, lon, lado_km):
     except Exception as erro:
         st.warning(f"Não foi possível ler a imagem desta cena agora ({type(erro).__name__}). Tente outra cena.")
         return
-    st.image(png, use_container_width=True)
+    st.image(png, width="stretch")
     if vazio > 0.15:
         st.warning(f"{vazio:.0%} da área está fora desta cena (borda do satélite). Escolha outra cena para comparar melhor.")
     st.download_button("⬇️ Baixar imagem", png, f"sentinel2_{cena['data'].strftime('%Y%m%d')}.png", "image/png",

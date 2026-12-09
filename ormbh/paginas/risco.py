@@ -90,7 +90,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
         k4.metric("Cidades com dengue em nível Laranja ou Vermelho", "—")
 
     st.markdown("#### Cidades por prioridade")
-    st.dataframe(df.drop(columns=["_prio"]), hide_index=True, use_container_width=True, height=460)
+    st.dataframe(df.drop(columns=["_prio"]), hide_index=True, width="stretch", height=460)
     st.caption(f"Chuva atualizada em {_hora(quando_chuva)} · Dengue atualizada em {_hora(quando_den)} · "
                "Esgoto e desastres vêm das fichas (dados fixos, ver ano e fonte em cada ficha).")
 
@@ -108,7 +108,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
             fig.add_hline(y=50, line_dash="dot", annotation_text="50 mm", line_color="#e08a2e")
             fig.add_hline(y=100, line_dash="dot", annotation_text="100 mm", line_color="#c0392b")
             fig.update_layout(height=280, margin=dict(l=0, r=0, t=10, b=0), showlegend=False, yaxis_title="mm")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             st.caption("Cinza: últimos 7 dias (modelo). Azul: hoje e os próximos 6 dias (previsão).")
         else:
             st.info("Sem dados de chuva para este município agora.")
@@ -122,7 +122,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
             fig.add_trace(go.Scatter(x=[s["inicio"] for s in serie], y=[s["casos_est"] for s in serie],
                                      mode="lines", name="Casos estimados", line=dict(color="#8a6aa8", dash="dot")))
             fig.update_layout(height=280, margin=dict(l=0, r=0, t=10, b=0), legend=dict(orientation="h", y=-0.2))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
             st.caption("As semanas mais recentes costumam ser corrigidas depois, por atraso de notificação.")
         else:
             st.info("Sem dados de dengue para este município agora.")

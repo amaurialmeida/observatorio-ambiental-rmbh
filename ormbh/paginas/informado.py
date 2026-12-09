@@ -55,6 +55,6 @@ def render(*_args):
             linha[ROTULOS[ch].split("(")[0].strip()] = cp.get(ch)
         linhas.append(linha)
     with st.expander(f"Tabela comparativa ({len(linhas)} municípios) · {ETIQUETA}", expanded=True):
-        st.dataframe(pd.DataFrame(linhas), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(linhas), width="stretch", hide_index=True)
     nome = st.selectbox("Ver o formulário de", sorted(regs))
     _mostrar(regs[nome])

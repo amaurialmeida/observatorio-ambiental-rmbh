@@ -38,7 +38,7 @@ def render(*args):
     st.markdown("### Qualidade do ar · modelo CAMS")
     st.caption("Estas concentrações são estimativas do modelo CAMS via Open-Meteo, não medições de estações. Uma futura camada OpenAQ será exibida separadamente quando houver estação próxima e cobertura validada.")
     if not ar.empty:
-        st.dataframe(ar, use_container_width=True, hide_index=True)
+        st.dataframe(ar, width="stretch", hide_index=True)
     st.markdown("### Meteorologia atual")
-    st.dataframe(dados, use_container_width=True, hide_index=True)
+    st.dataframe(dados, width="stretch", hide_index=True)
     st.caption("Meteorologia: Open-Meteo / modelos públicos. Qualidade do ar: CAMS global via Open-Meteo. Atualize a página para nova consulta.")

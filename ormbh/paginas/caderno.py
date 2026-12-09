@@ -51,7 +51,7 @@ def noticias(*args):
     st.write("Manchetes coletadas de portais brasileiros e filtradas por menção aos 50 municípios, à RMBH ou ao Colar Metropolitano. Notícias são mídia e não confirmação oficial de alerta.")
     col1, col2 = st.columns([1, 3])
     with col1:
-        if st.button("↻ Atualizar notícias", use_container_width=True, key="atualizar_noticias_rmbh"):
+        if st.button("↻ Atualizar notícias", width="stretch", key="atualizar_noticias_rmbh"):
             if time.time() - _ULTIMA_COLETA["t"] < INTERVALO_COLETA_S:
                 st.info("As notícias foram atualizadas há poucos minutos. Tente de novo em alguns minutos.")
             else:

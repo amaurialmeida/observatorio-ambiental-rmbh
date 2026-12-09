@@ -22,7 +22,7 @@ def render(dados_ibge, *args):
         tabela = df[df["municipio"].isin(nomes)][["municipio", "recorte"]].copy()
         tabela["cor"] = tabela["municipio"].map(cor_municipio)
         tabela = tabela.rename(columns={"municipio": "Município", "recorte": "Recorte", "cor": "Cor da fronteira"})
-        st.dataframe(tabela, use_container_width=True, hide_index=True)
+        st.dataframe(tabela, width="stretch", hide_index=True)
     with col_side:
         padrao = nomes.index("Belo Horizonte") if "Belo Horizonte" in nomes else 0
         nome = st.selectbox("Município em foco", nomes, index=padrao, key=f"cidade_foco_{filtro}")

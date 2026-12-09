@@ -101,7 +101,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 tabela_hex[nivel_col] = tabela_hex[nivel_col].map(lambda n: NIVEIS[int(n)] if pd.notna(n) else "sem dados")
                 if "dengue_se" in tabela_hex:
                     tabela_hex["dengue_se"] = tabela_hex["dengue_se"].map(lambda v: str(int(v)) if pd.notna(v) else "—")
-            st.dataframe(tabela_hex, use_container_width=True, hide_index=True)
+            st.dataframe(tabela_hex, width="stretch", hide_index=True)
             csv_hex = tabela_hex.to_csv(index=False).encode("utf-8-sig")
             st.download_button("⬇️ Exportar indicadores por município", data=csv_hex,
                                file_name="ormbh_hexagonos_municipios.csv", mime="text/csv")

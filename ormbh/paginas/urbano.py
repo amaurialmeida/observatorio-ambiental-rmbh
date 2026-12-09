@@ -24,7 +24,7 @@ def render(dados_ibge, *args):
     st.markdown("### Distribuição territorial")
     st.dataframe(visivel[["municipio", "recorte", "lat", "lon"]].rename(
         columns={"municipio": "Município", "recorte": "Recorte", "lat": "Latitude", "lon": "Longitude"}),
-        use_container_width=True, hide_index=True)
+        width="stretch", hide_index=True)
     st.download_button("⬇️ Exportar cadastro dos municípios exibidos", visivel.to_csv(index=False).encode("utf-8-sig"),
                        "ormbh_municipios.csv", "text/csv")
     st.markdown("### Ficha municipal")

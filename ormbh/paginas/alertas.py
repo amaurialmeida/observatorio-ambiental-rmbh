@@ -124,7 +124,7 @@ def _painel():
         })
     df = pd.DataFrame(linhas).sort_values(["Avisos", "Município"], ascending=[False, True])
     with st.expander(f"Tabela das {len(df)} cidades"):
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        st.dataframe(df, width="stretch", hide_index=True)
         st.download_button("Baixar CSV", df.to_csv(index=False).encode("utf-8-sig"), "avisos_inmet_rmbh.csv", "text/csv")
 
 

@@ -85,7 +85,7 @@ def _render_imagery_recente():
     c1, c2 = st.columns([1, 2])
     with c1:
         if cena.get("thumbnail"):
-            st.image(cena["thumbnail"], caption="Preview fornecido pelo catálogo STAC", use_container_width=True)
+            st.image(cena["thumbnail"], caption="Preview fornecido pelo catálogo STAC", width="stretch")
     with c2:
         nuvens = "N/D" if cena.get("nuvens") is None else f"{float(cena['nuvens']):.1f}%"
         st.markdown(f"**Cena:** `{cena['id']}`  \n**Aquisição:** {data_legivel(cena['data'])}  \n**Cobertura de nuvens:** {nuvens}")
@@ -199,4 +199,4 @@ def territorio(*args):
     st.caption(f"Minas Gerais · lente: {lente} · período: {periodo}. Fonte meteorológica: Open-Meteo, sem chave. Azul = menor temperatura observada no recorte; vermelho = maior.")
     if lente != "Municípios monitorados":
         tabela = df[["municipio", "temperatura", "umidade", "chuva", "vento", "codigo"]].copy(); tabela.columns = ["Município", "Temperatura (°C)", "Umidade (%)", "Chuva (mm)", "Vento (km/h)", "Código"]
-        st.dataframe(tabela.sort_values("Temperatura (°C)", ascending=False, na_position="last"), use_container_width=True, hide_index=True)
+        st.dataframe(tabela.sort_values("Temperatura (°C)", ascending=False, na_position="last"), width="stretch", hide_index=True)

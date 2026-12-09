@@ -191,7 +191,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 fig, legenda = _grafico_cobertura(cobertura)
                 c1, c2 = st.columns([.8, 1.2])
                 with c1:
-                    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+                    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
                 with c2:
                     st.markdown("".join(f'<div class="coverage-item" style="--dot:{cor}"><span>{nome}</span><b>{valor}%</b></div>'
                                         for nome, valor, cor in legenda), unsafe_allow_html=True)
@@ -211,7 +211,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
             abas = st.tabs(list(colunas.values()))
             for aba, (coluna, rotulo) in zip(abas, colunas.items()):
                 with aba:
-                    st.plotly_chart(_grafico_chuva(tab, coluna), use_container_width=True, config={"displayModeBar": False})
-                    st.dataframe(tab[["Município", coluna]].sort_values(coluna, ascending=False), use_container_width=True, hide_index=True, height=220)
+                    st.plotly_chart(_grafico_chuva(tab, coluna), width="stretch", config={"displayModeBar": False})
+                    st.dataframe(tab[["Município", coluna]].sort_values(coluna, ascending=False), width="stretch", hide_index=True, height=220)
     aviso_limiares(curto=True)
     st.caption("Indicativo para apoio à decisão. O alerta oficial é o do INMET, do Cemaden e da Defesa Civil.")

@@ -54,13 +54,13 @@ def render(*args):
         for status, cor in [("Baixo","#238051"),("Moderado","#e69e2e"),("Alto","#be392d")]:
             sub = dist[dist.risco_status == status]; fig.add_trace(go.Bar(x=sub.recorte, y=sub.municípios, name=status, marker_color=cor))
         fig.update_layout(barmode="stack", height=330, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(6,58,100,.025)", margin=dict(t=25,b=25,l=20,r=20), yaxis=dict(title="Municípios"))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with tab2:
         st.markdown("### Ranking de atenção do cenário")
         filtro = st.multiselect("Recorte", ["RMBH", "Colar"], default=["RMBH", "Colar"])
         view = df[df.recorte.isin(filtro)].copy().sort_values("risco_pico", ascending=False)
         table = view[["municipio","recorte","classe","chuva_status","temp_status","risco_status","risco_pico"]].rename(columns={"municipio":"Município","recorte":"Recorte","classe":"Grupo territorial","chuva_status":"Chuva","temp_status":"Temperatura","risco_status":"Risco do cenário","risco_pico":"Índice máximo"})
-        st.dataframe(table, use_container_width=True, hide_index=True)
+        st.dataframe(table, width="stretch", hide_index=True)
         st.download_button("⬇️ Baixar os 50 cenários em CSV", df.drop(columns=["chuva_serie","temp_serie","risco_serie"]).to_csv(index=False).encode("utf-8-sig"), "el_nino_cenarios_50_municipios.csv", "text/csv")
     with tab3:
         nome = st.selectbox("Escolha uma cidade", sorted(df.municipio), index=sorted(df.municipio).index("Belo Horizonte"))
@@ -68,8 +68,8 @@ def render(*args):
         st.markdown(f"<div class='enso-card'><div class='enso-kicker'>PERFIL MUNICIPAL · {row['recorte']}</div><h2>{row['municipio']}</h2><p>{explicacao(row)}</p></div>", unsafe_allow_html=True)
         a,b,c = st.columns(3); a.metric("Risco do cenário", row.risco_status); b.metric("Pico chuva relativa", f"{row.chuva_pico:.2f}"); c.metric("Pico térmico relativo", f"{row.temperatura_pico:.2f}")
         left, right = st.columns(2)
-        with left: st.plotly_chart(_chart_series(row, "chuva_serie", "Sinal relativo de chuva intensa", "#0b7da1"), use_container_width=True)
-        with right: st.plotly_chart(_chart_series(row, "temp_serie", "Sinal relativo de temperatura", "#c0392b"), use_container_width=True)
+        with left: st.plotly_chart(_chart_series(row, "chuva_serie", "Sinal relativo de chuva intensa", "#0b7da1"), width="stretch")
+        with right: st.plotly_chart(_chart_series(row, "temp_serie", "Sinal relativo de temperatura", "#c0392b"), width="stretch")
         st.markdown("### O que observar na cidade")
         st.info("Use este perfil para organizar perguntas locais: drenagem e encostas para o sinal de chuva; saúde, conforto térmico e energia para o sinal de temperatura; e atualização constante pelos órgãos oficiais.")
     with tab4:

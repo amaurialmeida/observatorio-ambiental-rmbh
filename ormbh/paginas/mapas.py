@@ -56,7 +56,7 @@ def calor(*args):
         st.caption(f"Temperatura atual observada pelo Open-Meteo: {minimo:.1f} °C (azul) a {maximo:.1f} °C (vermelho).")
     else:
         st.warning("O serviço meteorológico não retornou leituras no momento; os pontos sem leitura aparecem em cinza.")
-    st.dataframe(clima[["Município", "Temperatura (°C)", "Condição", "Atualizado"]].sort_values("Temperatura (°C)", ascending=False, na_position="last"), use_container_width=True, hide_index=True)
+    st.dataframe(clima[["Município", "Temperatura (°C)", "Condição", "Atualizado"]].sort_values("Temperatura (°C)", ascending=False, na_position="last"), width="stretch", hide_index=True)
 
 
 def render(*args):
