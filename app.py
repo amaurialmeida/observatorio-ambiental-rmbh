@@ -55,7 +55,7 @@ with st.sidebar:
 
     if st.button(
         "↻ Atualizar dados oficiais",
-        use_container_width=True
+        width="stretch"
     ):
         st.cache_data.clear()
         st.rerun()
