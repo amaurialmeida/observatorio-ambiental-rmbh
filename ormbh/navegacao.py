@@ -6,6 +6,7 @@ o que evita consultar todas as fontes a cada clique). Para mover uma página de 
 """
 import streamlit as st
 
+from . import visibilidade
 from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, indicadores, informado, mapa, mapas,
                       monitoramento, panorama, panorama_dados, risco, satelites, urbano)
 
@@ -67,9 +68,29 @@ def _rotulo(nome):
     return f"{ICONES.get(nome, '')}  {nome}".strip()
 
 
+def _secao_aparece(nome):
+    """Seção visível ao público: não oculta e com ao menos uma visão visível."""
+    if visibilidade.eh_admin():
+        return True
+    if visibilidade.oculto(f"secao:{nome}"):
+        return False
+    return any(not visibilidade.oculto(f"visao:{nome}/{v}") for v, _ in SECOES[nome])
+
+
+def _secoes_visiveis():
+    return [n for n in SECOES if _secao_aparece(n)] or ["Configurações"]
+
+
+def _rotulo_admin(nome):
+    marca = "❌ " if visibilidade.eh_admin() and visibilidade.oculto(f"secao:{nome}") else ""
+    return marca + _rotulo(nome)
+
+
 def menu():
-    principais = list(SECOES)
-    st.radio("Navegação", principais, format_func=_rotulo, key="nav_principal")
+    principais = _secoes_visiveis()
+    if st.session_state.get("nav_principal") not in principais:
+        st.session_state.pop("nav_principal", None)
+    st.radio("Navegação", principais, format_func=_rotulo_admin, key="nav_principal")
     return principais
 
 
@@ -78,21 +99,39 @@ def menu_rodape():
 
 
 def secao_ativa():
-    return st.session_state.get("nav_principal") or "Painel Geral"
+    atual = st.session_state.get("nav_principal") or "Painel Geral"
+    return atual if atual in _secoes_visiveis() else _secoes_visiveis()[0]
 
 
 def exibir(secao, *argumentos):
     """Mostra o seletor de visões da seção e executa só a visão escolhida."""
-    visoes = SECOES.get(secao, SECOES["Painel Geral"])
+    todas = SECOES.get(secao, SECOES["Painel Geral"])
+    admin = visibilidade.eh_admin()
+    visoes = [(n, f) for n, f in todas if admin or not visibilidade.oculto(f"visao:{secao}/{n}")] or todas[:1]
+    nomes = [n for n, _ in visoes]
+
+    def fmt(n):
+        return f"❌ {n}" if admin and visibilidade.oculto(f"visao:{secao}/{n}") else n
+
     if len(visoes) > 1:
-        nomes = [n for n, _ in visoes]
         try:
-            escolha = st.segmented_control("Visão", nomes, default=nomes[0], key=f"visao_{secao}",
+            escolha = st.segmented_control("Visão", nomes, default=nomes[0], key=f"visao_{secao}", format_func=fmt,
                                            label_visibility="collapsed")
         except Exception:
-            escolha = st.radio("Visão", nomes, horizontal=True, key=f"visao_radio_{secao}",
+            escolha = st.radio("Visão", nomes, horizontal=True, key=f"visao_radio_{secao}", format_func=fmt,
                                label_visibility="collapsed")
         escolha = escolha or nomes[0]
     else:
-        escolha = visoes[0][0]
-    dict(visoes)[escolha](*argumentos)
+        escolha = nomes[0]
+    if admin:
+        with st.expander("👁️ Visibilidade desta seção e visão (administrador)"):
+            visibilidade.botao(f"secao:{secao}", "a seção inteira")
+            visibilidade.botao(f"visao:{secao}/{escolha}", f"a visão “{escolha}”")
+    visibilidade.instalar()
+    visibilidade.iniciar_contexto(secao, escolha)
+    if admin and f"visao:{secao}/{escolha}" not in visibilidade.PROTEGIDOS:
+        visibilidade.chave_botoes_inline()
+    try:
+        dict(visoes)[escolha](*argumentos)
+    finally:
+        visibilidade.encerrar_contexto()

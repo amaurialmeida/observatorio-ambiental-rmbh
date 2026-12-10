@@ -99,6 +99,7 @@ CSS = """
 
     [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 5px 18px rgba(0,0,0,.14); }
     [data-testid="stExpander"] { background: rgba(27,64,55,.82); border: 1px solid var(--line); border-radius: 12px; }
+    .ocultoadmin { background:#3a2a12; color:#ffd89a; border:1px dashed #d9a441; border-radius:8px; padding:6px 10px; font-size:12px; margin:4px 0; }
     .source-note { background: #edf7f3; border: 1px solid #cfe9df; border-left: 4px solid var(--teal-700); padding: 12px 15px; border-radius: 10px; font-size: 13px; color: #48665f; }
     .small-muted { color: var(--muted); font-size: 12px; }
 
