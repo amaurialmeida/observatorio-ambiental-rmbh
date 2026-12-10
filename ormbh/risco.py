@@ -15,6 +15,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
+from . import saude
 from .config import COORDENADAS_MUNICIPIOS, MUNICIPIOS_TODOS
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
@@ -303,8 +304,10 @@ def com_reserva(chave, funcao):
     try:
         dados = funcao()
         _ULTIMO[chave] = (dados, _agora())
+        saude.registrar(chave, True)
         return dados, _ULTIMO[chave][1], False
-    except Exception:
+    except Exception as exc:
+        saude.registrar(chave, False, exc.__class__.__name__)
         if chave in _ULTIMO:
             dados, quando = _ULTIMO[chave]
             return dados, quando, True

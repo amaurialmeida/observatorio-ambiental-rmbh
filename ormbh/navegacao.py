@@ -6,9 +6,9 @@ o que evita consultar todas as fontes a cada clique). Para mover uma página de 
 """
 import streamlit as st
 
-from . import visibilidade
+from . import saude, visibilidade
 from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, indicadores, informado, mapa, mapas,
-                      monitoramento, panorama, panorama_dados, risco, satelites, urbano)
+                      monitoramento, panorama, panorama_dados, relatorio, risco, saude_fontes, satelites, urbano)
 
 SECOES = {
     "Painel Geral": [
@@ -41,9 +41,11 @@ SECOES = {
     "Relatórios": [
         ("Notícias RMBH + Colar", caderno.noticias),
         ("Caderno de Eventos", caderno.render),
+        ("Exportar relatório (PDF)", relatorio.render),
     ],
     "Configurações": [
         ("Dados e Fontes", fontes.render),
+        ("Saúde das fontes", saude_fontes.render),
         ("Administração", caderno.administracao),
     ],
 }
@@ -135,3 +137,4 @@ def exibir(secao, *argumentos):
         dict(visoes)[escolha](*argumentos)
     finally:
         visibilidade.encerrar_contexto()
+    saude.rodape()
