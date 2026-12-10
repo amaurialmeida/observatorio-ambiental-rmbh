@@ -1,14 +1,20 @@
 """Página: dados informados pelos próprios municípios (formulário PDF), com a etiqueta fixa."""
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
+from .. import formulario
 from ..config import MUNICIPIOS_TODOS
+from ..fichas import slug
 from ..prefeituras import ETIQUETA, ROTULOS, SECOES, carregar_todos
 from ..recorte import recorte_de
 
-PDF = Path(__file__).resolve().parent.parent.parent / "docs" / "formulario_municipio.pdf"
+
+
+@st.cache_data(show_spinner=False)
+def _pdf(nome):
+    return formulario.pdf_formulario(nome)
+
+
 _SELO = f'<span style="background:#e3f1ea;color:#1f5c45;border:1px solid #9cc9b4;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600">🏷️ {ETIQUETA}</span>'
 
 
@@ -36,10 +42,16 @@ def render(*_args):
     c1, c2 = st.columns([1, 2])
     c1.metric("Municípios que responderam", f"{len(regs)} de {len(MUNICIPIOS_TODOS)}")
     with c2:
-        if PDF.exists():
-            st.download_button("⬇️ Baixar o formulário em branco (PDF editável)", PDF.read_bytes(), "formulario_municipio.pdf",
-                               "application/pdf")
-        st.caption("Envie o formulário à Defesa Civil municipal. Nome, e-mail e telefone de quem preenche não são publicados.")
+        alvo = st.selectbox("Formulário da cidade", sorted(MUNICIPIOS_TODOS.values()), key="informado_form_cidade")
+        st.download_button(f"Baixar o formulário de {alvo} (PDF editável)", _pdf(alvo), f"formulario_{slug(alvo)}.pdf",
+                           "application/pdf", icon=":material/download:", key="informado_baixar_cidade")
+        st.caption("Cada cidade tem o seu arquivo, com o município travado. Não reaproveite o arquivo de uma cidade para outra: "
+                   "o painel recusa arquivos alterados e avisa quando duas cidades têm respostas copiadas. "
+                   "Nome, e-mail e telefone de quem preenche não são publicados.")
+        with st.expander("Formulário em branco (município escolhido dentro do arquivo)"):
+            st.caption("Menos seguro: ao trocar o município no mesmo arquivo, as respostas continuam lá. Use um arquivo em branco novo por cidade.")
+            st.download_button("Baixar o formulário em branco", _pdf(None), "formulario_municipio.pdf", "application/pdf",
+                               key="informado_baixar_branco")
     if not regs:
         st.info("Nenhum município enviou o formulário ainda. Quando chegarem, os valores aparecem aqui com a etiqueta "
                 f"“{ETIQUETA}”.")

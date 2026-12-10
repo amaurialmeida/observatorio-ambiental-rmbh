@@ -10,6 +10,7 @@ from ..risco import ar_cache, chave_firms, chuva_cache, com_reserva, dengue_cach
 from ..recorte import nomes_do_recorte, seletor_recorte
 
 GERAL = "Todas as cidades (resumo)"
+PRIORITARIAS = "Só cidades em Alto ou Crítico (resumo + uma página por cidade)"
 
 
 def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, municipio_selecionado):
@@ -19,7 +20,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
     aviso_limiares()
     nomes_todos = sorted(MUNICIPIOS_TODOS.values())
     padrao = municipio_selecionado if municipio_selecionado in nomes_todos else GERAL
-    opcoes = [GERAL] + nomes_todos
+    opcoes = [GERAL, PRIORITARIAS] + nomes_todos
     escolha = st.selectbox("O que exportar", opcoes, index=opcoes.index(padrao), key="relatorio_alvo")
     filtro = None
     if escolha == GERAL:
@@ -38,6 +39,17 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
             horas = {"chuva": q_chuva, "temp": None, "dengue": q_den, "ar": q_ar, "focos": q_foc, "avisos_inmet": q_av}
             horas = {k: v for k, v in horas.items() if v is not None}
             agora = saude.agora()
+            if escolha == PRIORITARIAS:
+                pdf, alvo = relatorio.pdf_prioritarias(nomes_todos, carregar_ficha, chuva, dengue, ar, focos, avisos, horas,
+                                                        prefeituras=carregar_todos(), quando=agora)
+                if pdf is None:
+                    st.session_state["relatorio_pdf"] = None
+                    st.info("Nenhuma cidade está em Alto ou Crítico com os dados de agora (ou as fontes não responderam). Nada foi gerado.")
+                    return
+                arquivo = f"relatorio_alto_critico_{saude.hora_br(agora).replace('/', '-').replace(' ', '_').replace(':', '')}.pdf"
+                escolha_txt = f"{len(alvo)} cidade(s) em Alto ou Crítico: " + ", ".join(alvo)
+                st.session_state["relatorio_pdf"] = (pdf, arquivo, escolha_txt)
+                return _mostrar_download()
             if escolha == GERAL:
                 nomes = nomes_do_recorte(filtro)
                 pdf = relatorio.pdf_geral(nomes, chuva, dengue, ar, focos, avisos, horas, agora)
@@ -48,6 +60,10 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 arquivo = f"relatorio_{escolha.lower().replace(' ', '_')}_{saude.hora_br(agora).replace('/', '-').replace(' ', '_').replace(':', '')}.pdf"
         st.session_state["relatorio_pdf"] = (pdf, arquivo, escolha)
 
+    _mostrar_download()
+
+
+def _mostrar_download():
     gerado = st.session_state.get("relatorio_pdf")
     if gerado:
         pdf, arquivo, alvo = gerado
