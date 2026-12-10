@@ -118,3 +118,26 @@ def test_tela_exportar_gera_pdf():
     assert not at.exception, [e.value[:200] for e in at.exception]
     pdf, arquivo, alvo = at.session_state["relatorio_pdf"]
     assert pdf[:4] == b"%PDF" and arquivo.endswith(".pdf")
+
+
+def test_pdf_tem_graficos_e_nao_preenche_semanas_sem_dado(dados):
+    chuva, dengue, ar, avisos = dados
+    bh = dict(dengue)
+    bh["Betim"] = [{"inicio": dt.date(2026, 11, 1), "se": 202644, "casos": None, "casos_est": None, "inc": None, "nivel": None}]
+    pdf = relatorio.pdf_municipio("Betim", carregar_ficha("Betim"), chuva, bh, ar, None, avisos, {})
+    t = _texto(pdf)
+    assert "Chuva diária" in t
+    assert "Dengue · últimas semanas" not in t   # sem nenhum valor na série, não desenha gráfico
+    pdf2 = relatorio.pdf_municipio("Contagem", carregar_ficha("Contagem"), chuva, dengue, ar, None, avisos, {})
+    assert "Dengue · últimas semanas" in _texto(pdf2)
+
+
+def test_relatorio_das_cidades_em_alto_ou_critico(dados):
+    from ormbh.config import MUNICIPIOS_TODOS
+    chuva, dengue, ar, avisos = dados
+    nomes = sorted(MUNICIPIOS_TODOS.values())
+    pdf, alvo = relatorio.pdf_prioritarias(nomes, carregar_ficha, chuva, dengue, ar, None, avisos, {})
+    assert alvo and len(PdfReader(BytesIO(pdf)).pages) > len(alvo)
+    assert all(relatorio.situacao(n, chuva, dengue, ar, None, avisos)["prioridade"] >= 2 for n in alvo)
+    nada, vazio = relatorio.pdf_prioritarias(nomes, carregar_ficha, None, None, None, None, None, {})
+    assert nada is None and vazio == []
