@@ -91,3 +91,10 @@ def sem_rede():
     hexmap._geometrias_municipais = _geometrias_falsas
     malhas.carregar_malhas_50 = _malhas_falsas
     yield
+
+
+@pytest.fixture(autouse=True)
+def _visibilidade_isolada(tmp_path, monkeypatch):
+    """Os testes nunca tocam no data/visibilidade.json real."""
+    from ormbh import visibilidade
+    monkeypatch.setattr(visibilidade, "CAMINHO", tmp_path / "visibilidade.json")
