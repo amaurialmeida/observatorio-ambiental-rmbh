@@ -16,3 +16,7 @@ Todo PDF leva a etiqueta "Limiares em validação" e o aviso de que não substit
 Código: `ormbh/relatorio.py` (sem Streamlit, testável) e `ormbh/paginas/relatorio.py`.
 
 Testes: `tests/test_saude_relatorio.py`.
+
+## Relatório mais completo (PDF)
+Gráficos de chuva diária (barras; cinza = últimos 7 dias do modelo, azul = previsão) e de dengue (casos notificados e estimados por semana;
+semana sem valor fica sem ponto, nada é preenchido). Opção "Só cidades em Alto ou Crítico": resumo + uma a duas páginas por cidade, em um PDF.
