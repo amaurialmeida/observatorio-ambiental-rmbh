@@ -5,7 +5,7 @@ import streamlit as st
 
 from ..config import MUNICIPIOS_TODOS
 from ..fichas import carregar_ficha
-from .. import mapa_operacional
+from .. import mapa_operacional, visibilidade
 from ..alertas import avisos_cache, por_municipio, resumo
 from ..risco import aviso_limiares, ar_cache, chave_firms, chuva_cache, com_reserva, dengue_cache, focos_cache
 from .risco import _tabela
@@ -151,7 +151,8 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
             st.markdown('<div class="dash-panel-title">▧ Mapa operacional de risco</div>'
                         '<div class="dash-panel-sub">50 municípios · fronteiras IBGE · escolha a base e a camada de dados</div>',
                         unsafe_allow_html=True)
-            mapa_operacional.render(chuva, dengue, ar, focos, bool(chave))
+            if visibilidade.visivel("bloco:painel_geral/mapa_operacional", "o mapa operacional"):
+                mapa_operacional.render(chuva, dengue, ar, focos, bool(chave))
     with dir_:
         with st.container(border=True):
             linhas = ""

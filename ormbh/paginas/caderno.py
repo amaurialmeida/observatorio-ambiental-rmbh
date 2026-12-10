@@ -8,6 +8,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
+from .. import visibilidade
 from ..config import MUNICIPIOS_TODOS
 from ..noticias import carregar_noticias, idade_atualizacao
 
@@ -103,7 +104,17 @@ def administracao(*args):
         time.sleep(1.5)
         st.error("Senha incorreta.")
         return
+    if not visibilidade.eh_admin():
+        visibilidade.definir_admin(True)
+        st.rerun()  # redesenha o menu já em modo administrador
     st.success("Acesso administrativo autorizado nesta sessão.")
+    if st.button("Sair do modo administrador"):
+        visibilidade.definir_admin(False)
+        st.session_state.pop("admin_password_ormbh", None)
+        st.rerun()
+    from .. import navegacao
+    visibilidade.painel_admin(navegacao.SECOES)
+    st.divider()
     with st.form("novo_evento_ormbh"):
         titulo = st.text_input("Título do evento")
         tipo = st.selectbox("Tipo", ["Tempestade", "Chuva / inundação", "Queimada", "Seca / calor", "Deslizamento", "Outro"])

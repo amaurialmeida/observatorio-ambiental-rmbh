@@ -8,6 +8,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from streamlit_folium import st_folium
 
+from .. import visibilidade
 from ..config import COORDENADAS_MUNICIPIOS
 from ..imagery import buscar_cenas_sentinel, data_legivel
 from ..metropolitano import previsao_open_meteo, status_weather
@@ -97,8 +98,8 @@ def _render_imagery_recente():
 def render(*args):
     st.markdown('<div class="section-title">Central de Satélites · Satellite Intelligence Center</div>', unsafe_allow_html=True)
     st.write("Instrumentos complementares para observação ambiental, com fontes identificadas, cache e aviso quando a leitura é modelada ou preliminar.")
-    tabs = st.tabs(["🛰️ GOES-19 · Atmosfera", "🔥 NASA FIRMS · Focos", "🌎 NASA Worldview · GIBS", "🗺️ Imagery recente", "🌧️ Windy · Meteorologia", "Fontes"])
-    tab_goes, tab_firms, tab_worldview, tab_imagery, tab_windy, tab_sources = tabs
+    rotulos = ["🛰️ GOES-19 · Atmosfera", "🔥 NASA FIRMS · Focos", "🌎 NASA Worldview · GIBS", "🗺️ Imagery recente", "🌧️ Windy · Meteorologia", "Fontes"]
+    tab_goes, tab_firms, tab_worldview, tab_imagery, tab_windy, tab_sources = st.tabs(rotulos)
     with tab_goes:
         st.subheader("GOES-19 / GOES East")
         st.caption("NOAA/NESDIS · Advanced Baseline Imager · atualização nominal de 10 minutos")
@@ -163,7 +164,13 @@ def render(*args):
 def territorio(*args):
     st.markdown('<div class="section-title">Território · Minas Gerais</div>', unsafe_allow_html=True)
     st.write("Painel territorial fixo em Minas Gerais. Os pontos representam as 50 cidades monitoradas do recorte RMBH + Colar e usam leitura meteorológica atual, não bolhas aleatórias.")
-    lente = st.radio("Lente territorial", ["Municípios monitorados", "Temperatura atual", "Sinais meteorológicos"], horizontal=True, key="territorio_lente_ormbh")
+    lentes, fmt_lente = visibilidade.opcoes("territorio_lente", ["Municípios monitorados", "Temperatura atual", "Sinais meteorológicos"])
+    if not lentes:
+        st.info("Nenhuma lente territorial está disponível no momento.")
+        visibilidade.painel_opcoes("territorio_lente", ["Municípios monitorados", "Temperatura atual", "Sinais meteorológicos"])
+        return
+    lente = st.radio("Lente territorial", lentes, horizontal=True, key="territorio_lente_ormbh", format_func=fmt_lente)
+    visibilidade.painel_opcoes("territorio_lente", ["Municípios monitorados", "Temperatura atual", "Sinais meteorológicos"])
     periodo = st.selectbox("Período de referência", ["Agora", "Últimas 24 horas", "Últimos 3 dias", "Últimos 5 dias"], key="territorio_periodo_ormbh")
     mapa = folium.Map(location=[-18.6, -44.6], zoom_start=6.2, tiles="OpenStreetMap", control_scale=True)
     try:
