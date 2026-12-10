@@ -6,6 +6,9 @@ aparece como "fonte indisponível", nunca como zero.
 """
 from io import BytesIO
 
+from reportlab.graphics.charts.barcharts import VerticalBarChart
+from reportlab.graphics.charts.lineplots import LinePlot
+from reportlab.graphics.shapes import Drawing, Line, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -54,6 +57,75 @@ def situacao(nome, chuva, dengue, ar, focos, avisos):
         "avisos": lista, "prioridade": max(niveis) if niveis else None,
         "tendencia": tendencia((dengue or {}).get(nome)) if s else "—",
     }
+
+
+def grafico_chuva(dias, largura=180 * mm, altura=52 * mm):
+    """Barras da chuva diária (mm): cinza = últimos 7 dias (modelo), azul = hoje e próximos dias (previsão). dias = [(data, mm, é_previsão)]."""
+    d = Drawing(largura, altura)
+    g = VerticalBarChart()
+    g.x, g.y, g.width, g.height = 28, 16, largura - 40, altura - 26
+    g.data = [[v for _, v, _ in dias]]
+    g.categoryAxis.categoryNames = [x.strftime("%d/%m") for x, _, _ in dias]
+    g.categoryAxis.labels.fontName = "Helvetica"
+    g.categoryAxis.labels.fontSize = 6.5
+    g.categoryAxis.labels.angle = 0
+    g.valueAxis.labels.fontName = "Helvetica"
+    g.valueAxis.labels.fontSize = 7
+    g.valueAxis.valueMin = 0
+    g.valueAxis.valueMax = max(60, max(v for _, v, _ in dias) * 1.15)
+    g.valueAxis.visibleGrid = True
+    g.valueAxis.gridStrokeColor = colors.HexColor("#d8dedb")
+    g.bars.strokeColor = None
+    g.barWidth = 6
+    for i, (_, _, prev) in enumerate(dias):
+        g.bars[(0, i)].fillColor = colors.HexColor("#4a90c8") if prev else colors.HexColor("#9aa7ad")
+    d.add(g)
+    topo = g.valueAxis.valueMax
+    for limite, cor in ((50, "#e08a2e"), (100, "#c0392b")):
+        if limite < topo:
+            y = g.y + g.height * limite / topo
+            d.add(Line(g.x, y, g.x + g.width, y, strokeColor=colors.HexColor(cor), strokeDashArray=[2, 2], strokeWidth=.7))
+            d.add(String(g.x + g.width - 1, y + 1.5, f"{limite} mm", fontName="Helvetica", fontSize=6.5, fillColor=colors.HexColor(cor), textAnchor="end"))
+    d.add(String(0, altura - 8, "mm por dia", fontName="Helvetica", fontSize=7, fillColor=colors.HexColor("#555555")))
+    return d
+
+
+def grafico_dengue(serie, largura=180 * mm, altura=52 * mm):
+    """Linhas de casos notificados e casos estimados por semana epidemiológica. Semanas sem valor ficam sem ponto (nada é preenchido)."""
+    d = Drawing(largura, altura)
+    g = LinePlot()
+    g.x, g.y, g.width, g.height = 34, 16, largura - 46, altura - 26
+    notif = [(i, s["casos"]) for i, s in enumerate(serie) if s.get("casos") is not None]
+    estim = [(i, s["casos_est"]) for i, s in enumerate(serie) if s.get("casos_est") is not None]
+    dados = [lin for lin in (notif, estim) if lin]
+    if not dados:
+        return None
+    g.data = dados
+    cores = [colors.HexColor("#c0392b"), colors.HexColor("#8a6aa8")]
+    todas = [y for lin in dados for _, y in lin]
+    g.yValueAxis.valueMin = 0
+    g.yValueAxis.valueMax = max(todas) * 1.15 or 1
+    g.xValueAxis.valueMin, g.xValueAxis.valueMax = 0, max(len(serie) - 1, 1)
+    g.xValueAxis.valueSteps = list(range(len(serie)))
+    g.xValueAxis.labelTextFormat = lambda i: str(serie[int(i)].get("se"))[-2:] if int(i) < len(serie) and serie[int(i)].get("se") is not None else ""
+    g.xValueAxis.labels.fontName = "Helvetica"
+    g.xValueAxis.labels.fontSize = 6.5
+    g.yValueAxis.labels.fontName = "Helvetica"
+    g.yValueAxis.labels.fontSize = 7
+    g.yValueAxis.visibleGrid = True
+    g.yValueAxis.gridStrokeColor = colors.HexColor("#d8dedb")
+    for k, lin in enumerate(dados):
+        g.lines[k].strokeColor = cores[0] if lin is notif else cores[1]
+        g.lines[k].strokeWidth = 1.4
+        g.lines[k].symbol = None
+    d.add(g)
+    d.add(String(0, altura - 8, "casos por semana epidemiológica (número da semana no eixo)", fontName="Helvetica", fontSize=7, fillColor=colors.HexColor("#555555")))
+    x = largura - 150
+    for rotulo, cor in (("notificados", cores[0]), ("estimados", cores[1])):
+        d.add(Line(x, altura - 6, x + 12, altura - 6, strokeColor=cor, strokeWidth=1.4))
+        d.add(String(x + 15, altura - 9, rotulo, fontName="Helvetica", fontSize=7))
+        x += 62
+    return d
 
 
 def _estilos():
@@ -142,6 +214,15 @@ def pdf_municipio(nome, ficha, chuva, dengue, ar, focos, avisos, horas, prefeitu
     add("Focos de calor · 48 h", _n(f["n"]) if f else ("0" if focos is not None else "fonte indisponível/sem chave"), sit["n_focos"], "NASA FIRMS (VIIRS)")
     h.append(_tabela(linhas, [52 * mm, 62 * mm, 20 * mm, 46 * mm], niveis_col=nivs))
 
+    if c and c.get("dias"):
+        h.append(Paragraph("Chuva diária · 7 dias passados (cinza, modelo) e próximos dias (azul, previsão)", est["h2"]))
+        h.append(grafico_chuva(c["dias"]))
+    serie = (dengue or {}).get(nome) if dengue is not None else None
+    graf_d = grafico_dengue(serie) if serie else None
+    if graf_d is not None:
+        h.append(Paragraph("Dengue · últimas semanas (as mais recentes costumam ser corrigidas depois)", est["h2"]))
+        h.append(graf_d)
+
     h.append(Paragraph("Avisos meteorológicos do INMET", est["h2"]))
     lista = sit["avisos"]
     if lista is None:
@@ -225,3 +306,29 @@ def pdf_geral(nomes, chuva, dengue, ar, focos, avisos, horas, quando=None):
     h.append(Paragraph(AVISO_OFICIAL, est["pq"]))
     doc.build(h, onFirstPage=_rodape, onLaterPages=_rodape)
     return buf.getvalue()
+
+
+def prioritarias(nomes, chuva, dengue, ar, focos, avisos, minimo=2):
+    """Nomes das cidades com prioridade >= minimo (2 = Alto, 3 = Crítico), da mais alta para a mais baixa."""
+    sits = {n: situacao(n, chuva, dengue, ar, focos, avisos)["prioridade"] for n in nomes}
+    return sorted((n for n, p in sits.items() if p is not None and p >= minimo), key=lambda n: (-sits[n], n))
+
+
+def pdf_prioritarias(nomes, ficha_de, chuva, dengue, ar, focos, avisos, horas, prefeituras=None, quando=None):
+    """Resumo das cidades em Alto ou Crítico + uma ou duas páginas por cidade, tudo em um único PDF."""
+    from pypdf import PdfReader, PdfWriter
+    quando = quando or saude.agora()
+    alvo = prioritarias(nomes, chuva, dengue, ar, focos, avisos)
+    if not alvo:
+        return None, []
+    partes = [pdf_geral(alvo, chuva, dengue, ar, focos, avisos, horas, quando)]
+    for n in alvo:
+        partes.append(pdf_municipio(n, ficha_de(n), chuva, dengue, ar, focos, avisos, horas,
+                                    prefeitura=(prefeituras or {}).get(n), quando=quando))
+    saida = PdfWriter()
+    for b in partes:
+        for pagina in PdfReader(BytesIO(b)).pages:
+            saida.add_page(pagina)
+    buf = BytesIO()
+    saida.write(buf)
+    return buf.getvalue(), alvo

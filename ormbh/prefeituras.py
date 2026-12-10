@@ -127,3 +127,44 @@ def carregar_todos():
 
 def caminho(nome):
     return PASTA / f"{slug(nome)}.json"
+
+
+# ---------- proteção contra cópia de uma cidade em outra ----------
+IDENTIFICACAO = {"municipio", "orgao", "cargo", "data_preenchimento", "nome_responsavel", "contato", "observacoes"}
+
+
+def validar_controle(valores):
+    """Formulário por cidade traz o campo `controle` ("<código IBGE>-<município>"). Devolve (ok, motivo).
+    Sem o campo (formulário em branco) vale, mas sem a garantia; com o campo, município e código precisam bater."""
+    controle = str(valores.get("controle") or "").strip()
+    if not controle:
+        return True, "sem código de controle (formulário em branco): confira se não é cópia de outra cidade"
+    nome = str(valores.get("municipio") or "").strip()
+    codigo = next((c for c, n in MUNICIPIOS_TODOS.items() if n == nome), None)
+    if codigo is None or controle != f"{codigo}-{nome}":
+        return False, f"o município “{nome}” não bate com o código de controle “{controle}” (arquivo alterado ou copiado de outra cidade)"
+    return True, ""
+
+
+def semelhanca(reg_a, reg_b, minimo=5):
+    """Fração dos campos numéricos/sim-não preenchidos que são idênticos nos dois registros (0 a 1).
+    Só vale a partir de `minimo` campos em comum, para não acusar cidades que preencheram quase nada."""
+    a = {k: v for k, v in reg_a["campos"].items() if k not in IDENTIFICACAO}
+    b = {k: v for k, v in reg_b["campos"].items() if k not in IDENTIFICACAO}
+    comuns = [k for k in a if k in b]
+    if len(comuns) < minimo:
+        return 0.0
+    iguais = sum(1 for k in comuns if a[k] == b[k])
+    return iguais / len(comuns)
+
+
+def possiveis_copias(registros, limite=0.8):
+    """[(município A, município B, fração)] para pares de registros muito parecidos."""
+    nomes = sorted(registros)
+    achados = []
+    for i, x in enumerate(nomes):
+        for y in nomes[i + 1:]:
+            s = semelhanca(registros[x], registros[y])
+            if s >= limite:
+                achados.append((x, y, round(s, 2)))
+    return achados
