@@ -1,0 +1,361 @@
+"""Mapa operacional do Painel Geral.
+
+O modo 2D usa Folium/Leaflet para oferecer controle de camadas, bases Esri e
+pop-ups clicáveis nas 50 cidades. O modo 3D continua usando pydeck, preservando
+a tecnologia já existente para extrusão das fronteiras e elevação relativa.
+"""
+from __future__ import annotations
+
+from html import escape
+
+import folium
+import pydeck as pdk
+import streamlit as st
+from streamlit_folium import st_folium
+
+from .malhas import carregar_malhas_50, cor_municipio
+from .metropolitano import previsao_open_meteo, status_weather
+from .recorte import recorte_de
+from .risco import (
+    COR_SEM_DADOS,
+    CORES_NIVEL,
+    NIVEIS,
+    aviso_limiares,
+    com_reserva,
+    nivel_ar,
+    nivel_chuva,
+    nivel_focos,
+    temp_cache,
+    ultima_semana,
+)
+
+# Mantém as duas bases solicitadas no botão de camadas do mapa 2D.
+TILES = {
+    "True color / imagem de satélite": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "Mapa de referência": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+}
+# O pydeck usa rótulos curtos internamente para não alterar a interface atual.
+TILES_3D = {
+    "Satélite": TILES["True color / imagem de satélite"],
+    "Terreno": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+}
+CAMADAS = ["Fronteiras", "Dengue", "Chuva", "Queimadas", "Ar"]
+ROTULO_CAMADA = {
+    "Fronteiras": "Fronteiras",
+    "Dengue": "🦟 Dengue",
+    "Chuva": "🌧️ Chuva (mm)",
+    "Queimadas": "🔥 Queimadas",
+    "Ar": "💨 Qualidade do ar",
+}
+FONTE_CAMADA = {
+    "Dengue": "Nível de alerta do InfoDengue na semana mais recente.",
+    "Chuva": "Maior chuva diária prevista nos próximos 7 dias (Open-Meteo, modelo). Faixas: 20, 50 e 100 mm/dia.",
+    "Queimadas": "Focos de calor VIIRS (NASA FIRMS) nas últimas 48 h dentro de cada município. 1, 3 e 10 focos separam os níveis. Zero focos não garante ausência de fogo.",
+    "Ar": "AQI americano estimado pelo modelo CAMS (Open-Meteo), não medição de estação.",
+}
+
+
+def _hex_rgb(h):
+    h = h.lstrip("#")
+    return [int(h[i : i + 2], 16) for i in (0, 2, 4)]
+
+
+def _cor_temp(valor, minimo, maximo):
+    """Azul (frio) → amarelo (mediano) → vermelho (quente), relativo ao conjunto."""
+    p = 0.5 if minimo == maximo else (valor - minimo) / (maximo - minimo)
+    if p < 0.5:
+        q, a, b = p * 2, (30, 110, 220), (245, 205, 60)
+    else:
+        q, a, b = (p - 0.5) * 2, (245, 205, 60), (215, 45, 45)
+    return [round(x + (y - x) * q) for x, y in zip(a, b)]
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def _base_geometrias():
+    """Uma feição por município, com o ponto representativo dentro da fronteira."""
+    from shapely.geometry import shape
+    from shapely.ops import unary_union
+    from .risco import _poligonos
+
+    saida = []
+    for item in carregar_malhas_50():
+        geoms = _poligonos(item["geo"])
+        if not geoms:
+            continue
+        uniao = unary_union(geoms)
+        ponto = uniao.representative_point()
+        saida.append(
+            {
+                "nome": item["municipio"],
+                "geometry": uniao.__geo_interface__,
+                "ponto": [ponto.x, ponto.y],
+            }
+        )
+    return saida
+
+
+def _niveis_camada(camada, chuva, dengue, ar, focos):
+    """{município: (nível 0-3 ou None, texto do tooltip)} da camada escolhida."""
+    r = {}
+    if camada == "Dengue":
+        for nome, serie in (dengue or {}).items():
+            s = ultima_semana(serie)
+            if s:
+                n = min(max(int(s["nivel"]) - 1, 0), 3)
+                inc = s.get("inc")
+                r[nome] = (
+                    n,
+                    f"Dengue · SE {s.get('se')}: {s.get('casos')} casos"
+                    + (f" · {inc:.0f}/100 mil" if inc is not None else "")
+                    + f" · nível {NIVEIS[n]}",
+                )
+    elif camada == "Chuva":
+        for nome, c in (chuva or {}).items():
+            n = nivel_chuva(c["max_dia_mm"])
+            r[nome] = (n, f"Chuva máx. diária prevista: {c['max_dia_mm']:.0f} mm · {NIVEIS[n]}")
+    elif camada == "Queimadas":
+        for nome, f in (focos or {}).items():
+            n = nivel_focos(f["n"])
+            r[nome] = (n, f"Focos de calor (48 h): {f['n']} · {NIVEIS[n]}")
+    elif camada == "Ar":
+        for nome, a in (ar or {}).items():
+            n = nivel_ar(a["aqi"])
+            r[nome] = (n, f"Qualidade do ar (modelo): AQI {a['aqi']:.0f} · {NIVEIS[n]}")
+    return r
+
+
+def _legenda_niveis():
+    chips = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px;color:#cfe2da">'
+        f'<i style="width:11px;height:11px;border-radius:3px;background:rgb({c[0]},{c[1]},{c[2]});display:inline-block"></i>{n}</span>'
+        for n, c in zip(NIVEIS, CORES_NIVEL)
+    )
+    cinza = (
+        f'<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#cfe2da">'
+        f'<i style="width:11px;height:11px;border-radius:3px;background:rgb({COR_SEM_DADOS[0]},{COR_SEM_DADOS[1]},{COR_SEM_DADOS[2]});display:inline-block"></i>Sem dados</span>'
+    )
+    return f'<div style="margin:6px 0">{chips}{cinza}</div>'
+
+
+def _legenda_temp(minimo, maximo):
+    return (
+        '<div style="margin:6px 0;font-size:12px;color:#cfe2da;display:flex;align-items:center;gap:8px">'
+        f"<span>🔵 {minimo:.0f} °C</span>"
+        '<span style="flex:0 0 140px;height:8px;border-radius:6px;background:linear-gradient(90deg,rgb(30,110,220),rgb(245,205,60),rgb(215,45,45))"></span>'
+        f'<span>{maximo:.0f} °C 🔴</span><span style="color:#88a79c">bolhas: temperatura atual, relativa ao conjunto</span></div>'
+    )
+
+
+def _escolha(rotulo, opcoes, padrao, chave, formato=None):
+    try:
+        v = st.segmented_control(rotulo, opcoes, default=padrao, key=chave, format_func=formato or str, label_visibility="collapsed")
+    except Exception:
+        v = st.radio(rotulo, opcoes, horizontal=True, key=chave + "_r", format_func=formato or str, label_visibility="collapsed")
+    return v or padrao
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def _leituras_temperatura():
+    """Busca leituras atuais para as 50 cidades, reaproveitando o cache por município."""
+    dados = {}
+    from .config import COORDENADAS_MUNICIPIOS
+
+    for nome, (lat, lon) in COORDENADAS_MUNICIPIOS.items():
+        leitura = previsao_open_meteo(lat, lon) or {}
+        dados[nome] = {
+            "lat": lat,
+            "lon": lon,
+            "temperatura": leitura.get("temperatura"),
+            "umidade": leitura.get("umidade"),
+            "chuva": leitura.get("chuva"),
+            "vento": leitura.get("vento"),
+            "condicao": status_weather(leitura.get("codigo")),
+            "atualizado": leitura.get("atualizado"),
+        }
+    return dados
+
+
+def _fmt(v, unidade=""):
+    if v is None:
+        return "N/D"
+    try:
+        return f"{float(v):.1f} {unidade}".strip()
+    except (TypeError, ValueError):
+        return escape(str(v))
+
+
+def _popup_meteorologico(nome, leitura):
+    return (
+        f"<div style='font-family:Arial,sans-serif;min-width:190px'>"
+        f"<b style='font-size:15px'>{escape(nome)}</b><br>"
+        f"Temperatura: {_fmt(leitura.get('temperatura'), '°C')}<br>"
+        f"Umidade: {_fmt(leitura.get('umidade'), '%')}<br>"
+        f"Chuva: {_fmt(leitura.get('chuva'), 'mm')}<br>"
+        f"Vento: {_fmt(leitura.get('vento'), 'km/h')}<br>"
+        f"Condição: {escape(str(leitura.get('condicao') or 'N/D'))}"
+        f"</div>"
+    )
+
+
+def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos):
+    """Mapa Leaflet 2D com LayerControl, bases Esri/OSM e pop-ups reais."""
+    mapa = folium.Map(location=[-19.90, -44.03], zoom_start=8.6, control_scale=True, tiles=None)
+    folium.TileLayer(
+        tiles=TILES["True color / imagem de satélite"],
+        attr="Esri World Imagery",
+        name="True color / imagem de satélite",
+        overlay=False,
+        control=True,
+        show=base == "Satélite",
+    ).add_to(mapa)
+    folium.TileLayer(
+        tiles=TILES["Mapa de referência"],
+        attr="OpenStreetMap",
+        name="Mapa de referência",
+        overlay=False,
+        control=True,
+        show=base == "Terreno",
+    ).add_to(mapa)
+
+    fronteiras = folium.FeatureGroup(name="Fronteiras dos municípios", show=True)
+    for f in feicoes:
+        nome = f["nome"]
+        if camada == "Fronteiras":
+            cor = cor_municipio(nome)
+            tip = f"{nome} · {recorte_de(nome)}"
+        else:
+            nivel, tip = niveis.get(nome, (None, "Sem dados desta fonte"))
+            cor = "#64748b" if nivel is None else "#%02x%02x%02x" % tuple(CORES_NIVEL[nivel][:3])
+        folium.GeoJson(
+            f["geometry"],
+            name=nome,
+            style_function=lambda _feature, fill=cor: {"color": "#d8f3e6", "weight": 1.3, "fillColor": fill, "fillOpacity": 0.62},
+            highlight_function=lambda _feature: {"color": "#ffffff", "weight": 3, "fillOpacity": 0.78},
+            tooltip=folium.Tooltip(escape(str(tip)).replace("\n", "<br>")),
+        ).add_to(fronteiras)
+    fronteiras.add_to(mapa)
+
+    if bolhas:
+        leituras = _leituras_temperatura()
+        bolhas_fg = folium.FeatureGroup(name="Bolhas de temperatura", show=True)
+        valores = [v["temperatura"] for v in leituras.values() if v.get("temperatura") is not None]
+        minimo, maximo = (min(valores), max(valores)) if valores else (0, 1)
+        for f in feicoes:
+            nome = f["nome"]
+            leitura = leituras.get(nome, {})
+            temperatura = leitura.get("temperatura")
+            if temperatura is None:
+                continue
+            cor_rgb = _cor_temp(temperatura, minimo, maximo)
+            cor = "#%02x%02x%02x" % tuple(cor_rgb)
+            folium.CircleMarker(
+                location=[f["ponto"][1], f["ponto"][0]],
+                radius=9,
+                color="#ffffff",
+                weight=1.5,
+                fill=True,
+                fill_color=cor,
+                fill_opacity=0.92,
+                tooltip=f"{nome} · {temperatura:.1f} °C",
+                popup=folium.Popup(_popup_meteorologico(nome, leitura), max_width=280),
+            ).add_to(bolhas_fg)
+        bolhas_fg.add_to(mapa)
+        if valores:
+            st.markdown(_legenda_temp(minimo, maximo), unsafe_allow_html=True)
+        else:
+            avisos.append("A temperatura não respondeu agora. As bolhas não foram desenhadas; nada foi estimado.")
+
+    # Recolhido por padrão: aparece apenas o ícone cinza de camadas, como no mapa 6.
+    # Ao clicar/abrir, o usuário vê as duas bases, as fronteiras e, quando ativa,
+    # a camada de bolhas; o controle pode ser recolhido novamente pelo próprio Leaflet.
+    folium.LayerControl(collapsed=True, position="topright").add_to(mapa)
+    st_folium(mapa, height=altura, use_container_width=True, returned_objects=[], key=f"{key}_leaflet_{base}_{int(bolhas)}")
+
+
+def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op"):
+    """Desenha os controles e o mapa; dados das camadas chegam já consultados pela página."""
+    c1, c2 = st.columns([1.1, 3])
+    with c1:
+        base = _escolha("Base do mapa", ["Satélite", "Terreno"], "Satélite", f"{key}_base")
+    with c2:
+        camada = _escolha("Camada de dados", CAMADAS, "Fronteiras", f"{key}_camada", lambda c: ROTULO_CAMADA[c])
+    t1, t2, _ = st.columns([1.2, 1, 2])
+    bolhas = t1.toggle("🌡️ Bolhas de temperatura", key=f"{key}_bolhas")
+    em_3d = t2.toggle("🧊 3D", key=f"{key}_3d")
+
+    feicoes = _base_geometrias()
+    if not feicoes:
+        st.warning("As fronteiras do IBGE não carregaram agora. Tente atualizar em instantes.")
+        return
+
+    niveis = _niveis_camada(camada, chuva, dengue, ar, focos)
+    avisos = []
+    if camada == "Queimadas" and not tem_chave_firms:
+        avisos.append("A camada de queimadas precisa da chave gratuita da NASA FIRMS (FIRMS_MAP_KEY nos Secrets do Streamlit).")
+    elif camada != "Fronteiras" and not niveis:
+        avisos.append("Esta fonte não respondeu agora. Os municípios ficam cinza; nada foi estimado.")
+
+    if not em_3d:
+        _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos)
+        for aviso in avisos:
+            st.warning(aviso)
+    else:
+        alfa = 150 if base == "Satélite" else 170
+        registros, elevacao = [], {}
+        for f in feicoes:
+            nome = f["nome"]
+            if camada == "Fronteiras":
+                cor, elev, tip = _hex_rgb(cor_municipio(nome)) + [95], 500, f"{nome} · {recorte_de(nome)}"
+            else:
+                n, texto = niveis.get(nome, (None, "Sem dados desta fonte"))
+                cor = (list(CORES_NIVEL[n][:3]) + [alfa]) if n is not None else list(COR_SEM_DADOS[:3]) + [110]
+                elev = 300 + 1200 * n if n is not None else 150
+                tip = f"{nome}\n{texto}"
+            elevacao[nome] = elev
+            registros.append({"type": "Feature", "geometry": f["geometry"], "properties": {"fill": cor, "elev": elev, "tip": tip}})
+        camadas = [
+            pdk.Layer("TileLayer", id="base", data=TILES_3D[base], min_zoom=0, max_zoom=19, tile_size=256, pickable=False),
+            pdk.Layer(
+                "GeoJsonLayer",
+                id="fronteiras",
+                data={"type": "FeatureCollection", "features": registros},
+                get_fill_color="properties.fill",
+                get_line_color=[216, 243, 230, 235],
+                get_line_width=80,
+                line_width_min_pixels=1,
+                filled=True,
+                stroked=True,
+                extruded=True,
+                wireframe=True,
+                get_elevation="properties.elev",
+                pickable=True,
+                auto_highlight=True,
+                highlight_color=[255, 255, 255, 60],
+            ),
+        ]
+        if bolhas:
+            temps = com_reserva("temp", temp_cache)[0]
+            if not temps:
+                avisos.append("A temperatura não respondeu agora. As bolhas não foram desenhadas; nada foi estimado.")
+            else:
+                valores = list(temps.values())
+                temp_min, temp_max = min(valores), max(valores)
+                pts = []
+                for f in feicoes:
+                    t = temps.get(f["nome"])
+                    if t is None:
+                        continue
+                    pts.append({"pos": f["ponto"] + [elevacao.get(f["nome"], 0) + 80], "cor": _cor_temp(t, temp_min, temp_max) + [245], "tip": f"{f['nome']}\nTemperatura atual: {t:.1f} °C"})
+                camadas.append(pdk.Layer("ScatterplotLayer", id="temperatura", data=pts, get_position="pos", get_fill_color="cor", get_radius=1700, radius_min_pixels=6, radius_max_pixels=13, stroked=True, get_line_color=[255, 255, 255, 240], line_width_min_pixels=1.5, pickable=True))
+                st.markdown(_legenda_temp(temp_min, temp_max), unsafe_allow_html=True)
+        deck = pdk.Deck(layers=camadas, map_style=None, tooltip={"text": "{tip}"}, initial_view_state=pdk.ViewState(latitude=-19.90, longitude=-44.03, zoom=8.6, pitch=55, bearing=-12))
+        st.pydeck_chart(deck, height=altura, key=f"{key}_deck_{base}_{int(bolhas)}")
+        for aviso in avisos:
+            st.warning(aviso)
+
+    if camada != "Fronteiras":
+        st.markdown(_legenda_niveis(), unsafe_allow_html=True)
+    nota = FONTE_CAMADA.get(camada, "Fronteiras oficiais do IBGE; cada cor identifica um município.")
+    st.caption(f"{nota} Imagens: Esri. Fronteiras: IBGE.")
+    if camada != "Fronteiras":
+        aviso_limiares(curto=True)
