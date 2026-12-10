@@ -191,3 +191,18 @@ def test_ocultar_tudo_de_uma_tela_nao_quebra_o_publico(secao, visao):
             visibilidade.definir(b.key[len("vis_"):], False)
     pub = abrir(False)
     assert not pub.exception, [e.value[:200] for e in pub.exception]
+
+
+def test_lentes_territorio_tem_botao_por_opcao_para_o_admin():
+    at = _app(admin=True, secao="Focos de Risco & Desmatamento")
+    at.session_state["visao_Focos de Risco & Desmatamento"] = "Território · Minas Gerais"
+    at.run()
+    assert not at.exception
+    chaves = [b.key for b in at.button if str(b.key).startswith("vis_opcao:territorio_lente/")]
+    assert len(chaves) == 3
+    at.button(key=chaves[1]).click().run()
+    assert visibilidade.oculto(chaves[1][len("vis_"):])
+    publico = _app(secao="Focos de Risco & Desmatamento")
+    publico.session_state["visao_Focos de Risco & Desmatamento"] = "Território · Minas Gerais"
+    publico.run()
+    assert len(publico.radio(key="territorio_lente_ormbh").options) == 2
