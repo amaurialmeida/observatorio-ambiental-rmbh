@@ -23,6 +23,8 @@ import streamlit as st
 CAMINHO = Path(__file__).resolve().parent.parent / "data" / "visibilidade.json"
 PROTEGIDOS = {"secao:Configurações", "visao:Configurações/Administração"}
 CHAVE_ADMIN = "admin_ok_ormbh"
+ICONE_OCULTAR = ":material/cancel:"      # ❌ oculto ao público (ação: ocultar)
+ICONE_MOSTRAR = ":material/check_circle:"  # ✅ visível a todos (ação: mostrar)
 REPO_PADRAO = "amaurialmeida/observatorio-ambiental-rmbh"
 CAMINHO_NO_REPO = "data/visibilidade.json"
 
@@ -78,10 +80,12 @@ def botao(chave, rotulo="", sufixo=""):
     if not eh_admin() or chave in PROTEGIDOS:
         return
     esconder = not oculto(chave)
-    texto = f"❌ Ocultar {rotulo}".strip() if esconder else f"✅ Mostrar {rotulo}".strip()
+    texto = f"Ocultar {rotulo}".strip() if esconder else f"Mostrar {rotulo}".strip()
     ajuda = ("Hoje visível a todos. Clique para ocultar do público." if esconder
              else "Hoje oculto ao público (só você vê). Clique para voltar a mostrar a todos.")
-    st.button(texto, key=f"vis_{chave}{sufixo}", help=ajuda, on_click=_alternar, args=(chave,))
+    # ícones de fonte (Material): aparecem em qualquer navegador, ao contrário de emojis
+    st.button(texto, key=f"vis_{chave}{sufixo}", help=ajuda, on_click=_alternar, args=(chave,),
+              icon=ICONE_OCULTAR if esconder else ICONE_MOSTRAR, type="secondary")
 
 
 def visivel(chave, rotulo=""):
@@ -89,7 +93,7 @@ def visivel(chave, rotulo=""):
     Para o administrador mostra o botão ❌/✅ e uma faixa quando o item está oculto ao público."""
     if eh_admin() and chave not in PROTEGIDOS:
         if oculto(chave):
-            st.markdown("<div class='ocultoadmin'>🚫 Oculto ao público · você, administrador, ainda vê este item.</div>",
+            st.markdown("<div class='ocultoadmin'>Oculto ao público · você, administrador, ainda vê este item.</div>",
                         unsafe_allow_html=True)
         botao(chave, rotulo)
         return True
@@ -101,17 +105,27 @@ def opcoes(prefixo, lista):
     lista = list(lista)
     visiveis = [o for o in lista if aparece(f"opcao:{prefixo}/{o}")]
     def formato(o):
-        return f"❌ {o}" if eh_admin() and oculto(f"opcao:{prefixo}/{o}") else str(o)
+        return f"{o} (oculto ao público)" if eh_admin() and oculto(f"opcao:{prefixo}/{o}") else str(o)
     return visiveis, formato
 
 
 def painel_opcoes(prefixo, lista):
-    """Mini-painel do administrador com ❌/✅ para cada opção de um seletor."""
+    """Para o administrador: uma linha de botões, um por opção, logo abaixo do seletor.
+    Ícone verde = visível a todos; ícone vermelho = oculto ao público. Clique alterna."""
     if not eh_admin():
         return
-    with st.expander("👁️ Visibilidade das opções (administrador)"):
-        for o in lista:
-            botao(f"opcao:{prefixo}/{o}", f"“{o}”")
+    lista = list(lista)
+    st.caption("Administrador · clique para alternar · ícone verde = visível a todos · ícone vermelho = oculto ao público")
+    colunas = st.columns(len(lista)) if lista else []
+    for col, o in zip(colunas, lista):
+        chave = f"opcao:{prefixo}/{o}"
+        escondido = oculto(chave)
+        with col:
+            st.button(o, key=f"vis_{chave}", on_click=_alternar, args=(chave,), width="stretch",
+                      icon=ICONE_OCULTAR if escondido else ICONE_MOSTRAR,
+                      type="primary" if escondido else "secondary",
+                      help=("Oculto ao público (só você vê). Clique para mostrar a todos." if escondido
+                            else "Visível a todos. Clique para ocultar do público."))
 
 
 @contextmanager
@@ -160,13 +174,13 @@ def salvar_no_github(get=requests.get, put=requests.put):
 
 def painel_admin(secoes):
     """Painel central em Administração: todas as seções e visões com ❌/✅, salvar e baixar."""
-    st.markdown("### 👁️ Visibilidade para o público")
-    st.caption("❌ = oculto para quem não é administrador · ✅ = visível a todos. Vale na hora. "
+    st.markdown("### Visibilidade para o público")
+    st.caption("Ícone vermelho (cancelar) = oculto para quem não é administrador · ícone verde (check) = visível a todos. Vale na hora. "
                "Para ficar permanente depois de reiniciar o app, use “Salvar no GitHub” ou baixe o arquivo.")
     for secao, visoes in secoes.items():
         if f"secao:{secao}" in PROTEGIDOS:
             continue
-        with st.expander(("❌ " if oculto(f"secao:{secao}") else "✅ ") + secao):
+        with st.expander(secao + (" (oculta ao público)" if oculto(f"secao:{secao}") else "")):
             botao(f"secao:{secao}", "esta seção inteira")
             for nome, _ in visoes:
                 chave = f"visao:{secao}/{nome}"
@@ -183,7 +197,7 @@ def painel_admin(secoes):
     ocultos = sorted(carregar())
     st.write(f"**Itens ocultos agora ({len(ocultos)}):**" if ocultos else "Nenhum item oculto: tudo está visível.")
     for c in ocultos:
-        st.markdown(f"- ❌ `{c}`")
+        st.markdown(f"- `{c}`")
 
 
 # ---------- cobertura automática do projeto inteiro ----------
@@ -238,7 +252,7 @@ def _mostrar_elemento(tipo, texto_titulo=None):
     if st.session_state.get(CHAVE_BOTOES, True):
         rotulo = f"{tipo} (após “{titulo}”)" if tipo != "título" else f"o título “{titulo}”"
         if oculto(chave):
-            st.markdown("<div class='ocultoadmin'>🚫 Oculto ao público · você, administrador, ainda vê este item.</div>",
+            st.markdown("<div class='ocultoadmin'>Oculto ao público · você, administrador, ainda vê este item.</div>",
                         unsafe_allow_html=True)
         botao(chave, rotulo)
     return True
@@ -271,9 +285,9 @@ def _envolver_abas(original):
         mostrar = [r for r in rotulos if admin or not oculto(f"{escopo}/{r}")]
         if not mostrar:
             return [_nada() for _ in rotulos]
-        reais = dict(zip(mostrar, original([f"❌ {r}" if admin and oculto(f"{escopo}/{r}") else r for r in mostrar], *a, **k)))
+        reais = dict(zip(mostrar, original([f"{r} (oculta)" if admin and oculto(f"{escopo}/{r}") else r for r in mostrar], *a, **k)))
         if admin and st.session_state.get(CHAVE_BOTOES, True):
-            with st.expander("👁️ Visibilidade das abas (administrador)"):
+            with st.expander("Visibilidade das abas (administrador)", icon=":material/visibility:"):
                 for r in rotulos:
                     botao(f"{escopo}/{r}", f"a aba “{r}”")
         return [reais.get(r, _nada()) for r in rotulos]
@@ -311,4 +325,4 @@ def instalar():
 def chave_botoes_inline():
     """Interruptor do administrador: mostrar ou esconder os botões ❌/✅ dentro das telas."""
     if eh_admin():
-        st.toggle("Mostrar botões ❌/✅ dentro das telas", value=True, key=CHAVE_BOTOES)
+        st.toggle("Mostrar botões de visibilidade dentro das telas", value=True, key=CHAVE_BOTOES)

@@ -82,8 +82,8 @@ def _secoes_visiveis():
 
 
 def _rotulo_admin(nome):
-    marca = "❌ " if visibilidade.eh_admin() and visibilidade.oculto(f"secao:{nome}") else ""
-    return marca + _rotulo(nome)
+    sufixo = " (oculta)" if visibilidade.eh_admin() and visibilidade.oculto(f"secao:{nome}") else ""
+    return _rotulo(nome) + sufixo
 
 
 def menu():
@@ -111,7 +111,7 @@ def exibir(secao, *argumentos):
     nomes = [n for n, _ in visoes]
 
     def fmt(n):
-        return f"❌ {n}" if admin and visibilidade.oculto(f"visao:{secao}/{n}") else n
+        return f"{n} (oculta)" if admin and visibilidade.oculto(f"visao:{secao}/{n}") else n
 
     if len(visoes) > 1:
         try:
@@ -124,7 +124,7 @@ def exibir(secao, *argumentos):
     else:
         escolha = nomes[0]
     if admin:
-        with st.expander("👁️ Visibilidade desta seção e visão (administrador)"):
+        with st.expander("Visibilidade desta seção e visão (administrador)", icon=":material/visibility:"):
             visibilidade.botao(f"secao:{secao}", "a seção inteira")
             visibilidade.botao(f"visao:{secao}/{escolha}", f"a visão “{escolha}”")
     visibilidade.instalar()
