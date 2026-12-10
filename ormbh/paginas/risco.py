@@ -3,6 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from .. import saude
 from ..fichas import carregar_ficha
 from ..recorte import nomes_do_recorte, recorte_de, seletor_recorte
 from ..risco import SELOS, aviso_limiares, chuva_cache, com_reserva, dengue_cache, nivel_chuva, tendencia, ultima_semana
@@ -11,7 +12,7 @@ from ..risco import SELOS, aviso_limiares, chuva_cache, com_reserva, dengue_cach
 def _hora(dt):
     if dt is None:
         return "—"
-    return dt.astimezone().strftime("%d/%m/%Y %H:%M")
+    return saude.hora_br(dt)
 
 
 def _selo(n):

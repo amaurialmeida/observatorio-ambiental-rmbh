@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from .. import saude
 from ..config import LENTES, VISTAS_MAPA
 from ..fichas import contar_fichas, diagnostico_fichas, exibir_perfil_municipal
 from ..hexmap import construir_hexagonos, exibir_mapa_hexagonal
@@ -55,7 +56,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 elif meta["indisponivel"]:
                     st.warning("Fonte indisponível agora. Nenhum valor foi estimado: os hexágonos ficam cinza.")
                 elif meta["reserva"]:
-                    st.warning(f"A fonte não respondeu. Mostrando o último resultado, de {meta['quando'].astimezone().strftime('%d/%m/%Y %H:%M')}.")
+                    st.warning(f"A fonte não respondeu. Mostrando o último resultado, de {saude.hora_br(meta['quando'])}.")
                 st.markdown("<div class='map-legend'>" + "　".join(SELOS) + "　⬜ Sem dados　|　Âmbar: município em foco　|　Clique em um hexágono para abrir o perfil</div>", unsafe_allow_html=True)
                 aviso_limiares(curto=True)
             else:

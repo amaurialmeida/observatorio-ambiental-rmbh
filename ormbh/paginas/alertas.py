@@ -5,6 +5,7 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
+from .. import saude
 from ..alertas import CORES, GRAUS, URL_PORTAL, EstruturaInesperada, avisos_cache, por_municipio, resumo
 from ..config import MUNICIPIOS_TODOS
 from ..recorte import nomes_do_recorte, recorte_de, seletor_recorte
@@ -85,7 +86,7 @@ def _painel():
                    f"Consulte diretamente: {URL_PORTAL}")
         return
     if reserva:
-        st.warning(f"O INMET não respondeu agora. Mostrando o último resultado, de {quando.astimezone().strftime('%d/%m/%Y %H:%M')}.")
+        st.warning(f"O INMET não respondeu agora. Mostrando o último resultado, de {saude.hora_br(quando)}.")
 
     mapa_todos = por_municipio(avisos)
     mapa = {n: l for n, l in mapa_todos.items() if n in nomes}
@@ -101,7 +102,7 @@ def _painel():
     k2.metric("Avisos distintos", r["avisos_distintos"])
     k3.metric("Vigentes · próximos dias", f"{r['vigentes']} · {r['futuros']}")
     k4.metric("Grande Perigo · Perigo", f"{r['por_grau'][3]} · {r['por_grau'][2]}")
-    hora = (quando or datetime.now().astimezone()).astimezone().strftime("%d/%m/%Y %H:%M")
+    hora = saude.hora_br(quando or saude.agora())
     st.caption(f"Última verificação: {hora} · atualiza sozinha a cada 5 minutos · fonte: INMET (avisos).")
     if novos:
         st.info(f"{len(novos)} aviso(s) novo(s) desde a última verificação nesta sessão.")

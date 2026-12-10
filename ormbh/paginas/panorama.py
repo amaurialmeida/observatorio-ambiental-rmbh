@@ -5,7 +5,7 @@ import streamlit as st
 
 from ..config import MUNICIPIOS_TODOS
 from ..fichas import carregar_ficha
-from .. import mapa_operacional, visibilidade
+from .. import mapa_operacional, saude, visibilidade
 from ..alertas import avisos_cache, por_municipio, resumo
 from ..risco import aviso_limiares, ar_cache, chave_firms, chuva_cache, com_reserva, dengue_cache, focos_cache
 from .risco import _tabela
@@ -74,8 +74,7 @@ def _num(v, dec=0):
 
 
 def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, municipio_selecionado):
-    from datetime import datetime
-    hora = datetime.now().strftime("Atualizado %d/%m/%Y %H:%M")
+    hora = "Atualizado " + saude.hora_br(saude.agora()) + " (Brasília)"
     st.markdown("""
     <style>
       .dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
