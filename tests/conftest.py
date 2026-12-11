@@ -98,3 +98,11 @@ def _visibilidade_isolada(tmp_path, monkeypatch):
     """Os testes nunca tocam no data/visibilidade.json real."""
     from ormbh import visibilidade
     monkeypatch.setattr(visibilidade, "CAMINHO", tmp_path / "visibilidade.json")
+
+
+@pytest.fixture(autouse=True)
+def _acesso_zerado():
+    from ormbh import acesso
+    acesso.reiniciar_global()
+    yield
+    acesso.reiniciar_global()

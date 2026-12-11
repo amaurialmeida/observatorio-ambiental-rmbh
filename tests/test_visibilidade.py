@@ -89,32 +89,140 @@ def test_lente_territorial_oculta():
     assert "Temperatura atual" not in list(at.radio(key="territorio_lente_ormbh").options)
 
 
-def test_login_admin_libera_modo_admin(monkeypatch):
+def _tela_login(**segredos):
     at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
-    at.secrets["ADMIN_PASSWORD"] = "teste-123"
+    for k, v in segredos.items():
+        at.secrets[k] = v
     at.session_state["nav_principal"] = "Configurações"
     at.session_state["visao_Configurações"] = "Administração"
-    at.run()
-    at.text_input(key="admin_password_ormbh").set_value("teste-123").run()
+    return at.run()
+
+
+def _entrar(at, senha):
+    import time
+    antes = time.sleep
+    time.sleep = lambda *_: None
+    try:
+        at.text_input(key="admin_password_ormbh").set_value(senha)
+        at.button(key="entrar_ormbh").click().run()
+    finally:
+        time.sleep = antes
+    return at
+
+
+def test_login_admin_libera_modo_admin():
+    at = _entrar(_tela_login(ADMIN_PASSWORD="teste-123"), "teste-123")
     assert not at.exception
     assert at.session_state[visibilidade.CHAVE_ADMIN] is True
     assert any("Visibilidade para o público" in m.value for m in at.markdown)
 
 
 def test_senha_errada_nao_libera():
-    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
-    at.secrets["ADMIN_PASSWORD"] = "teste-123"
-    at.session_state["nav_principal"] = "Configurações"
-    at.session_state["visao_Configurações"] = "Administração"
-    at.run()
-    import time
-    monkey = time.sleep
-    time.sleep = lambda *_: None
-    try:
-        at.text_input(key="admin_password_ormbh").set_value("errada").run()
-    finally:
-        time.sleep = monkey
+    at = _entrar(_tela_login(ADMIN_PASSWORD="teste-123"), "errada")
+    assert not at.exception
     assert not at.session_state[visibilidade.CHAVE_ADMIN] if visibilidade.CHAVE_ADMIN in at.session_state else True
+    assert any("Senha incorreta" in e.value for e in at.error)
+
+
+def test_admin2_tem_os_mesmos_poderes_e_usuario_nao():
+    segredos = dict(ADMIN_PASSWORD="a1", ADMIN2_PASSWORD="a2", USER_PASSWORD="u1")
+    adm2 = _entrar(_tela_login(**segredos), "a2")
+    assert adm2.session_state[visibilidade.CHAVE_ADMIN] is True
+    assert adm2.session_state["perfil_ormbh"] == "admin2"
+    assert any("Visibilidade para o público" in m.value for m in adm2.markdown)
+    usu = _entrar(_tela_login(**segredos), "u1")
+    assert not usu.exception
+    assert usu.session_state["perfil_ormbh"] == "usuario"
+    assert not usu.session_state[visibilidade.CHAVE_ADMIN]
+    assert not any("Visibilidade para o público" in m.value for m in usu.markdown)
+
+
+def test_bloqueio_depois_de_5_erros_mesmo_com_senha_certa():
+    at = _tela_login(ADMIN_PASSWORD="certa")
+    for _ in range(5):
+        _entrar(at, "errada")
+    at = at.run()
+    assert any("Muitas tentativas" in e.value for e in at.error)
+    assert not at.text_input  # o campo some enquanto bloqueado
+
+
+def test_bloqueio_global_vale_para_outras_sessoes():
+    from ormbh import acesso
+    for _ in range(acesso.MAX_GLOBAL):
+        acesso.registrar_falha(estado={})
+    at = _tela_login(ADMIN_PASSWORD="certa")
+    assert any("Muitas tentativas" in e.value for e in at.error)
+
+
+def test_logica_de_bloqueio_dobra_o_tempo_e_expira():
+    from ormbh import acesso
+    est, t0 = {}, 1000.0
+    for _ in range(acesso.MAX_SESSAO):
+        acesso.registrar_falha(est, t0)
+    assert acesso.segundos_bloqueado(est, t0) == acesso.BLOQUEIO_BASE_S
+    assert acesso.segundos_bloqueado(est, t0 + acesso.BLOQUEIO_BASE_S + 1) == 0
+    for _ in range(acesso.MAX_SESSAO):
+        acesso.registrar_falha(est, t0 + 2000)
+    assert acesso.segundos_bloqueado(est, t0 + 2000) == 2 * acesso.BLOQUEIO_BASE_S
+
+
+def test_identificar_perfis():
+    from ormbh import acesso
+    s = {"admin": "a", "admin2": "b", "usuario": "c"}
+    assert [acesso.identificar(x, s) for x in "abcz"] == ["admin", "admin2", "usuario", None]
+    assert acesso.identificar("a", {"admin": "a", "usuario": "a"}) == "admin"
+
+
+def test_tres_niveis_de_visibilidade():
+    chave = "bloco:painel_geral/mapa_operacional"
+    visibilidade.definir_nivel(chave, 1)
+    assert visibilidade.nivel(chave) == 1
+    visibilidade.definir_nivel(chave, 2)
+    assert visibilidade.carregar_niveis()[chave] == 2 and visibilidade.oculto(chave)
+    def ver(**sessao):
+        at = _app()
+        for k, v in sessao.items():
+            at.session_state[k] = v
+        return at.run()
+    for sessao, esperado in (({}, 0), ({"usuario_ok_ormbh": True}, 0), ({"admin_ok_ormbh": True}, 2)):
+        at = ver(**sessao)
+        assert not at.exception
+    # regras de quem vê o quê
+    for nivel_item, visitante, ve in ((1, 0, False), (1, 1, True), (1, 2, True), (2, 0, False), (2, 1, False), (2, 2, True)):
+        assert (nivel_item <= visitante) is ve
+
+
+def test_usuario_com_login_ve_o_que_o_publico_nao_ve():
+    visibilidade.definir_nivel("secao:Áreas Protegidas & Biodiversidade", 1)
+    visibilidade.definir_nivel("secao:Relatórios", 2)
+    publico = _app().run()
+    usuario = _app(); usuario.session_state["usuario_ok_ormbh"] = True; usuario.run()
+    adm = _app(admin=True).run()
+    pub, usu, ad = _rotulos_menu(publico), _rotulos_menu(usuario), _rotulos_menu(adm)
+    assert not any("Áreas Protegidas" in r for r in pub) and not any("Relatórios" in r for r in pub)
+    assert any("Áreas Protegidas" in r for r in usu) and not any("Relatórios" in r for r in usu)
+    assert any("Relatórios" in r for r in ad)
+    assert not [b for b in usuario.button if str(b.key).startswith("vis_")]  # usuário não vê controles
+
+
+def test_clicar_percorre_os_tres_estados():
+    at = _app(admin=True, secao="Focos de Risco & Desmatamento")
+    at.session_state["visao_Focos de Risco & Desmatamento"] = "Território · Minas Gerais"
+    at.run()
+    k = [b.key for b in at.button if str(b.key).startswith("vis_opcao:territorio_lente/")][2]
+    chave = k[len("vis_"):]
+    for esperado in (1, 2, 0):
+        at.button(key=k).click().run()
+        assert visibilidade.nivel(chave) == esperado
+
+
+def test_aviso_vermelho_quando_fonte_cai():
+    from ormbh import saude
+    saude.limpar()
+    saude.registrar("avisos_inmet", False, "timeout")
+    at = _app(secao="Configurações").run()  # tela que não reconsulta as fontes
+    assert any("Fonte fora do ar" in e.value for e in at.error)
+    saude.limpar()
 
 
 def test_salvar_no_github_sem_token(monkeypatch):

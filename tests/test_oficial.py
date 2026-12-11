@@ -127,3 +127,81 @@ def test_diferenca_sistematica_de_definicao_nao_acusa_cada_cidade():
     res, _ = oficial.executar(fichas, cods, api)
     a = next(x for x in res if x["chave"] == "alfabetizacao")
     assert a["sistematica"] is not None and a["sistematica"] < 0
+
+
+# ---------- busca automática (renda e religião) ----------
+CIDADES = {"3106705": "Betim", "3118601": "Contagem", "3106200": "Belo Horizonte"}
+REL_CATS = [{"id": 1, "nome": "Total"}, {"id": 2, "nome": "Católica Apostólica Romana"}, {"id": 3, "nome": "Evangélicas"},
+            {"id": 4, "nome": "Espírita"}, {"id": 5, "nome": "Umbanda e Candomblé"}, {"id": 6, "nome": "Sem religião"}, {"id": 7, "nome": "Sem declaração"}]
+REL_PCT = {2: {"3106705": 43.3, "3118601": 45.0, "3106200": 50.0}, 3: {"3106705": 38.9, "3118601": 30.0, "3106200": 25.0},
+           4: {"3106705": 1.3, "3118601": 2.0, "3106200": 3.0}, 5: {"3106705": 0.4, "3118601": 0.5, "3106200": 0.6},
+           6: {"3106705": 9.9, "3118601": 15.0, "3106200": 14.0}}
+RENDA = {"3106705": 1400.0, "3118601": 1700.0, "3106200": 2749.0}
+
+
+def _api2(url, **k):
+    if url.rstrip("/").endswith("/agregados"):
+        return R([{"id": "CD", "nome": "Censo", "agregados": [
+            {"id": "A1", "nome": "Valor do rendimento nominal médio mensal domiciliar per capita, por sexo"},
+            {"id": "A2", "nome": "Valor do rendimento nominal médio mensal de todos os trabalhos, por sexo"},
+            {"id": "A3", "nome": "Pessoas de 10 anos ou mais de idade, por religião"},
+            {"id": "A4", "nome": "Pessoas indígenas por religião"}]}])
+    if url.endswith("/metadados"):
+        tab = url.split("/")[-2]
+        base = {"nome": tab, "periodicidade": {"fim": 2022}, "nivelTerritorial": {"Administrativo": ["N6"]}}
+        if tab in ("A1", "A2"):
+            return R({**base, "variaveis": [{"id": 1, "nome": "Valor do rendimento nominal médio mensal"},
+                                            {"id": 2, "nome": "Valor do rendimento nominal mediano mensal"}],
+                      "classificacoes": [{"id": "2", "nome": "Sexo", "categorias": [{"id": 6794, "nome": "Total"}]}]})
+        return R({**base, "variaveis": [{"id": 9, "nome": "Pessoas de 10 anos ou mais de idade"}],
+                  "classificacoes": [{"id": "133", "nome": "Religião", "categorias": REL_CATS}]})
+    tab = url.split("/agregados/")[1].split("/")[0]
+    if tab == "A1":
+        v = RENDA
+    elif tab == "A2":  # outra definição: valores bem diferentes
+        v = {c: x * 1.9 for c, x in RENDA.items()}
+    else:
+        cat = int(url.split("133[")[1].split("]")[0])
+        v = {c: 100.0 for c in CIDADES} if cat == 1 else {c: REL_PCT.get(cat, {c2: 0.0 for c2 in CIDADES})[c] for c in CIDADES}
+    return R([{"resultados": [{"series": [{"localidade": {"id": c}, "serie": {"2022": str(x)}} for c, x in v.items()]}]}])
+
+
+FICHAS2 = {"Betim": {"renda_pessoa": 1400, "fe": {"Católicos": 43.3, "Evangélicos": 38.9, "Espíritas": 1.3, "Matriz africana": 0.4, "Sem religião": 9.9}},
+           "Contagem": {"renda_pessoa": 1700, "fe": {"Católicos": 45.0, "Evangélicos": 30.0, "Espíritas": 2.0, "Matriz africana": 0.5, "Sem religião": 15.0}},
+           "Belo Horizonte": {"renda_pessoa": 2749, "fe": {"Católicos": 50.0, "Evangélicos": 25.0, "Espíritas": 3.0, "Matriz africana": 0.6, "Sem religião": 14.0}}}
+COD2 = {n: c for c, n in CIDADES.items()}
+
+
+def test_busca_acha_a_tabela_de_renda_que_reproduz_a_definicao_da_ficha():
+    res, _ = oficial.executar_busca(FICHAS2, COD2, _api2)
+    renda = next(r for r in res if r["chave"] == "renda_pessoa")
+    assert not renda["motivo"] and renda["tabela"] == "A1" and renda["comparados"] == 3 and not renda["divergentes"]
+
+
+def test_busca_renda_acusa_valor_digitado_errado():
+    f = {k: dict(v) for k, v in FICHAS2.items()}
+    f["Contagem"]["renda_pessoa"] = 1200
+    res, _ = oficial.executar_busca(f, COD2, _api2)
+    renda = next(r for r in res if r["chave"] == "renda_pessoa")
+    assert [d[0] for d in renda["divergentes"]] == ["Contagem"]
+
+
+def test_busca_religiao_compara_cada_grupo_e_ignora_tabela_indigena():
+    res, dump = oficial.executar_busca(FICHAS2, COD2, _api2)
+    fe = [r for r in res if r["chave"].startswith("fe:")]
+    assert len(fe) == 5 and all(r["comparados"] == 3 and not r["divergentes"] for r in fe)
+    assert "A4" not in dump
+
+
+def test_busca_religiao_acusa_percentual_errado():
+    f = {k: {**v, "fe": dict(v["fe"])} for k, v in FICHAS2.items()}
+    f["Betim"]["fe"]["Evangélicos"] = 30.0
+    res, _ = oficial.executar_busca(f, COD2, _api2)
+    ev = next(r for r in res if r["chave"] == "fe:Evangélicos")
+    assert [d[0] for d in ev["divergentes"]] == ["Betim"]
+
+
+def test_busca_sem_catalogo_nao_quebra():
+    def cai(url, **k): raise ConnectionError("x")
+    res, _ = oficial.executar_busca(FICHAS2, COD2, cai)
+    assert all(r["motivo"] for r in res)

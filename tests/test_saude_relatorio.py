@@ -141,3 +141,27 @@ def test_relatorio_das_cidades_em_alto_ou_critico(dados):
     assert all(relatorio.situacao(n, chuva, dengue, ar, None, avisos)["prioridade"] >= 2 for n in alvo)
     nada, vazio = relatorio.pdf_prioritarias(nomes, carregar_ficha, None, None, None, None, None, {})
     assert nada is None and vazio == []
+
+
+def test_temperatura_do_mapa_aparece_na_saude_das_fontes():
+    saude.limpar()
+    saude.registrar_lote("temp", 50, 50)
+    assert saude.estado("temp")[0] == "ok" and saude.estado("temp")[1]["detalhe"] == ""
+    saude.registrar_lote("temp", 30, 50)
+    assert saude.estado("temp")[0] == "ok" and "30 de 50" in saude.estado("temp")[1]["detalhe"]
+    saude.limpar()
+    saude.registrar_lote("temp", 0, 50)
+    assert saude.estado("temp")[0] == "falha"
+
+
+def test_abrir_mapa_registra_temperatura():
+    import streamlit as st
+    st.cache_data.clear()
+    saude.limpar()
+    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+    at.session_state["nav_principal"] = "Focos de Risco & Desmatamento"
+    at.session_state["visao_Focos de Risco & Desmatamento"] = "Território · Minas Gerais"
+    at.session_state["territorio_lente_ormbh"] = "Temperatura atual"
+    at.run()
+    assert not at.exception
+    assert saude.estado("temp")[0] in ("ok", "falha")   # foi consultada: deixou de ser "ainda não consultada"

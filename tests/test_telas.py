@@ -23,3 +23,13 @@ def test_painel_geral_nao_mostra_numeros_inventados():
     html = " ".join(m.value for m in at.markdown)
     for inventado in ("196", "220", "142", "82%"):
         assert f'dash-value">{inventado}' not in html
+
+
+def test_dados_e_fontes_padrao_creditos():
+    from streamlit.testing.v1 import AppTest
+    import ormbh.paginas.fontes as f
+    from ormbh.paginas import fontes
+    assert not hasattr(fontes, "importar_dados_externos")
+    html = f._html_fontes() + f._html_rodape()
+    for termo in ("IBGE", "INMET", "MAPBIOMAS", "ATLAS DIGITAL", "Portfólio", "MIT", "CC BY 4.0", "199"):
+        assert termo in html
