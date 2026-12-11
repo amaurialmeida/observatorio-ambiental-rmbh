@@ -15,7 +15,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-from . import saude
+from . import reserva, saude
 from .config import COORDENADAS_MUNICIPIOS, MUNICIPIOS_TODOS
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
@@ -305,9 +305,14 @@ def com_reserva(chave, funcao):
         dados = funcao()
         _ULTIMO[chave] = (dados, _agora())
         saude.registrar(chave, True)
+        reserva.gravar(chave, dados, _ULTIMO[chave][1])
         return dados, _ULTIMO[chave][1], False
     except Exception as exc:
         saude.registrar(chave, False, exc.__class__.__name__)
+        if chave not in _ULTIMO:  # o servidor acabou de reiniciar: tenta a cópia em disco
+            guardado = reserva.ler(chave)
+            if guardado:
+                _ULTIMO[chave] = guardado
         if chave in _ULTIMO:
             dados, quando = _ULTIMO[chave]
             return dados, quando, True

@@ -14,6 +14,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from .malhas import carregar_malhas_50, cor_municipio
+from . import saude
 from .metropolitano import previsao_open_meteo, status_weather
 from .recorte import recorte_de
 from .risco import (
@@ -172,6 +173,7 @@ def _leituras_temperatura():
             "condicao": status_weather(leitura.get("codigo")),
             "atualizado": leitura.get("atualizado"),
         }
+    saude.registrar_lote("temp", sum(1 for d in dados.values() if d["temperatura"] is not None), len(dados))
     return dados
 
 

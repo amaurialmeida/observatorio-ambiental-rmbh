@@ -7,6 +7,7 @@
 - Nada aqui estima dado: se a fonte não respondeu, o painel diz que não respondeu.
 """
 import json
+import os
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -62,6 +63,15 @@ def registrar(chave, ok, detalhe=""):
         else:
             r["ultima_falha"] = r["ultima_tentativa"]
             r["detalhe"] = str(detalhe)[:200]
+
+
+def registrar_lote(chave, n_ok, n_total):
+    """Fonte consultada cidade a cidade (ex.: temperatura das 50 cidades). Funciona se ao menos uma respondeu;
+    quando só parte respondeu, a observação diz quantas."""
+    registrar(chave, n_ok > 0, "nenhuma cidade respondeu" if n_ok == 0 else "")
+    if 0 < n_ok < n_total:
+        with _TRAVA:
+            _REG[chave]["detalhe"] = f"{n_ok} de {n_total} cidades responderam"
 
 
 def limpar():
@@ -122,6 +132,26 @@ def resumo_linha():
     return " · ".join(partes)
 
 
+def fontes_com_problema():
+    """([sem resposta nenhuma], [falhou agora mas há resultado bom anterior]) entre as fontes já consultadas."""
+    estados = {k: estado(k)[0] for k in FONTES}
+    return ([FONTES[k][0] for k, e in estados.items() if e == "falha"],
+            [FONTES[k][0] for k, e in estados.items() if e == "reserva"])
+
+
+def aviso_fontes():
+    """Faixa visível no topo da tela quando uma fonte ao vivo não respondeu. Não estima nada no lugar do dado."""
+    fora, reserva = fontes_com_problema()
+    if fora:
+        st.error("**Fonte fora do ar:** " + ", ".join(fora) + ". Os números dessa fonte aparecem como “—”. "
+                 "Em caso de risco, consulte os avisos oficiais do INMET, do Cemaden e da Defesa Civil (199).",
+                 icon=":material/error:")
+    if reserva:
+        st.warning("**Atenção:** " + ", ".join(reserva) + " falhou na última consulta; a tela usa o último resultado "
+                   "bom, que pode estar desatualizado. Veja a hora em Configurações → Saúde das fontes.",
+                   icon=":material/warning:")
+
+
 def rodape():
     st.caption("🕒 " + resumo_linha() + " · Detalhe em Configurações → Saúde das fontes.")
 
@@ -133,9 +163,12 @@ def _sondas():
         chave_firms = str(st.secrets.get("FIRMS_MAP_KEY", "")).strip()
     except Exception:
         chave_firms = ""
+    chave_firms = chave_firms or os.environ.get("FIRMS_MAP_KEY", "").strip()  # teste semanal no GitHub Actions
     sondas = [
         ("chuva", "https://api.open-meteo.com/v1/forecast",
          {"latitude": -19.92, "longitude": -43.94, "daily": "precipitation_sum", "forecast_days": 1, "timezone": "America/Sao_Paulo"}),
+        ("temp", "https://api.open-meteo.com/v1/forecast",
+         {"latitude": -19.92, "longitude": -43.94, "current": "temperature_2m", "timezone": "America/Sao_Paulo"}),
         ("ar", "https://air-quality-api.open-meteo.com/v1/air-quality",
          {"latitude": -19.92, "longitude": -43.94, "current": "us_aqi"}),
         ("dengue", "https://info.dengue.mat.br/api/alertcity",

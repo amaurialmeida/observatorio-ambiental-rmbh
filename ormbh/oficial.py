@@ -51,8 +51,6 @@ CHECKS = [
 ]
 
 NAO_CONFERIVEIS = [
-    ("renda_pessoa", "Rendimento domiciliar per capita", "Censo 2022 (tabelas de rendimento domiciliar per capita, SIDRA): não há tabela municipal com essa definição na lista"),
-    ("fe", "Religião", "Censo 2022, tabelas de religião (SIDRA): só há cruzamentos por subgrupos; conferir a % no Censo/Almanaque"),
     ("indigenas, quilombolas", "Pessoas indígenas e quilombolas", "Censo 2022, resultados do universo (SIDRA): sem tabela municipal localizada"),
     ("empregos_formais, ocupacoes", "Emprego formal", "RAIS/Novo Caged (MTE), fora do SIDRA"),
     ("idhm", "IDHM 2010", "Atlas do Desenvolvimento Humano (PNUD/IPEA/FJP)"),
@@ -138,6 +136,179 @@ def comparar(valor_ficha, oficial, tol):
     if tol[0] == "rel":
         return oficial != 0 and abs(dif) / abs(oficial) > tol[1], dif
     return abs(dif) > max(tol[1], tol[2] * abs(oficial)), dif
+
+
+def catalogo(get=requests.get):
+    """[(id, nome)] de todas as tabelas do IBGE (API de Agregados)."""
+    saida = []
+    for pesquisa in _get_json(get, BASE):
+        for ag in pesquisa.get("agregados", []):
+            saida.append((str(ag.get("id")), str(ag.get("nome"))))
+    return saida
+
+
+def _mediana_rel(pares):
+    rel = [abs(f - o) / abs(o) for f, o in pares if o]
+    return statistics.median(rel) if rel else None
+
+
+def _mediana_abs(pares):
+    d = [abs(f - o) for f, o in pares]
+    return statistics.median(d) if d else None
+
+
+def _tabelas_candidatas(todos, todos_tokens, qualquer=(), excluir=(), limite=10):
+    out = []
+    for tid, nome in todos:
+        n = sem(nome)
+        if all(sem(t) in n for t in todos_tokens) and (not qualquer or any(sem(t) in n for t in qualquer)) \
+                and not any(sem(e) in n for e in excluir):
+            out.append((len(n), tid, nome))
+    return [(tid, nome) for _, tid, nome in sorted(out)[:limite]]
+
+
+def _meta_censo_2022(tab, get, cache):
+    meta = cache.get(tab) or metadados(tab, get)
+    cache[tab] = meta
+    nivel = (meta.get("nivelTerritorial") or {}).get("Administrativo") or []
+    if "N6" not in nivel or str(periodo_da_tabela(meta)) != "2022":
+        return None, meta
+    return meta, meta
+
+
+def buscar_renda(fichas, codigos, por_codigo, get, todos, dump):
+    """Renda: testa as tabelas de rendimento do Censo 2022 e fica com a variável que reproduz a definição da ficha."""
+    r = dict(chave="renda_pessoa", rotulo="Rendimento médio mensal (R$), definição achada pelo ajuste à ficha", tabela="(busca)",
+             comparados=0, divergentes=[], nota=None, motivo=None, categorias=None)
+    cands = _tabelas_candidatas(todos, ["rendimento"], qualquer=["per capita", "valor do rendimento"],
+                                excluir=["indigena", "quilombola", "agropecuari", "unidades de conservacao", "massa", "distribuicao"], limite=12)
+    tentativas, melhor, cache = [], None, {}
+    for tab, nome in cands:
+        try:
+            meta, _ = _meta_censo_2022(tab, get, cache)
+            if not meta:
+                continue
+            dump[tab] = meta
+            sel, erro = _selecao_total(meta)
+            if erro:
+                continue
+            for v in meta.get("variaveis") or []:
+                n = sem(v.get("nome"))
+                if "rendimento" not in n or "medio" not in n or "massa" in n:
+                    continue
+                of = valores(tab, "2022", v["id"], codigos, sel, get)
+                pares = [(fichas[por_codigo[c]].get("renda_pessoa"), x) for c, x in of.items()
+                         if por_codigo.get(c) in fichas and isinstance(fichas[por_codigo[c]].get("renda_pessoa"), (int, float))]
+                m = _mediana_rel(pares)
+                if m is not None:
+                    tentativas.append((m, tab, v.get("nome"), of))
+        except Exception as e:  # uma tabela com problema não derruba as outras
+            tentativas.append((9e9, tab, f"erro: {type(e).__name__}", {}))
+    tentativas.sort(key=lambda x: x[0])
+    if not tentativas or tentativas[0][0] > 1:
+        r["motivo"] = "nenhuma tabela candidata reproduz a definição da ficha" if tentativas else "nenhuma tabela candidata com nível municipal em 2022"
+        r["alternativas"] = [(f"{t}: {n[:60]}", m * 100) for m, t, n, _ in tentativas[:5] if m < 9e8]
+        return r
+    m, tab, nome, of = tentativas[0]
+    r["tabela"] = tab
+    r["nota"] = f"variável “{nome}”, período 2022. Definição achada pelo ajuste à ficha (mediana da diferença relativa {m * 100:.1f}%)"
+    r["alternativas"] = [(f"{t}: {n[:60]}", mm * 100) for mm, t, n, _ in tentativas[:4]]
+    for cod, ov in of.items():
+        nome_m = por_codigo.get(cod)
+        fv = (fichas.get(nome_m) or {}).get("renda_pessoa")
+        if isinstance(fv, (int, float)):
+            div, dif = comparar(fv, ov, ("rel", 0.03))
+            r["comparados"] += 1
+            if div:
+                r["divergentes"].append((nome_m, fv, ov, dif))
+    r["divergentes"].sort(key=lambda x: -abs(x[3]))
+    return r
+
+
+GRUPOS_FE = [("Católicos", lambda n: n.startswith("catolica")), ("Evangélicos", lambda n: n.startswith("evangelic")),
+             ("Espíritas", lambda n: n.startswith("espirita")), ("Matriz africana", lambda n: "umbanda" in n),
+             ("Sem religião", lambda n: n == "sem religiao")]
+
+
+def buscar_religiao(fichas, codigos, por_codigo, get, todos, dump):
+    """Religião: usa a tabela de 2022 com classificação de religião cuja distribuição mais se aproxima da ficha."""
+    base = dict(comparados=0, divergentes=[], nota=None, motivo=None, categorias=None, tabela="(busca)")
+    cands = _tabelas_candidatas(todos, ["religi"], excluir=["indigena", "quilombola", "mulheres", "filhos", "dificuldade", "creche",
+                                                          "escola", "internet", "domicilio"], limite=10)
+    cache, tentativas = {}, []
+    for tab, nome in cands:
+        try:
+            meta, _ = _meta_censo_2022(tab, get, cache)
+            if not meta:
+                continue
+            dump[tab] = meta
+            sel, erro = _selecao_total(meta)
+            cls = next((c for c in meta.get("classificacoes") or [] if "religi" in sem(c.get("nome"))), None)
+            if erro or not cls:
+                continue
+            var = next((v for v in meta.get("variaveis") or [] if not any(x in sem(v.get("nome")) for x in ("percentual", "participacao", "taxa", "indice"))), None)
+            if not var:
+                continue
+            tot = valores(tab, "2022", var["id"], codigos, sel, get)
+            grupo, pares_tab = {}, []
+            for rot, f in GRUPOS_FE:
+                cats = [k for k in cls["categorias"] if f(sem(k["nome"]))]
+                if len(cats) != 1:
+                    grupo = None
+                    break
+                sn = dict(sel); sn[str(cls["id"])] = str(cats[0]["id"])
+                vn = valores(tab, "2022", var["id"], codigos, sn, get)
+                grupo[rot] = {c: 100 * vn[c] / tot[c] for c in vn if c in tot and tot[c]}
+            if not grupo:
+                continue
+            for rot in grupo:
+                for c, x in grupo[rot].items():
+                    fv = ((fichas.get(por_codigo.get(c)) or {}).get("fe") or {}).get(rot)
+                    if isinstance(fv, (int, float)):
+                        pares_tab.append((fv, x))
+            m = _mediana_abs(pares_tab)
+            if m is not None:
+                tentativas.append((m, tab, nome, var.get("nome"), grupo))
+        except Exception as e:
+            tentativas.append((9e9, tab, f"erro: {type(e).__name__}", "", {}))
+    tentativas.sort(key=lambda x: x[0])
+    resultados = []
+    if not tentativas or tentativas[0][0] > 3:
+        r = dict(base, chave="fe", rotulo="Religião (%)")
+        r["motivo"] = "nenhuma tabela candidata reproduz a distribuição da ficha" if tentativas else "nenhuma tabela de religião com nível municipal em 2022"
+        r["alternativas"] = [(f"{t}: {n[:60]}", m) for m, t, n, _, _ in tentativas[:5] if m < 9e8]
+        return [r]
+    m, tab, nome, varn, grupo = tentativas[0]
+    alt = [(f"{t}: {n[:60]}", mm) for mm, t, n, _, _ in tentativas[:4]]
+    for rot, _ in GRUPOS_FE:
+        r = dict(base, chave=f"fe:{rot}", rotulo=f"Religião · {rot} (%)", tabela=tab, alternativas=alt)
+        r["nota"] = f"tabela {tab} “{nome[:70]}”, variável “{varn}”, período 2022 (universo da tabela; mediana geral da diferença {m:.2f} ponto)"
+        for c, ov in grupo[rot].items():
+            nome_m = por_codigo.get(c)
+            fv = ((fichas.get(nome_m) or {}).get("fe") or {}).get(rot)
+            if isinstance(fv, (int, float)):
+                div, dif = comparar(fv, ov, ("pts", 1.5))
+                r["comparados"] += 1
+                if div:
+                    r["divergentes"].append((nome_m, fv, ov, dif))
+        r["divergentes"].sort(key=lambda x: -abs(x[3]))
+        resultados.append(r)
+    return resultados
+
+
+def executar_busca(fichas, codigos_por_nome, get=requests.get):
+    """Campos sem tabela fixa: procura no catálogo oficial e se ajusta à definição da ficha. Devolve (resultados, metadados)."""
+    codigos = sorted(codigos_por_nome.values())
+    por_codigo = {c: n for n, c in codigos_por_nome.items()}
+    dump, resultados = {}, []
+    try:
+        todos = catalogo(get)
+    except Exception as e:
+        return [dict(chave=k, rotulo=k, tabela="(catálogo)", comparados=0, divergentes=[], nota=None, categorias=None,
+                     motivo=f"catálogo indisponível: {type(e).__name__}") for k in ("renda_pessoa", "fe")], dump
+    resultados.append(buscar_renda(fichas, codigos, por_codigo, get, todos, dump))
+    resultados.extend(buscar_religiao(fichas, codigos, por_codigo, get, todos, dump))
+    return resultados, dump
 
 
 def executar(fichas, codigos_por_nome, get=requests.get):

@@ -74,9 +74,9 @@ def _secao_aparece(nome):
     """Seção visível ao público: não oculta e com ao menos uma visão visível."""
     if visibilidade.eh_admin():
         return True
-    if visibilidade.oculto(f"secao:{nome}"):
+    if not visibilidade.aparece(f"secao:{nome}"):
         return False
-    return any(not visibilidade.oculto(f"visao:{nome}/{v}") for v, _ in SECOES[nome])
+    return any(visibilidade.aparece(f"visao:{nome}/{v}") for v, _ in SECOES[nome])
 
 
 def _secoes_visiveis():
@@ -109,7 +109,7 @@ def exibir(secao, *argumentos):
     """Mostra o seletor de visões da seção e executa só a visão escolhida."""
     todas = SECOES.get(secao, SECOES["Painel Geral"])
     admin = visibilidade.eh_admin()
-    visoes = [(n, f) for n, f in todas if admin or not visibilidade.oculto(f"visao:{secao}/{n}")] or todas[:1]
+    visoes = [(n, f) for n, f in todas if visibilidade.aparece(f"visao:{secao}/{n}")] or todas[:1]
     nomes = [n for n, _ in visoes]
 
     def fmt(n):
@@ -133,8 +133,11 @@ def exibir(secao, *argumentos):
     visibilidade.iniciar_contexto(secao, escolha)
     if admin and f"visao:{secao}/{escolha}" not in visibilidade.PROTEGIDOS:
         visibilidade.chave_botoes_inline()
+    aviso = st.empty()  # preenchido depois da visão, quando já se sabe quais fontes responderam
     try:
         dict(visoes)[escolha](*argumentos)
     finally:
         visibilidade.encerrar_contexto()
+    with aviso.container():
+        saude.aviso_fontes()
     saude.rodape()

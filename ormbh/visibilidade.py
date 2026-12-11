@@ -23,8 +23,11 @@ import streamlit as st
 CAMINHO = Path(__file__).resolve().parent.parent / "data" / "visibilidade.json"
 PROTEGIDOS = {"secao:Configurações", "visao:Configurações/Administração"}
 CHAVE_ADMIN = "admin_ok_ormbh"
+CHAVE_USUARIO = "usuario_ok_ormbh"
 ICONE_OCULTAR = ":material/cancel:"      # ❌ oculto ao público (ação: ocultar)
 ICONE_MOSTRAR = ":material/check_circle:"  # ✅ visível a todos (ação: mostrar)
+ICONE_SO_ADMIN = ":material/lock:"          # só administradores (ação: restringir ainda mais)
+ICONE_USUARIO = ":material/person:"         # oculto ao público, usuários veem (estado)
 REPO_PADRAO = "amaurialmeida/observatorio-ambiental-rmbh"
 CAMINHO_NO_REPO = "data/visibilidade.json"
 
@@ -38,54 +41,96 @@ def definir_admin(valor):
     st.session_state[CHAVE_ADMIN] = bool(valor)
 
 
-def carregar(caminho=None):
+def eh_usuario():
+    """Usuário comum com login (não administrador)."""
+    return bool(st.session_state.get(CHAVE_USUARIO)) and not eh_admin()
+
+
+def nivel_do_visitante():
+    """0 = público, 1 = usuário com login, 2 = administrador."""
+    return 2 if eh_admin() else 1 if eh_usuario() else 0
+
+
+# Cada item oculto tem um nível: 1 = oculto ao público (usuários e administradores veem);
+# 2 = só administradores veem. Arquivo: {"ocultos": [nível 1], "so_admin": [nível 2]}.
+def carregar_niveis(caminho=None):
     try:
         dados = json.loads(Path(caminho or CAMINHO).read_text(encoding="utf-8"))
-        return {str(c) for c in dados.get("ocultos", [])} - PROTEGIDOS
+        niveis = {str(c): 1 for c in dados.get("ocultos", [])}
+        niveis.update({str(c): 2 for c in dados.get("so_admin", [])})
+        return {c: n for c, n in niveis.items() if c not in PROTEGIDOS}
     except Exception:
-        return set()
+        return {}
 
 
-def _gravar(ocultos, caminho=None):
+def carregar(caminho=None):
+    """Todos os itens ocultos para o público (nível 1 e 2)."""
+    return set(carregar_niveis(caminho))
+
+
+def _gravar_niveis(niveis, caminho=None):
     alvo = Path(caminho or CAMINHO)
     alvo.parent.mkdir(parents=True, exist_ok=True)
-    alvo.write_text(json.dumps({"ocultos": sorted(set(ocultos) - PROTEGIDOS)}, ensure_ascii=False, indent=2),
-                    encoding="utf-8")
+    niveis = {c: n for c, n in niveis.items() if c not in PROTEGIDOS and n in (1, 2)}
+    dados = {"ocultos": sorted(c for c, n in niveis.items() if n == 1)}
+    so_admin = sorted(c for c, n in niveis.items() if n == 2)
+    if so_admin:
+        dados["so_admin"] = so_admin
+    alvo.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def nivel(chave, caminho=None):
+    return carregar_niveis(caminho).get(chave, 0)
 
 
 def oculto(chave, caminho=None):
-    return chave in carregar(caminho)
+    """Está oculto ao público? (qualquer nível). Use `aparece` para saber se ESTE visitante vê."""
+    return nivel(chave, caminho) > 0
+
+
+def definir_nivel(chave, novo, caminho=None):
+    if chave in PROTEGIDOS:
+        return
+    niveis = carregar_niveis(caminho)
+    if novo in (1, 2):
+        niveis[chave] = novo
+    else:
+        niveis.pop(chave, None)
+    _gravar_niveis(niveis, caminho)
 
 
 def definir(chave, visivel, caminho=None):
-    if chave in PROTEGIDOS:
-        return
-    ocultos = carregar(caminho)
-    (ocultos.discard if visivel else ocultos.add)(chave)
-    _gravar(ocultos, caminho)
+    definir_nivel(chave, 0 if visivel else 1, caminho)
 
 
 def aparece(chave):
-    """Para o público: só se não estiver oculto. Para o administrador: sempre."""
-    return eh_admin() or not oculto(chave)
+    """Este visitante vê o item? Público só vê nível 0; usuário vê até 1; administrador vê tudo."""
+    return nivel(chave) <= nivel_do_visitante()
 
 
 # ---------- controles na tela ----------
 def _alternar(chave):
-    definir(chave, oculto(chave))  # se oculto -> torna visível; se visível -> oculta
+    """Ciclo: visível a todos -> oculto ao público (usuários veem) -> só administradores -> visível a todos."""
+    definir_nivel(chave, (nivel(chave) + 1) % 3)
+
+
+TEXTOS_NIVEL = {
+    0: "Visível a todos.",
+    1: "Oculto ao público · usuários com login e administradores veem.",
+    2: "Só administradores veem.",
+}
 
 
 def botao(chave, rotulo="", sufixo=""):
     """Botão ❌/✅ do administrador para um item (não aparece para o público)."""
     if not eh_admin() or chave in PROTEGIDOS:
         return
-    esconder = not oculto(chave)
-    texto = f"Ocultar {rotulo}".strip() if esconder else f"Mostrar {rotulo}".strip()
-    ajuda = ("Hoje visível a todos. Clique para ocultar do público." if esconder
-             else "Hoje oculto ao público (só você vê). Clique para voltar a mostrar a todos.")
+    n = nivel(chave)
+    texto = [f"Ocultar {rotulo} do público", f"Deixar {rotulo} só para administradores", f"Mostrar {rotulo} a todos"][n].replace("  ", " ").strip()
+    ajuda = f"Agora: {TEXTOS_NIVEL[n]} Clique para passar ao próximo estado."
     # ícones de fonte (Material): aparecem em qualquer navegador, ao contrário de emojis
     st.button(texto, key=f"vis_{chave}{sufixo}", help=ajuda, on_click=_alternar, args=(chave,),
-              icon=ICONE_OCULTAR if esconder else ICONE_MOSTRAR, type="secondary")
+              icon=[ICONE_OCULTAR, ICONE_SO_ADMIN, ICONE_MOSTRAR][n], type="secondary")
 
 
 def visivel(chave, rotulo=""):
@@ -93,11 +138,11 @@ def visivel(chave, rotulo=""):
     Para o administrador mostra o botão ❌/✅ e uma faixa quando o item está oculto ao público."""
     if eh_admin() and chave not in PROTEGIDOS:
         if oculto(chave):
-            st.markdown("<div class='ocultoadmin'>Oculto ao público · você, administrador, ainda vê este item.</div>",
+            st.markdown(f"<div class='ocultoadmin'>{TEXTOS_NIVEL[nivel(chave)]} Você, administrador, ainda vê este item.</div>",
                         unsafe_allow_html=True)
         botao(chave, rotulo)
         return True
-    return not oculto(chave)
+    return aparece(chave)
 
 
 def opcoes(prefixo, lista):
@@ -105,7 +150,8 @@ def opcoes(prefixo, lista):
     lista = list(lista)
     visiveis = [o for o in lista if aparece(f"opcao:{prefixo}/{o}")]
     def formato(o):
-        return f"{o} (oculto ao público)" if eh_admin() and oculto(f"opcao:{prefixo}/{o}") else str(o)
+        n = nivel(f"opcao:{prefixo}/{o}")
+        return f"{o} ({['', 'oculto ao público', 'só administradores'][n]})" if eh_admin() and n else str(o)
     return visiveis, formato
 
 
@@ -115,17 +161,16 @@ def painel_opcoes(prefixo, lista):
     if not eh_admin():
         return
     lista = list(lista)
-    st.caption("Administrador · clique para alternar · ícone verde = visível a todos · ícone vermelho = oculto ao público")
+    st.caption("Administrador · clique para alternar · verde = visível a todos · pessoa = só com login · cadeado = só administradores")
     colunas = st.columns(len(lista)) if lista else []
     for col, o in zip(colunas, lista):
         chave = f"opcao:{prefixo}/{o}"
-        escondido = oculto(chave)
+        n = nivel(chave)
         with col:
             st.button(o, key=f"vis_{chave}", on_click=_alternar, args=(chave,), width="stretch",
-                      icon=ICONE_OCULTAR if escondido else ICONE_MOSTRAR,
-                      type="primary" if escondido else "secondary",
-                      help=("Oculto ao público (só você vê). Clique para mostrar a todos." if escondido
-                            else "Visível a todos. Clique para ocultar do público."))
+                      icon=[ICONE_MOSTRAR, ICONE_USUARIO, ICONE_SO_ADMIN][n],
+                      type="primary" if n else "secondary",
+                      help=f"Agora: {TEXTOS_NIVEL[n]} Clique para passar ao próximo estado.")
 
 
 @contextmanager
@@ -160,7 +205,8 @@ def salvar_no_github(get=requests.get, put=requests.put):
     try:
         atual = get(url, headers=cab, timeout=20)
         sha = atual.json().get("sha") if atual.status_code == 200 else None
-        corpo = {"message": "Atualiza visibilidade de itens (administração)",
+        corpo = {"message": "Atualiza visibilidade de itens (" + {"admin": "administrador", "admin2": "administrador 2"}.get(
+                     st.session_state.get("perfil_ormbh"), "administração") + ")",
                  "content": base64.b64encode(CAMINHO.read_bytes()).decode()}
         if sha:
             corpo["sha"] = sha
@@ -175,7 +221,7 @@ def salvar_no_github(get=requests.get, put=requests.put):
 def painel_admin(secoes):
     """Painel central em Administração: todas as seções e visões com ❌/✅, salvar e baixar."""
     st.markdown("### Visibilidade para o público")
-    st.caption("Ícone vermelho (cancelar) = oculto para quem não é administrador · ícone verde (check) = visível a todos. Vale na hora. "
+    st.caption("Cada clique passa ao próximo estado: visível a todos → oculto ao público (usuários com login ainda veem) → só administradores → visível a todos. Vale na hora. "
                "Para ficar permanente depois de reiniciar o app, use “Salvar no GitHub” ou baixe o arquivo.")
     for secao, visoes in secoes.items():
         if f"secao:{secao}" in PROTEGIDOS:
@@ -192,12 +238,12 @@ def painel_admin(secoes):
             ok, msg = salvar_no_github()
             (st.success if ok else st.warning)(msg)
     with c2:
-        st.download_button("⬇️ Baixar visibilidade.json", json.dumps({"ocultos": sorted(carregar())}, ensure_ascii=False, indent=2),
-                           "visibilidade.json", "application/json")
-    ocultos = sorted(carregar())
-    st.write(f"**Itens ocultos agora ({len(ocultos)}):**" if ocultos else "Nenhum item oculto: tudo está visível.")
-    for c in ocultos:
-        st.markdown(f"- `{c}`")
+        st.download_button("⬇️ Baixar visibilidade.json", CAMINHO.read_text(encoding="utf-8") if CAMINHO.exists()
+                           else json.dumps({"ocultos": []}), "visibilidade.json", "application/json")
+    niveis = carregar_niveis()
+    st.write(f"**Itens ocultos agora ({len(niveis)}):**" if niveis else "Nenhum item oculto: tudo está visível.")
+    for c, n in sorted(niveis.items()):
+        st.markdown(f"- `{c}` · {'só administradores' if n == 2 else 'oculto ao público'}")
 
 
 # ---------- cobertura automática do projeto inteiro ----------
@@ -248,11 +294,11 @@ def _mostrar_elemento(tipo, texto_titulo=None):
     """Decide se o elemento aparece; para o administrador desenha o botão ❌/✅ antes dele."""
     chave, titulo = _chave_auto(tipo, texto_titulo)
     if not eh_admin():
-        return not oculto(chave)
+        return aparece(chave)
     if st.session_state.get(CHAVE_BOTOES, True):
         rotulo = f"{tipo} (após “{titulo}”)" if tipo != "título" else f"o título “{titulo}”"
         if oculto(chave):
-            st.markdown("<div class='ocultoadmin'>Oculto ao público · você, administrador, ainda vê este item.</div>",
+            st.markdown(f"<div class='ocultoadmin'>{TEXTOS_NIVEL[nivel(chave)]} Você, administrador, ainda vê este item.</div>",
                         unsafe_allow_html=True)
         botao(chave, rotulo)
     return True
@@ -282,7 +328,7 @@ def _envolver_abas(original):
         rotulos = list(tabs)
         escopo = f"aba:{c['escopo']}/{c['titulo']}"
         admin = eh_admin()
-        mostrar = [r for r in rotulos if admin or not oculto(f"{escopo}/{r}")]
+        mostrar = [r for r in rotulos if aparece(f"{escopo}/{r}")]
         if not mostrar:
             return [_nada() for _ in rotulos]
         reais = dict(zip(mostrar, original([f"{r} (oculta)" if admin and oculto(f"{escopo}/{r}") else r for r in mostrar], *a, **k)))
