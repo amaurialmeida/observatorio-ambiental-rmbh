@@ -1,0 +1,46 @@
+name: Verificar fontes ao vivo
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"   # toda segunda, 09:00 UTC (06:00 em Brasília)
+  workflow_dispatch:       # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Consultar as fontes de verdade
+        id: verificar
+        continue-on-error: true
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+        run: python scripts/verificar_fontes_reais.py
+      - name: Mostrar o resultado no resumo
+        if: always()
+        run: cat verificacao_fontes.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Abrir aviso se alguma fonte falhou
+        if: steps.verificar.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="Fonte ao vivo fora do ar ou com formato novo"
+          existente=$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number')
+          if [ -n "$existente" ]; then
+            gh issue comment "$existente" --body-file verificacao_fontes.md
+          else
+            gh issue create --title "$titulo" --body-file verificacao_fontes.md
+          fi
+      - name: Marcar a execução como falha
+        if: steps.verificar.outcome == 'failure'
+        run: exit 1
