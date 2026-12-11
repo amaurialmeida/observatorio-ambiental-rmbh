@@ -126,3 +126,45 @@ Variáveis:
 - 527: Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social da unidade da federação
 - 550: Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social da grande região
 - 526: Participação do valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social no valor adicionado bruto a preços correntes da administração, defesa, educação e saúde públicas e seguridade social do Brasil
+
+## Tabela 6417: Pessoas de 10 anos ou mais de idade, por cor ou raça, segundo o sexo e a religião
+Periodicidade: {'frequencia': 'anual', 'inicio': 2022, 'fim': 2022}
+
+Variáveis:
+- 140: Pessoas de 10 anos ou mais de idade
+- 1000140: Pessoas de 10 anos ou mais de idade - percentual do total geral
+- 13495: Percentual da população residente de 10 anos ou mais de idade, distribuído por religião
+
+Classificação 86 · Cor ou raça: 95251=Total; 2776=Branca; 2777=Preta; 2778=Amarela; 2779=Parda; 2780=Indígena
+
+Classificação 2 · Sexo: 6794=Total; 4=Homens; 5=Mulheres
+
+Classificação 133 · Religião: 95278=Total; 95263=Católica Apostólica Romana; 95277=Evangélicas; 2826=Espírita; 2827=Umbanda e Candomblé; 95274=Tradições indígenas; 95275=Outras religiosidades; 2836=Sem religião; 12890=Não sabe; 2837=Sem declaração
+
+## Tabela 9537: Pessoas de 10 anos ou mais de idade, por religião, segundo o sexo e os grupos de idade
+Periodicidade: {'frequencia': 'anual', 'inicio': 2022, 'fim': 2022}
+
+Variáveis:
+- 140: Pessoas de 10 anos ou mais de idade
+- 1000140: Pessoas de 10 anos ou mais de idade - percentual do total geral
+- 13495: Percentual da população residente de 10 anos ou mais de idade, distribuído por religião
+
+Classificação 133 · Religião: 95278=Total; 95263=Católica Apostólica Romana; 95277=Evangélicas; 2826=Espírita; 2827=Umbanda e Candomblé; 95274=Tradições indígenas; 95275=Outras religiosidades; 2836=Sem religião; 12890=Não sabe; 2837=Sem declaração
+
+Classificação 2 · Sexo: 6794=Total; 4=Homens; 5=Mulheres
+
+Classificação 58 · Grupo de idade: 95253=Total; 1142=10 a 14 anos; 1143=15 a 19 anos; 1144=20 a 24 anos; 1145=25 a 29 anos; 3299=30 a 39 anos; 3300=40 a 49 anos; 3301=50 a 59 anos; 3520=60 a 69 anos; 95252=70 a 79 anos; 2503=80 anos ou mais
+
+## Tabela 10198: Pessoas de 15 anos ou mais de idade por religião, segundo os grupos de idade e alfabetização
+Periodicidade: {'frequencia': 'anual', 'inicio': 2022, 'fim': 2022}
+
+Variáveis:
+- 950: Pessoas de 15 anos ou mais de idade
+- 1000950: Pessoas de 15 anos ou mais de idade - percentual do total geral
+- 13515: Percentual da população residente de 15 anos ou mais de idade, distribuído por religião
+
+Classificação 133 · Religião: 95278=Total; 95263=Católica Apostólica Romana; 95277=Evangélicas; 2826=Espírita; 2827=Umbanda e Candomblé; 95274=Tradições indígenas; 95275=Outras religiosidades; 2836=Sem religião; 12890=Não sabe; 2837=Sem declaração
+
+Classificação 58 · Grupo de idade: 95253=Total; 1143=15 a 19 anos; 1144=20 a 24 anos; 1145=25 a 29 anos; 3299=30 a 39 anos; 3300=40 a 49 anos; 3301=50 a 59 anos; 3520=60 a 69 anos; 95252=70 a 79 anos; 2503=80 anos ou mais
+
+Classificação 59 · Alfabetização: 93024=Total; 1023=Alfabetizadas; 1024=Não alfabetizadas
