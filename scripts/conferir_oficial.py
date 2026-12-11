@@ -24,7 +24,7 @@ def escrever(resultados, dump, destino=RAIZ / "docs"):
           "| Campo | Tabela | Comparados | Divergentes | Situação |", "|---|---|---|---|---|"]
     for r in resultados:
         if r["motivo"]:
-            sit = f"não conferido: {r['motivo']}"
+            sit = f"não conferido: {r['motivo']}" + (" · testadas: " + "; ".join(f"{n} ({m:.1f})" for n, m in r["alternativas"]) if r.get("alternativas") else "")
         elif r.get("sistematica") is not None:
             sit = f"provável diferença de definição (mediana da diferença {r['sistematica']:+.2f}); confira a categoria usada"
         else:
@@ -34,7 +34,7 @@ def escrever(resultados, dump, destino=RAIZ / "docs"):
         if r.get("nota"):
             extra = f" · numerador: “{r['categorias']}”" if r.get("categorias") else ""
             if r.get("alternativas"):
-                extra += " (categorias testadas, com a mediana da diferença: " + "; ".join(f"“{n}” {m:.1f}" for n, m in r["alternativas"]) + ")"
+                extra += " (testadas, com a mediana da diferença: " + "; ".join(f"“{n}” {m:.1f}" for n, m in r["alternativas"]) + ")"
             md += ["", f"### {r['rotulo']}", f"Fonte: tabela {r['tabela']}, {r['nota']}{extra}."]
         if r["divergentes"] and r.get("sistematica") is None:
             md += ["", "| Município | Ficha | IBGE | Diferença |", "|---|---|---|---|"]
@@ -64,6 +64,9 @@ def main():
     fichas = {n: carregar_ficha(n) or {} for n in MUNICIPIOS_TODOS.values()}
     cods = {n: c for c, n in MUNICIPIOS_TODOS.items()}
     resultados, dump = oficial.executar(fichas, cods)
+    extra, dump2 = oficial.executar_busca(fichas, cods)
+    resultados += extra
+    dump.update(dump2)
     escrever(resultados, dump)
     for r in resultados:
         print(r["chave"], "·", r["motivo"] or f"{r['comparados']} comparados, {len(r['divergentes'])} divergentes")
