@@ -94,3 +94,7 @@ Vea [`docs/ROADMAP.md`](docs/ROADMAP.md): capas de Defensa Civil (áreas de ries
 - Los valores del Censo son de 2022 y los de PIB, de 2023; no representan el año en curso.
 - Las fichas transcritas de capturas de pantalla pueden tener errores de lectura hasta ser verificadas en las fuentes originales.
 - El Niño no afecta de forma uniforme a todo Minas Gerais: los datos se presentan como escenarios de riesgo, no como pronóstico.
+
+## 📜 Licencia
+
+Código fuente: [MIT](LICENSE). Textos, documentos y datos propios del proyecto: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Los datos de terceros mantienen los términos de cada proveedor. Detalles en [LICENSES.md](LICENSES.md).

@@ -94,3 +94,7 @@ Veja [`docs/ROADMAP.md`](docs/ROADMAP.md): camadas de Defesa Civil (áreas de ri
 - Os valores do Censo são de 2022 e os de PIB, de 2023; não representam o ano corrente.
 - Fichas transcritas de prints podem conter erros de leitura até serem conferidas nas fontes originais.
 - O El Niño não afeta todo o território de Minas Gerais de forma uniforme: os dados são apresentados como cenários de risco, não como previsão.
+
+## 📜 Licença
+
+Código-fonte: [MIT](LICENSE). Textos, documentos e dados próprios do projeto: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Dados de terceiros mantêm os termos de cada provedor. Detalhes em [LICENSES.md](LICENSES.md).

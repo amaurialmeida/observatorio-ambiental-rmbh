@@ -94,3 +94,7 @@ See [`docs/ROADMAP.md`](docs/ROADMAP.md): Civil Defense layers (risk areas, disa
 - Census values are from 2022 and GDP from 2023; they are not current-year figures.
 - Profiles transcribed from screenshots may contain reading errors until checked against the original sources.
 - El Niño does not affect all of Minas Gerais uniformly: data are presented as risk scenarios, not as a forecast.
+
+## 📜 License
+
+Source code: [MIT](LICENSE). Texts, documents and the project's own data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party data keep their providers' terms. Details in [LICENSES.md](LICENSES.md).
