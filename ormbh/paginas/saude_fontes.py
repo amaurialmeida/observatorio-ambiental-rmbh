@@ -29,6 +29,7 @@ def render(*args):
             "Última falha": saude.hora_br(reg["ultima_falha"]) if reg and reg["ultima_falha"] else "—",
             "Teste agora": ("—" if t is None else (f"{'OK' if t['ok'] else 'FALHOU'} · {t['ms']} ms" + (f" · HTTP {t['http']}" if t["http"] else "")
                                                    + ("" if t["ok"] else f" · {t['mensagem']}"))),
+            "Observação": (reg or {}).get("detalhe") or "",
             "Alimenta": alimenta,
             "Reaproveita a resposta por": cache,
         })
@@ -39,7 +40,7 @@ def render(*args):
     st.markdown("#### Dados que não são ao vivo")
     data_fichas, n, erros = saude.atualizacao_fichas()
     c1, c2, c3 = st.columns(3)
-    c1.metric("Fichas municipais (IBGE etc.)", data_fichas or "—", f"{n} municípios" if n else None, delta_color="off")
+    c1.metric("Fichas municipais (IBGE etc.)", data_fichas or "—", f"{n} municípios" if n else None, delta_color="off", delta_arrow="off")
     c2.metric("Notícias RMBH + Colar", saude.hora_br(_dt(saude.atualizacao_noticias())) if saude.atualizacao_noticias() else "—")
     c3.metric("Erros na última atualização das fichas", len(erros))
     if erros:

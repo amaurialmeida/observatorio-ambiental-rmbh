@@ -77,7 +77,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
     if chuva:
         no_recorte = {n: v for n, v in chuva.items() if n in nomes} or chuva
         top = max(no_recorte.items(), key=lambda kv: kv[1]["max_dia_mm"])
-        k2.metric("Maior chuva diária prevista", f"{top[1]['max_dia_mm']:.0f} mm", top[0], delta_color="off")
+        k2.metric("Maior chuva diária prevista", f"{top[1]['max_dia_mm']:.0f} mm", top[0], delta_color="off", delta_arrow="off")
     else:
         k2.metric("Maior chuva diária prevista", "—")
     if dengue:

@@ -1,5 +1,4 @@
 """Caderno de Eventos, Notícias RMBH + Colar e Administração protegida."""
-import hmac
 import html
 import re
 import time
@@ -8,7 +7,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
-from .. import visibilidade
+from .. import acesso, visibilidade
 from ..config import MUNICIPIOS_TODOS
 from ..noticias import carregar_noticias, idade_atualizacao
 
@@ -17,7 +16,6 @@ from ..noticias import carregar_noticias, idade_atualizacao
 EVENTOS = []
 
 INTERVALO_COLETA_S = 600   # mínimo entre coletas manuais de notícias (vale para todos os visitantes)
-MAX_TENTATIVAS_SENHA = 5
 _ULTIMA_COLETA = {"t": 0.0}
 
 
@@ -81,37 +79,50 @@ def noticias(*args):
 
 
 def administracao(*args):
-    st.markdown('<div class="section-title">Administração</div>', unsafe_allow_html=True)
-    st.write("Área protegida para cadastro editorial. Defina `ADMIN_PASSWORD` nos Secrets do Streamlit antes de publicar.")
-    try:
-        senha_configurada = str(st.secrets.get("ADMIN_PASSWORD", "")).strip()
-    except Exception:
-        senha_configurada = ""
-    if not senha_configurada:
-        st.error("Administração bloqueada: o Secret ADMIN_PASSWORD ainda não foi configurado.")
-        st.code("ADMIN_PASSWORD = \"uma-senha-forte\"", language="toml")
+    st.markdown('<div class="section-title">Acesso e Administração</div>', unsafe_allow_html=True)
+    st.write("Entre com a sua senha. Ela define o perfil: usuário (vê o que o administrador liberou só para quem tem login) "
+             "ou administrador. As senhas ficam nos Secrets do Streamlit, nunca no repositório.")
+    senhas = acesso.senhas_configuradas()
+    if "admin" not in senhas:
+        st.error("Acesso bloqueado: o Secret ADMIN_PASSWORD ainda não foi configurado.")
+        st.code("ADMIN_PASSWORD = \"uma-senha-forte\"\nADMIN2_PASSWORD = \"outra-senha-forte\"   # opcional\n"
+                "USER_PASSWORD = \"senha-do-usuario\"        # opcional", language="toml")
         return
-    erros = st.session_state.get("admin_tentativas_ormbh", 0)
-    if erros >= MAX_TENTATIVAS_SENHA:
-        st.error("Muitas tentativas incorretas nesta sessão. Feche e abra o app mais tarde.")
-        return
-    senha = st.text_input("Senha de administração", type="password", key="admin_password_ormbh")
-    if not senha:
-        st.info("Informe a senha para acessar os formulários administrativos.")
-        return
-    if not hmac.compare_digest(senha.encode("utf-8"), senha_configurada.encode("utf-8")):
-        st.session_state["admin_tentativas_ormbh"] = erros + 1
-        time.sleep(1.5)
-        st.error("Senha incorreta.")
-        return
-    if not visibilidade.eh_admin():
-        visibilidade.definir_admin(True)
-        st.rerun()  # redesenha o menu já em modo administrador
-    st.success("Acesso administrativo autorizado nesta sessão.")
-    if st.button("Sair do modo administrador"):
-        visibilidade.definir_admin(False)
+    atual = acesso.perfil()
+    if atual is None and visibilidade.eh_admin():
+        atual = "admin"  # sessão já marcada como administrador (compatibilidade)
+    if atual is None:
+        espera = acesso.segundos_bloqueado()
+        if espera:
+            st.error(f"Muitas tentativas incorretas. Tente de novo em cerca de {acesso.minutos(espera)} min.")
+            return
+        with st.form("login_ormbh"):
+            senha = st.text_input("Senha de acesso", type="password", key="admin_password_ormbh")
+            enviar = st.form_submit_button("Entrar", key="entrar_ormbh")
+        if not enviar:
+            st.info("Informe a senha e clique em Entrar.")
+            return
+        perfil = acesso.identificar(senha, senhas) if senha else None
+        if perfil is None:
+            acesso.registrar_falha()
+            time.sleep(1.5)
+            espera = acesso.segundos_bloqueado()
+            if espera:
+                st.error(f"Muitas tentativas incorretas. Tente de novo em cerca de {acesso.minutos(espera)} min.")
+            else:
+                st.error("Senha incorreta.")
+            return
+        acesso.registrar_sucesso()
+        acesso.entrar(perfil)
+        st.rerun()  # redesenha o menu já com o perfil
+    st.success(f"Acesso autorizado nesta sessão como {acesso.NOMES.get(atual, 'administrador')}.")
+    if st.button("Sair"):
+        acesso.sair()
         st.session_state.pop("admin_password_ormbh", None)
         st.rerun()
+    if not visibilidade.eh_admin():
+        st.info("Você vê as áreas liberadas para usuários com login. Os controles de administração ficam só com os administradores.")
+        return
     from .. import navegacao
     visibilidade.painel_admin(navegacao.SECOES)
     st.divider()

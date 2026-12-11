@@ -8,7 +8,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from streamlit_folium import st_folium
 
-from .. import visibilidade
+from .. import saude, visibilidade
 from ..config import COORDENADAS_MUNICIPIOS
 from ..imagery import buscar_cenas_sentinel, data_legivel
 from ..metropolitano import previsao_open_meteo, status_weather
@@ -182,6 +182,7 @@ def territorio(*args):
     for nome, (lat, lon) in COORDENADAS_MUNICIPIOS.items():
         leitura = previsao_open_meteo(lat, lon)
         rows.append({"municipio": nome, "lat": lat, "lon": lon, **(leitura or {})})
+    saude.registrar_lote("temp", sum(1 for r in rows if r.get("temperatura") is not None), len(rows))
     df = pd.DataFrame(rows)
     for coluna in ("temperatura", "umidade", "chuva", "vento", "codigo", "atualizado"):
         if coluna not in df:

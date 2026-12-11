@@ -98,7 +98,7 @@ def _painel():
     st.session_state["alertas_vistos"] = ids_agora
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Cidades com aviso", r["municipios_com_aviso"], f"de {len(mapa)}", delta_color="off")
+    k1.metric("Cidades com aviso", r["municipios_com_aviso"], f"de {len(mapa)}", delta_color="off", delta_arrow="off")
     k2.metric("Avisos distintos", r["avisos_distintos"])
     k3.metric("Vigentes · próximos dias", f"{r['vigentes']} · {r['futuros']}")
     k4.metric("Grande Perigo · Perigo", f"{r['por_grau'][3]} · {r['por_grau'][2]}")
