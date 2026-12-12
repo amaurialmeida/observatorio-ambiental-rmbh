@@ -256,11 +256,10 @@ def contar_focos(pontos, malhas):
     return saida
 
 
-def buscar_focos(chave, malhas, get=requests.get):
-    """Focos de calor VIIRS (NOAA-20 e NOAA-21) das últimas 48 h por município.
+def pontos_focos(chave, get=requests.get):
+    """Focos de calor VIIRS (NOAA-20 e NOAA-21) das últimas 48 h: [(lat, lon, frp)]. Confiança baixa ('l') é descartada.
 
-    Exige a chave gratuita da NASA FIRMS. Focos de confiança baixa ('l') são descartados.
-    """
+    Exige a chave gratuita da NASA FIRMS. Levanta ValueError se nenhum sensor responder."""
     import csv
     import io
     if not chave:
@@ -286,7 +285,12 @@ def buscar_focos(chave, malhas, get=requests.get):
                 continue
     if not respondeu:
         raise ValueError("NASA FIRMS sem resposta")
-    return contar_focos(pontos, malhas)
+    return pontos
+
+
+def buscar_focos(chave, malhas, get=requests.get):
+    """Focos de calor das últimas 48 h contados por município (ver pontos_focos)."""
+    return contar_focos(pontos_focos(chave, get), malhas)
 
 
 def chave_firms():
@@ -368,6 +372,11 @@ def temp_cache():
 def focos_cache(chave):
     from .malhas import carregar_malhas_50
     return buscar_focos(chave, carregar_malhas_50())
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def focos_pontos_cache(chave):
+    return pontos_focos(chave)
 
 
 # Lentes de risco do Mapa Hexagonal: cor por NÍVEL (faixas fixas), não por posição relativa.
