@@ -106,3 +106,9 @@ def _acesso_zerado():
     acesso.reiniciar_global()
     yield
     acesso.reiniciar_global()
+
+
+@pytest.fixture(autouse=True)
+def _reserva_em_pasta_temporaria(tmp_path, monkeypatch):
+    """Os testes nunca escrevem a reserva no disco de verdade."""
+    monkeypatch.setenv("ORMBH_RESERVA_DIR", str(tmp_path / "reserva"))

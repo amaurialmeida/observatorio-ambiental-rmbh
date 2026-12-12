@@ -48,11 +48,15 @@ def test_com_reserva_usa_o_disco_apos_reinicio():
     dados, _, usou_reserva = risco.com_reserva("dengue", lambda: {"ok": 1})
     assert dados == {"ok": 1} and not usou_reserva
     risco._ULTIMO.clear()  # simula reinício do servidor
+    from ormbh import saude
+    saude.limpar()
 
     def cai():
         raise RuntimeError("fora do ar")
     dados, quando, usou_reserva = risco.com_reserva("dengue", cai)
     assert dados == {"ok": 1} and usou_reserva and quando is not None
+    from ormbh import saude
+    assert saude.estado("dengue")[0] == "reserva"  # a tela diz "cópia da última leitura boa", não "indisponível"
 
 
 def test_sem_disco_e_sem_memoria_devolve_none():
