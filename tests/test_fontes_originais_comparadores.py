@@ -161,3 +161,19 @@ def test_relatorio_e_csv_sao_gravados(tmp_path):
     md = (tmp_path / "CONFERENCIA_FONTES_ORIGINAIS.md").read_text(encoding="utf-8")
     assert "Belo Horizonte" in md and "Nenhuma ficha foi alterada" in md
     assert "Belo Horizonte" in (tmp_path / "conferencia_fontes_originais.csv").read_text(encoding="utf-8-sig")
+
+
+def test_atlas_html_de_bloqueio_nao_vira_csv(tmp_path):
+    p = tmp_path / "x.csv"
+    p.write_text("<html><head><title>Request Rejected</title></head><body>no</body></html>", encoding="utf-8")
+    assert atlas_desastres.parece_html(str(p))
+    with pytest.raises(ValueError, match="HTML"):
+        atlas_desastres.carregar(str(p), {"3106705": "Betim"}, ["Betim"])
+
+
+def test_atlas_baixar_recusa_html():
+    class R:
+        def raise_for_status(self): pass
+        def iter_content(self, n): yield b"<html><head><title>Request Rejected</title>"
+    with pytest.raises(ValueError, match="bloqueio"):
+        atlas_desastres.baixar("http://x", lambda *a, **k: R())
