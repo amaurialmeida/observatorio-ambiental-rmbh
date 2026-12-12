@@ -21,3 +21,22 @@ Não recebe chamados, não emite alertas e não substitui INMET, Cemaden e Defes
 ## Arquivos
 `ormbh/gestao_riscos.py` (regras, sem Streamlit), `ormbh/paginas/gestao_riscos.py` (telas), `tests/test_gestao_riscos.py`.
 Como qualquer visão, cada bloco pode ser oculto ou restringido em Configurações → Administração.
+
+## Exposição de trajeto e focos agrupados (DBSCAN)
+
+Conceito de "risco de trajeto" (origem → destino) adaptado à Defesa Civil, com identidade própria.
+
+**Exposição de trajeto.** Origem e destino (busca de lugar pelo OpenStreetMap, ou coordenadas `lat, lon`) → rotas e alternativas do OSRM (carro, a pé ou bicicleta) →
+o painel percorre cada rota a cada ~100 m e dá um peso de 0 a 1 a cada trecho:
+- **clima do município:** aviso do INMET (grau 1/2/3 = 0,33/0,67/1; aviso que ainda não começou vale metade) e chuva prevista até amanhã (nível 0–3 ÷ 3); vale o maior;
+- **áreas sujeitas a alagamento ou deslizamento (opcional):** GeoJSON que você envia. O painel **não traz** esse mapa. Uma área sozinha pesa 0,4 (ou 0,6/0,8 se a feição tiver `nivel` 2/3) e sobe até 1 quando há chuva ou aviso no município;
+- **agrupamentos de focos de calor (opcional):** peso 0,6 a até 1 km do agrupamento.
+
+Índice = média dos pesos × 100. A rota de **menor exposição estimada** é destacada, com a diferença de tempo para a mais exposta.
+Sem a camada de áreas, as alternativas ficam parecidas, porque só o clima dos municípios entra na conta.
+É uma **estimativa de exposição geográfica, não garantia de segurança**: não sabe de bloqueios, obras ou alagamentos em curso. Pesos provisórios, em validação com a Defesa Civil.
+
+**Focos agrupados.** Focos da NASA FIRMS (48 h) agrupados com DBSCAN (distância e mínimo ajustáveis), com casco de cada grupo, municípios atingidos e o perfil de cobertura do município (fichas, em verificação). Detecções por satélite, não incêndios confirmados.
+
+**Privacidade e serviços externos.** Os textos de origem e destino vão ao OpenStreetMap (Nominatim e OSRM/FOSSGIS), serviços públicos de uso justo; nada é guardado no painel. Os arquivos de áreas ficam só na sessão.
+Arquivos: `ormbh/geo_risco.py`, `ormbh/rotas.py`, `ormbh/paginas/gestao_geo.py`, `tests/test_gestao_geo.py`.
