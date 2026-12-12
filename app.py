@@ -124,3 +124,23 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+st.markdown(
+    """
+    <div class="lgpd-selo" role="note" aria-label="Privacidade e LGPD">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto">
+        <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="#2f9e6f"/>
+        <path d="m8.5 12.2 2.4 2.4 4.7-4.9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>LGPD</b> · Este painel não coleta, não guarda nem divulga dados pessoais de cidadãos: usa só dados públicos, agregados por município.<br>
+      Registros e rotas que você digita ficam apenas na sua sessão.</span>
+    </div>
+    <style>
+    .lgpd-selo{display:flex;align-items:center;gap:10px;justify-content:center;max-width:760px;margin:2px auto 18px;padding:8px 14px;
+      border:1px solid rgba(47,158,111,.45);border-radius:999px;background:rgba(47,158,111,.10);color:#9db3a9;font-size:12px;line-height:1.35;text-align:left}
+    .lgpd-selo b{color:#7fd6ae}
+    @media (max-width:640px){.lgpd-selo{border-radius:14px}}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
