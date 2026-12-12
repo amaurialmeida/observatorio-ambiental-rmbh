@@ -23,8 +23,12 @@ from ormbh.fichas import carregar_ficha  # noqa: E402
 def conferir_desastres(fichas, codigos, get=requests.get):
     nomes = list(codigos)
     try:
-        url = atlas_desastres.descobrir_url(get)
-        caminho = atlas_desastres.baixar(url, get)
+        local = next((c for c in (RAIZ / "data" / "atlas_desastres.csv", RAIZ / "docs" / "atlas_desastres.csv") if c.exists()), None)
+        if local:
+            caminho = str(local)  # CSV baixado por você no navegador (o site bloqueia o robô)
+        else:
+            url = atlas_desastres.descobrir_url(get)
+            caminho = atlas_desastres.baixar(url, get)
         df, diag = atlas_desastres.carregar(caminho, {c: n for n, c in codigos.items()}, nomes)
     except Exception as e:
         return dict(chave="desastres", rotulo="Desastres reconhecidos (Atlas Digital)", tabela="Atlas Digital", comparados=0,
