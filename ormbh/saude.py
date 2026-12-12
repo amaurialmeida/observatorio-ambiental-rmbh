@@ -74,6 +74,15 @@ def registrar_lote(chave, n_ok, n_total):
             _REG[chave]["detalhe"] = f"{n_ok} de {n_total} cidades responderam"
 
 
+def registrar_reserva_em_disco(chave, quando):
+    """O servidor reiniciou e a fonte falhou: o último resultado bom veio do disco. Marca a hora dele como último sucesso,
+    para a tela dizer "cópia da última leitura boa" em vez de "indisponível"."""
+    with _TRAVA:
+        r = _REG.setdefault(chave, {"ultimo_ok": None, "ultima_falha": None, "ultima_tentativa": None, "detalhe": ""})
+        if r["ultimo_ok"] is None:
+            r["ultimo_ok"] = quando
+
+
 def limpar():
     with _TRAVA:
         _REG.clear()

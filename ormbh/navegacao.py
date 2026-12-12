@@ -7,7 +7,7 @@ o que evita consultar todas as fontes a cada clique). Para mover uma página de 
 import streamlit as st
 
 from . import saude, visibilidade
-from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, indicadores, informado, mapa, mapas,
+from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, gestao_riscos, indicadores, informado, mapa, mapas,
                       monitoramento, panorama, panorama_dados, relatorio, risco, saude_fontes, satelites, urbano)
 
 SECOES = {
@@ -21,6 +21,11 @@ SECOES = {
         ("Mapa Hexagonal", mapa.render),
     ],
     "Risco & Vulnerabilidade": [("Painel de Risco", risco.render)],
+    "Gestão de Riscos": [
+        ("Situação agora", gestao_riscos.situacao),
+        ("Registro de riscos", gestao_riscos.registro),
+        ("Prepare-se & Contatos", gestao_riscos.prepare_se),
+    ],
     "Focos de Risco & Desmatamento": [
         ("Território · Minas Gerais", satelites.territorio),
         ("Central de Satélites", satelites.render),
@@ -56,6 +61,7 @@ ICONES = {
     "Alertas Oficiais": "🔔",
     "Monitoramento Territorial": "🗺️",
     "Risco & Vulnerabilidade": "🚨",
+    "Gestão de Riscos": "🛡️",
     "Focos de Risco & Desmatamento": "🔥",
     "Clima & Recursos Hídricos": "💧",
     "Previsão El Niño": "🌊",

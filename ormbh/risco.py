@@ -313,6 +313,7 @@ def com_reserva(chave, funcao):
             guardado = reserva.ler(chave)
             if guardado:
                 _ULTIMO[chave] = guardado
+                saude.registrar_reserva_em_disco(chave, guardado[1])
         if chave in _ULTIMO:
             dados, quando = _ULTIMO[chave]
             return dados, quando, True
