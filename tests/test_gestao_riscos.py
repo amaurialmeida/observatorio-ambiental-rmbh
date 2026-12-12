@@ -158,3 +158,12 @@ def test_prepare_se_tem_contatos_e_orientacoes():
     html = " ".join(m.value for m in at.markdown)
     assert "40199" in html and "Alerta de Emergência sem Fio" in html and "Golpe" in html
     assert len(at.expander) >= 5
+
+
+def test_selo_lgpd_no_rodape_de_todas_as_secoes():
+    for secao in ("Painel Geral", "Gestão de Riscos", "Configurações"):
+        at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+        at.session_state["nav_principal"] = secao
+        at.run()
+        html = " ".join(m.value for m in at.markdown)
+        assert "lgpd-selo" in html and "não coleta, não guarda nem divulga dados pessoais" in html, secao
