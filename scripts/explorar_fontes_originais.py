@@ -87,7 +87,7 @@ def sondar(url, get=requests.get):
             if m not in links:
                 links.append(m)
         return {"ok": r.status_code < 400, "status": r.status_code, "tipo": r.headers.get("content-type", "?").split(";")[0],
-                "bytes": len(corpo), "final": base, "links": links[:25], "erro": "", "ms": int((time.time() - t0) * 1000)}
+                "bytes": len(corpo), "final": base, "links": links[:300], "erro": "", "ms": int((time.time() - t0) * 1000)}
     except Exception as exc:
         return {"ok": False, "status": None, "tipo": "", "bytes": 0, "final": url, "links": [], "erro": exc.__class__.__name__,
                 "ms": int((time.time() - t0) * 1000)}
