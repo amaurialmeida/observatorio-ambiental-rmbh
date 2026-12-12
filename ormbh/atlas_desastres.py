@@ -72,7 +72,18 @@ def baixar(url, get=requests.get, limite_mb=400):
             raise ValueError("arquivo maior que o limite")
         tmp.write(pedaco)
     tmp.close()
+    if parece_html(tmp.name):
+        import os
+        os.unlink(tmp.name)
+        raise ValueError("o servidor devolveu uma página HTML (bloqueio do site) em vez do CSV; baixe o CSV no navegador e coloque em data/atlas_desastres.csv")
     return tmp.name
+
+
+def parece_html(caminho):
+    """True se o início do arquivo é uma página HTML (ex.: 'Request Rejected') e não um CSV."""
+    with open(caminho, "rb") as f:
+        ini = f.read(400).lstrip(b"\xef\xbb\xbf \r\n\t").lower()
+    return ini.startswith((b"<html", b"<!doctype", b"<head", b"<body"))
 
 
 def _ler_cabecalho(caminho):
@@ -91,6 +102,8 @@ def carregar(caminho, codigos, nomes_uf_mg):
     """DataFrame com codigo, municipio, ano das linhas das cidades alvo, mais o diagnóstico das colunas.
 
     codigos: {código IBGE de 7 dígitos: nome}; nomes_uf_mg: usado se o arquivo não trouxer código."""
+    if parece_html(caminho):
+        raise ValueError("o arquivo é uma página HTML, não um CSV (provável bloqueio do site)")
     enc, sep, cols = _ler_cabecalho(caminho)
     det = detectar_colunas(cols)
     diag = {"colunas": cols, "detectadas": det, "linhas": 0, "separador": sep, "codificacao": enc}
