@@ -1,0 +1,26 @@
+name: Conferir fontes originais
+
+on:
+  workflow_dispatch:       # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: write
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests streamlit pandas numpy plotly openpyxl
+      - run: python scripts/conferir_fontes_originais.py
+      - name: Gravar resultado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/CONFERENCIA_FONTES_ORIGINAIS.md docs/conferencia_fontes_originais.csv docs/mapbiomas_inspecao.md
+          git diff --cached --quiet || git commit -m "Conferência com fontes originais (Censo 2022, Atlas Digital, MapBiomas)"
+          git push
