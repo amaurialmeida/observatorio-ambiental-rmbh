@@ -154,10 +154,12 @@ def pesos_clima(nomes, chuva, avisos, hoje, nivel_chuva):
 
 
 # ---------------------------------------------------------------- áreas enviadas pelo usuário
-def ler_areas(conteudo):
+def ler_areas(conteudo, max_bytes=None, max_feicoes=None):
     """(áreas, avisos). áreas = [{"nome","geom","nivel"}]. Aceita GeoJSON de polígonos dentro da região; ignora o resto."""
-    if len(conteudo) > MAX_BYTES_GEOJSON:
-        return [], ["Arquivo maior que 5 MB."]
+    max_bytes = max_bytes or MAX_BYTES_GEOJSON
+    max_feicoes = max_feicoes or MAX_FEICOES
+    if len(conteudo) > max_bytes:
+        return [], [f"Arquivo maior que {max_bytes // (1024 * 1024)} MB."]
     try:
         dados = json.loads(conteudo.decode("utf-8-sig") if isinstance(conteudo, bytes) else conteudo)
     except (ValueError, UnicodeDecodeError):
@@ -167,9 +169,9 @@ def ler_areas(conteudo):
     if not feicoes:
         return [], ["O arquivo não tem feições (esperado: FeatureCollection ou Feature de polígonos)."]
     avisos, areas, fora, invalidas = [], [], 0, 0
-    if len(feicoes) > MAX_FEICOES:
-        avisos.append(f"Só as primeiras {MAX_FEICOES} feições foram lidas.")
-    for f in feicoes[:MAX_FEICOES]:
+    if len(feicoes) > max_feicoes:
+        avisos.append(f"Só as primeiras {max_feicoes} feições foram lidas.")
+    for f in feicoes[:max_feicoes]:
         try:
             g = shape(f["geometry"])
             if g.geom_type not in ("Polygon", "MultiPolygon") or g.is_empty:
@@ -196,6 +198,16 @@ def ler_areas(conteudo):
     if fora:
         avisos.append(f"{fora} feição(ões) ignorada(s): fora da região da RMBH.")
     return areas, avisos
+
+
+def perto_da_rota(areas, rotas_coords, margem_graus=0.02):
+    """Só as áreas que chegam perto de alguma rota (acelera o cálculo quando há milhares de polígonos)."""
+    xs = [c[0] for coords in rotas_coords for c in coords]
+    ys = [c[1] for coords in rotas_coords for c in coords]
+    if not xs:
+        return []
+    x0, x1, y0, y1 = min(xs) - margem_graus, max(xs) + margem_graus, min(ys) - margem_graus, max(ys) + margem_graus
+    return [a for a in areas if not (a["geom"].bounds[2] < x0 or a["geom"].bounds[0] > x1 or a["geom"].bounds[3] < y0 or a["geom"].bounds[1] > y1)]
 
 
 # ---------------------------------------------------------------- exposição do trajeto

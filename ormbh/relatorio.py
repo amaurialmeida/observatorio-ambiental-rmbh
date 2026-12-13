@@ -332,3 +332,99 @@ def pdf_prioritarias(nomes, ficha_de, chuva, dengue, ar, focos, avisos, horas, p
     buf = BytesIO()
     saida.write(buf)
     return buf.getvalue(), alvo
+
+
+def _motivos(s):
+    """Por que a cidade está neste nível: só as fontes com nível Alto ou Crítico."""
+    m = []
+    if s["n_chuva"] is not None and s["n_chuva"] >= 2:
+        m.append(f"chuva prevista {_n(s['chuva']['max_dia_mm'], 0)} mm/dia")
+    if s["n_dengue"] is not None and s["n_dengue"] >= 2:
+        m.append(f"dengue {_nome_nivel(s['n_dengue']).lower()}")
+    if s["n_ar"] is not None and s["n_ar"] >= 2:
+        m.append(f"qualidade do ar AQI {_n(s['ar']['aqi'])}")
+    if s["n_focos"] is not None and s["n_focos"] >= 2:
+        m.append(f"{_n(s['focos']['n'])} focos de calor em 48 h")
+    return "; ".join(m) or "—"
+
+
+def pdf_resumo_diario(nomes, chuva, dengue, ar, focos, avisos, horas, mudanca=None, quando=None):
+    """Resumo diário de 1 a 2 páginas, para ler em poucos minutos: o que mudou, quem exige atenção, avisos e chuva.
+
+    mudanca = saída de historico.mudancas (dia anterior, dia atual, subiram, desceram) ou None quando não há dois dias de registro."""
+    est = _estilos()
+    quando = quando or saude.agora()
+    sits = {n: situacao(n, chuva, dengue, ar, focos, avisos) for n in nomes}
+    buf = BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=14 * mm, rightMargin=14 * mm, topMargin=13 * mm, bottomMargin=16 * mm,
+                            title="Resumo diário · RMBH + Colar", author="Observatório Ambiental RMBH")
+    h = [Paragraph("Resumo diário · RMBH + Colar Metropolitano", est["titulo"]),
+         Paragraph(f"{len(nomes)} municípios · gerado em {saude.hora_br(quando)} (horário de Brasília)", est["sub"]),
+         Paragraph(AVISO_LIMIARES, est["caixa"])]
+
+    cont = [sum(1 for s in sits.values() if s["prioridade"] == i) for i in range(4)]
+    sem = sum(1 for s in sits.values() if s["prioridade"] is None)
+    h.append(Paragraph("Panorama", est["h2"]))
+    h.append(_tabela([["Baixo", "Atenção", "Alto", "Crítico", "Sem dado"], [str(x) for x in cont] + [str(sem)]],
+                     [36 * mm] * 5, niveis_col=[(0, 1, 0), (1, 1, 1), (2, 1, 2), (3, 1, 3), (4, 1, None)]))
+    h.append(Paragraph("Prioridade = o maior entre os níveis de chuva, dengue, ar e focos. Não é um índice composto validado.", est["pq"]))
+
+    h.append(Paragraph("O que mudou desde o registro anterior", est["h2"]))
+    if not mudanca:
+        h.append(Paragraph("Ainda não há dois dias de registro no histórico para comparar.", est["n"]))
+    else:
+        ant, atu, sobe, desce = mudanca
+        h.append(Paragraph(f"Comparação entre {ant.strftime('%d/%m/%Y')} e {atu.strftime('%d/%m/%Y')} (só cidades com dado nos dois dias).", est["pq"]))
+        if not sobe and not desce:
+            h.append(Paragraph("Nenhuma cidade mudou de nível.", est["n"]))
+        for titulo, lista in (("Subiram de nível", sobe), ("Desceram de nível", desce)):
+            if lista:
+                h.append(Paragraph(f"<b>{titulo}:</b> " + "; ".join(f"{m} ({_nome_nivel(a)} → {_nome_nivel(b)})" for m, a, b in lista[:15]), est["n"]))
+
+    alvo = sorted((n for n in nomes if (sits[n]["prioridade"] or 0) >= 2), key=lambda n: (-sits[n]["prioridade"], n))
+    h.append(Paragraph("Cidades que exigem atenção (Alto ou Crítico)", est["h2"]))
+    if not alvo:
+        h.append(Paragraph("Nenhuma cidade em Alto ou Crítico com os dados disponíveis." if sem < len(nomes) else "Sem dados suficientes das fontes para classificar.", est["n"]))
+    else:
+        linhas = [["Município", "Nível", "Por quê"]]
+        nivs = []
+        for n in alvo:
+            nivs.append((1, len(linhas), sits[n]["prioridade"]))
+            linhas.append([n, _nome_nivel(sits[n]["prioridade"]), _motivos(sits[n])])
+        h.append(_tabela(linhas, [42 * mm, 24 * mm, 116 * mm], niveis_col=nivs))
+
+    h.append(Paragraph("Avisos do INMET", est["h2"]))
+    if avisos is None:
+        h.append(Paragraph("Fonte indisponível no momento da geração. Isso não significa ausência de avisos: consulte o INMET.", est["n"]))
+    else:
+        mapa = por_municipio(avisos)
+        com = [(n, mapa[n]) for n in nomes if mapa.get(n)]
+        if not com:
+            h.append(Paragraph("Nenhuma das cidades tem aviso vigente ou futuro no momento da consulta.", est["n"]))
+        else:
+            h.append(Paragraph(f"{len(com)} de {len(nomes)} cidades com aviso vigente ou futuro. Maior grau por cidade:", est["pq"]))
+            linhas = [["Município", "Maior aviso", "Quando"]]
+            for n, lst in sorted(com, key=lambda x: (-x[1][0]["grau"], x[0]))[:25]:
+                a = lst[0]
+                linhas.append([n, f"{a['evento']} ({a['grau_nome']})", "agora" if a["quando"] == "hoje" else "próximos dias"])
+            h.append(_tabela(linhas, [42 * mm, 108 * mm, 32 * mm]))
+            if len(com) > 25:
+                h.append(Paragraph(f"+ {len(com) - 25} cidade(s) com aviso, não listadas aqui.", est["pq"]))
+
+    h.append(Paragraph("Maiores chuvas previstas (7 dias)", est["h2"]))
+    top = sorted((n for n in nomes if sits[n]["chuva"]), key=lambda n: -sits[n]["chuva"]["max_dia_mm"])[:8]
+    if not top:
+        h.append(Paragraph("Previsão de chuva indisponível no momento da geração.", est["n"]))
+    else:
+        h.append(_tabela([["Município", "Maior chuva diária (mm)", "Nível"]] +
+                         [[n, _n(sits[n]["chuva"]["max_dia_mm"], 0), _nome_nivel(sits[n]["n_chuva"])] for n in top],
+                         [60 * mm, 50 * mm, 32 * mm], niveis_col=[(2, i + 1, sits[n]["n_chuva"]) for i, n in enumerate(top)]))
+
+    h.append(Paragraph("Fontes e horários dos dados ao vivo", est["h2"]))
+    for linha in _fontes(horas):
+        h.append(Paragraph("• " + linha, est["pq"]))
+    h.append(Spacer(1, 6))
+    h.append(Paragraph("Este documento não traz dados pessoais de cidadãos: só números agregados por município de fontes públicas.", est["pq"]))
+    h.append(Paragraph(AVISO_OFICIAL, est["pq"]))
+    doc.build(h, onFirstPage=_rodape, onLaterPages=_rodape)
+    return buf.getvalue()

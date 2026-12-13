@@ -7,8 +7,8 @@ o que evita consultar todas as fontes a cada clique). Para mover uma página de 
 import streamlit as st
 
 from . import saude, visibilidade
-from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, gestao_geo, gestao_riscos, indicadores, informado, mapa, mapas,
-                      monitoramento, panorama, panorama_dados, relatorio, risco, saude_fontes, satelites, urbano)
+from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, gestao_geo, gestao_riscos, historico_risco, indicadores, informado, mapa, mapas,
+                      monitoramento, panorama, panorama_dados, relatorio, resumo_diario, risco, saude_fontes, satelites, urbano)
 
 SECOES = {
     "Painel Geral": [
@@ -24,6 +24,8 @@ SECOES = {
     "Gestão de Riscos": [
         ("Situação agora", gestao_riscos.situacao),
         ("Registro de riscos", gestao_riscos.registro),
+        ("Áreas de risco", gestao_geo.areas_de_risco),
+        ("Histórico de risco", historico_risco.render),
         ("Exposição de trajeto", gestao_geo.trajeto),
         ("Focos agrupados (DBSCAN)", gestao_geo.focos_agrupados),
         ("Prepare-se & Contatos", gestao_riscos.prepare_se),
@@ -46,6 +48,7 @@ SECOES = {
         ("Informado pelo município", informado.render),
     ],
     "Relatórios": [
+        ("Resumo diário", resumo_diario.render),
         ("Notícias RMBH + Colar", caderno.noticias),
         ("Caderno de Eventos", caderno.render),
         ("Exportar relatório (PDF)", relatorio.render),
