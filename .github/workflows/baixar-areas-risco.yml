@@ -1,0 +1,40 @@
+name: Baixar áreas de risco
+
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: "baixar = baixa as fontes de data/areas_risco/fontes.json · inspecionar = lista camadas e campos de um serviço"
+        type: choice
+        options: [baixar, inspecionar]
+        default: baixar
+      urls:
+        description: "Só para inspecionar: uma ou mais URLs separadas por espaço (serviço ArcGIS REST ou CSV)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  areas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests shapely pyproj pyshp numpy streamlit pandas
+      - name: Rodar
+        env:
+          ACAO: ${{ inputs.acao }}
+          URLS: ${{ inputs.urls }}
+        run: python scripts/baixar_areas_risco.py "$ACAO" $URLS
+      - name: Gravar o que mudou
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/areas_risco docs/areas_risco_relatorio.md
+          git diff --cached --quiet || git commit -m "Áreas de risco: atualização pelo workflow"
+          git push
