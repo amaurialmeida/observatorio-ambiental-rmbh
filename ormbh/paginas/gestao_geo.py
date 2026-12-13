@@ -25,6 +25,7 @@ def _zoom_para(lats, lons):
     return max(5.0, min(14.0, math.log2(360 / max(dlon * 1.4, dlat * 2.0)) - 0.3))
 import streamlit as st
 
+from .. import areas_risco as ar_mod
 from .. import geo_risco as geo
 from .. import pontos_referencia as pontos_ref
 from .. import rotas as rt
@@ -48,6 +49,11 @@ def _min(s):
 
 def _km(m):
     return f"{m / 1000:.1f} km".replace(".", ",")
+
+
+@st.cache_resource(ttl=3600, show_spinner=False)
+def _areas_instaladas():
+    return ar_mod.carregar()
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
@@ -100,20 +106,31 @@ def trajeto(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=
         destino = _ponto("Destino (B)", "destino")
     perfil = st.radio("Como a pessoa vai se deslocar", list(rt.PERFIS), horizontal=True, key="gr_perfil")
     with st.expander("Camada opcional: áreas sujeitas a alagamento ou deslizamento (GeoJSON)"):
-        st.write("Envie polígonos de áreas de risco **validados por você ou pela Defesa Civil** (por exemplo, setorização de risco do SGB/CPRM ou mancha de inundação "
-                 "da prefeitura). O painel **não traz** esse mapa. Sem ele, o índice só reflete o clima dos municípios por onde a rota passa e as alternativas tendem a ficar parecidas. "
-                 "Se cada feição tiver a propriedade `nivel` (1, 2 ou 3) e `nome`, elas são usadas.")
+        _inst, _cat, _av = _areas_instaladas()
+        if _cat:
+            com, tot = ar_mod.resumo_cobertura(ar_mod.cobertura(_cat, sorted(MUNICIPIOS_TODOS.values())))
+            st.success(f"Mapas oficiais instalados no painel: {len(_cat)} arquivo(s), cobrindo {com} de {tot} cidades. Eles entram no cálculo automaticamente "
+                       f"(veja Gestão de Riscos → Áreas de risco).")
+        else:
+            st.info("Nenhum mapa de áreas de risco está instalado no painel ainda (veja Gestão de Riscos → Áreas de risco). Sem ele, o índice só reflete o clima.")
+        st.write("Se quiser, envie também polígonos de áreas de risco **validados por você ou pela Defesa Civil** (GeoJSON). "
+                 "Se cada feição tiver a propriedade `nivel` (1, 2 ou 3) e `nome`, elas são usadas. Esse envio vale só para este cálculo.")
         arq = st.file_uploader("GeoJSON de áreas", type=["geojson", "json"], key="gr_areas")
     usar_focos = st.checkbox("Considerar agrupamentos de focos de calor das últimas 48 h", value=False, key="gr_usar_focos",
                              disabled=not chave_firms(), help="Precisa da chave da NASA FIRMS configurada.")
 
     if st.button("Calcular exposição", type="primary", icon=":material/route:", disabled=not (origem and destino), key="gr_calcular"):
         areas, av_areas = ([], [])
+        inst, cat_inst, av_inst = _areas_instaladas()
+        areas, av_areas = list(inst), list(av_inst)
         if arq is not None:
-            areas, av_areas = geo.ler_areas(arq.getvalue())
+            a_up, av_up = geo.ler_areas(arq.getvalue())
+            areas += a_up
+            av_areas += av_up
         try:
             with st.spinner("Buscando rotas e consultando as fontes..."):
                 alternativas = rt.rotas(origem[:2], destino[:2], perfil)
+                areas = geo.perto_da_rota(areas, [r["coords"] for r in alternativas])
                 malhas = carregar_malhas_50()
                 if not malhas:
                     raise rt.ErroRota("Os limites municipais do IBGE não carregaram agora. Tente de novo em instantes.")
@@ -256,3 +273,61 @@ def focos_agrupados(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_po
     st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=-19.9, longitude=-44.0, zoom=7.8), tooltip={"text": "{t}"}, map_style=None), height=460)
     st.caption("Mapa-base: Esri. Vermelho = focos em grupo; cinza = focos isolados. Cada grupo é o casco convexo dos seus focos, com 300 m de margem. "
                f"Fonte: NASA FIRMS (VIIRS NOAA-20 e NOAA-21, confiança baixa descartada) · leitura de {saude.hora_br(quando) if quando else '—'}.")
+
+
+def areas_de_risco(*_a, **_k):
+    st.markdown('<div class="section-title">Gestão de Riscos · Áreas de risco (inundação e deslizamento)</div>', unsafe_allow_html=True)
+    _faixa_emergencia()
+    st.info("Este painel **não cria** mapas de áreas alagáveis. Ele mostra os mapas de órgãos oficiais que foram instalados aqui, com fonte e ano. "
+            "Município sem mapa aparece como **sem mapa**, o que não quer dizer que não tenha área de risco.")
+    areas, cat, avisos = _areas_instaladas()
+    nomes = sorted(MUNICIPIOS_TODOS.values())
+    linhas = ar_mod.cobertura(cat, nomes)
+    com, tot = ar_mod.resumo_cobertura(linhas)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Cidades com mapa", f"{com} de {tot}")
+    c2.metric("Arquivos instalados", len(cat))
+    c3.metric("Áreas (polígonos)", f"{len(areas):,}".replace(",", "."))
+    for a in avisos[:6]:
+        st.warning(a)
+    if cat:
+        st.markdown("**Fontes instaladas**")
+        st.dataframe(pd.DataFrame([{"Fonte": e.get("nome"), "Órgão": e.get("orgao"), "Ano": e.get("ano"), "Tipo": e.get("tipo"),
+                                    "Cidades": ", ".join(e["municipios"]), "Link": e.get("url") or "—"} for e in cat]),
+                     hide_index=True, width="stretch", column_config={"Link": st.column_config.LinkColumn("Link")})
+        escolha = st.selectbox("Ver no mapa", ["Todas as cidades com mapa"] + sorted({m for e in cat for m in e["municipios"]}), key="ar_cidade")
+        sel = [a for a in areas if escolha.startswith("Todas") or escolha in a["municipios"]]
+        dados = []
+        for a in sel[:4000]:
+            g = a["geom"]
+            for pol in (g.geoms if g.geom_type == "MultiPolygon" else [g]):
+                cor = {1: [240, 210, 70, 110], 2: [235, 140, 50, 130], 3: [214, 58, 47, 150], None: [100, 140, 220, 100]}[a["nivel"]]
+                dados.append({"poly": [list(c) for c in pol.exterior.coords], "cor": cor, "t": f"{a['nome']} · {ar_mod.ROTULO_NIVEL[a['nivel']]} · {a['fonte']}"})
+        if dados:
+            xs = [c[0] for d in dados for c in d["poly"]]
+            ys = [c[1] for d in dados for c in d["poly"]]
+            st.pydeck_chart(pdk.Deck(layers=[_base(), pdk.Layer("PolygonLayer", dados, get_polygon="poly", get_fill_color="cor", get_line_color=[60, 60, 60, 160],
+                                                                  line_width_min_pixels=1, pickable=True)],
+                                     initial_view_state=pdk.ViewState(latitude=(min(ys) + max(ys)) / 2, longitude=(min(xs) + max(xs)) / 2, zoom=_zoom_para(ys, xs)),
+                                     tooltip={"text": "{t}"}, map_style=None), height=460)
+            st.caption("Amarelo = baixo · laranja = médio · vermelho = alto · azul = sem classe. Mapa-base: Esri. "
+                       "Mostra no máximo 4.000 polígonos por vez; escolha uma cidade para ver todos.")
+        st.caption("Estes mapas indicam áreas **suscetíveis** (por modelagem ou levantamento). Não dizem se está alagando agora, nem substituem o alerta da Defesa Civil.")
+    else:
+        st.warning("Nenhum mapa instalado ainda. Veja abaixo como instalar.")
+    st.markdown("**Cobertura por cidade**")
+    st.dataframe(pd.DataFrame(linhas), hide_index=True, width="stretch", height=320)
+    with st.expander("Onde conseguir os mapas e como instalar"):
+        st.markdown(
+            "**Fontes oficiais (verifique a licença e o ano de cada uma):**\n"
+            "- **SGB/CPRM**, *Cartas de suscetibilidade a movimentos gravitacionais de massa e inundação*, por município, em "
+            "[rigeo.sgb.gov.br](https://rigeo.sgb.gov.br) (há arquivos vetoriais por município, por exemplo a de Betim, 2015).\n"
+            "- **Prefeitura de Belo Horizonte**, *Cartas de inundação* (2009 e atualização do Arrudas, 2023), visíveis no "
+            "[BH Map](https://bhmap.pbh.gov.br/v2/mapa/idebhgeo); peça à PBH o arquivo geográfico se não houver download.\n"
+            "- Defesa Civil municipal e estadual: setorização de risco e áreas de inundação de cada cidade.\n\n"
+            "**Como instalar (no seu computador):**\n"
+            "1. `pip install pyshp pyproj shapely`\n"
+            "2. `python scripts/importar_areas_risco.py ARQUIVO --listar` mostra os campos e as classes.\n"
+            "3. Rode de novo com `--nome`, `--orgao`, `--ano`, `--tipo`, `--municipio`, `--campo` e `--mapa` (como a classe vira nível 1, 2 ou 3).\n"
+            "4. Suba para o GitHub o arquivo novo e o `catalogo.json` em `data/areas_risco/`.\n\n"
+            "Detalhes e exemplo em `docs/AREAS_DE_RISCO.md`.")
