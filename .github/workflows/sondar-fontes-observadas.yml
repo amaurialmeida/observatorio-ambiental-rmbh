@@ -1,0 +1,30 @@
+name: Sondar fontes observadas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests shapely pyproj numpy
+      - name: Sondar ANA, Cemaden, MapBiomas
+        env:
+          MAPBIOMAS_ALERTA_EMAIL: ${{ secrets.MAPBIOMAS_ALERTA_EMAIL }}
+          MAPBIOMAS_ALERTA_SENHA: ${{ secrets.MAPBIOMAS_ALERTA_SENHA }}
+        run: python scripts/sondar_fontes_observadas.py
+      - name: Gravar o relatório
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/fontes_observadas_relatorio.md
+          git diff --cached --quiet || git commit -m "Relatório da sonda de fontes observadas"
+          git push
