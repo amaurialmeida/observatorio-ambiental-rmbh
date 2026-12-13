@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Sonda com a rede real as fontes observadas (ANA, Cemaden/SGB, MapBiomas Alerta e Fogo) e escreve docs/fontes_observadas_relatorio.md.
+
+Roda no GitHub Actions (workflow "Sondar fontes observadas"). Mostra o que cada fonte devolve de verdade (formato, campos, datas),
+para ajustar a integração sem adivinhar. Nunca imprime senha ou token.
+Segredos opcionais do repositório: MAPBIOMAS_ALERTA_EMAIL e MAPBIOMAS_ALERTA_SENHA.
+"""
+import os
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+
+from ormbh import observado as ob  # noqa: E402
+
+SEGREDOS = [os.environ.get(k, "") for k in ("MAPBIOMAS_ALERTA_EMAIL", "MAPBIOMAS_ALERTA_SENHA")]
+
+
+def _limpa(t):
+    t = str(t)
+    for s in SEGREDOS:
+        if s:
+            t = t.replace(s, "***")
+    return t
+
+
+def bloco(titulo, linhas):
+    return [f"## {titulo}", ""] + [_limpa(l) for l in linhas] + [""]
+
+
+def sonda_ana():
+    out = []
+    try:
+        r = requests.get(f"{ob.ANA}/ListaEstacoesTelemetricas", params={"statusEstacoes": "0", "origem": ""}, headers=ob.UA, timeout=(10, 90))
+        out.append(f"Lista de estações: HTTP {r.status_code}, {len(r.text)} caracteres.")
+        out += ["```", r.text[:700].replace("```", "'''"), "```"]
+        linhas = ob.ler_xml(r.text)
+        out.append(f"Linhas lidas: {len(linhas)}. Campos da 1ª linha: {sorted(linhas[0]) if linhas else '—'}")
+        ests = ob.estacoes_ana()
+        out.append(f"Estações dentro da região (bbox): **{len(ests)}**. Operadoras vistas: {sorted({e['operadora'] for e in ests if e['operadora']})[:15]}")
+        out.append("Amostra: " + "; ".join(f"{e['codigo']} {e['nome']} ({e['rio']}, {e['municipio'] or e['municipio_ref']})" for e in ests[:6]))
+        agora = datetime.now(timezone.utc)
+        for e in ests[:3]:
+            for formato in ("%d/%m/%Y", "%Y-%m-%d"):
+                rr = requests.get(f"{ob.ANA}/DadosHidrometeorologicos", headers=ob.UA, timeout=(10, 60), params={
+                    "codEstacao": e["codigo"], "dataInicio": (agora - timedelta(days=2)).astimezone(ob.BRT).strftime(formato),
+                    "dataFim": agora.astimezone(ob.BRT).strftime(formato)})
+                ls = ob.ler_xml(rr.text) if rr.ok and "<" in rr.text else []
+                out.append(f"- Estação {e['codigo']}, data no formato `{formato}`: HTTP {rr.status_code}, {len(ls)} linhas. 1ª linha: {ls[0] if ls else rr.text[:200]}")
+            out.append(f"  - Leitura interpretada: {ob.leituras_ana(e['codigo'], agora)}")
+    except Exception as e:
+        out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
+    return bloco("ANA · telemetria", out)
+
+
+def sonda_cemaden():
+    out = []
+    try:
+        r = requests.get(ob.CEMADEN, headers=ob.UA, timeout=(10, 90), params={"where": "uf='MG'", "outFields": "*", "returnGeometry": "false", "f": "json", "resultRecordCount": 5})
+        out += [f"HTTP {r.status_code}.", "```", r.text[:900].replace("```", "'''"), "```"]
+        ests = ob.cemaden()
+        out.append(f"Estações dentro da região: **{len(ests)}**. Situações: { {s: sum(1 for e in ests if e['situacao'] == s) for s in {e['situacao'] for e in ests}} }")
+        out.append("Amostra de horas informadas: " + "; ".join(f"{e['nome']}: {e['hora_texto']} (chuva {e['chuva']})" for e in ests[:6]))
+    except Exception as e:
+        out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
+    return bloco("Cemaden (cópia publicada pelo SGB)", out)
+
+
+def sonda_alerta():
+    email, senha = (os.environ.get("MAPBIOMAS_ALERTA_EMAIL", ""), os.environ.get("MAPBIOMAS_ALERTA_SENHA", ""))
+    url = "https://plataforma.alerta.mapbiomas.org/api/v2/graphql"
+    if not (email and senha):
+        return bloco("MapBiomas Alerta", ["Segredos `MAPBIOMAS_ALERTA_EMAIL` e `MAPBIOMAS_ALERTA_SENHA` não configurados: login não testado.",
+                                          "Para testar: crie uma conta em https://plataforma.alerta.mapbiomas.org, guarde os dois valores nos Secrets do GitHub (Actions) e rode de novo."])
+    out = []
+    try:
+        r = requests.post(url, json={"query": "mutation($e:String!,$p:String!){ signIn(email:$e, password:$p){ token } }", "variables": {"e": email, "p": senha}}, timeout=(10, 60))
+        d = r.json()
+        token = (((d.get("data") or {}).get("signIn")) or {}).get("token")
+        out.append(f"Login: HTTP {r.status_code}, token {'recebido' if token else 'NÃO recebido'}. Erros: {str(d.get('errors'))[:300] if d.get('errors') else 'nenhum'}")
+        if token:
+            h = {"Authorization": f"Bearer {token}"}
+            q = requests.post(url, headers=h, json={"query": "{ __schema { queryType { fields { name } } } }"}, timeout=(10, 60)).json()
+            out.append("Consultas disponíveis: " + ", ".join(f["name"] for f in (((q.get("data") or {}).get("__schema") or {}).get("queryType") or {}).get("fields", [])))
+            dr = requests.post(url, headers=h, json={"query": "{ alertDateRange { startDate endDate } lastAlertPublication }"}, timeout=(10, 60)).json()
+            out.append(f"Período e última publicação: {str(dr)[:300]}")
+    except Exception as e:
+        out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
+    return bloco("MapBiomas Alerta (GraphQL)", out)
+
+
+def sonda_fogo():
+    out = []
+    try:
+        pag = "https://brasil.mapbiomas.org/en/metodo-mapbiomas-fogo/"
+        r = requests.get(pag, headers=ob.UA, timeout=(10, 60))
+        links = []
+        for h in re.findall(r"""href=["']([^"']+)["']""", r.text, flags=re.I):
+            if re.search(r"fogo|fire|burn", h, re.I) or re.search(r"\.(xlsx|csv|zip|tif|geojson)(\?|$)", h, re.I):
+                if h not in links:
+                    links.append(h)
+        out.append(f"HTTP {r.status_code}. Links ligados a fogo ou a arquivos de dados ({len(links)}):")
+        out += [f"- {l}" for l in links[:40]]
+    except Exception as e:
+        out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
+    return bloco("MapBiomas Fogo (página do método e produtos)", out)
+
+
+def principal():
+    md = [f"# Fontes observadas · sonda de {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')} UTC", ""]
+    for f in (sonda_ana, sonda_cemaden, sonda_alerta, sonda_fogo):
+        md += f()
+    destino = RAIZ / "docs" / "fontes_observadas_relatorio.md"
+    destino.write_text("\n".join(md), encoding="utf-8")
+    print("\n".join(md))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal())
