@@ -1,0 +1,31 @@
+[
+  {
+    "id": "contagem-risco-geologico",
+    "nome": "Setorização de risco geológico de Contagem (SGB/CPRM)",
+    "orgao": "SGB/CPRM, publicada pela Prefeitura de Contagem",
+    "ano": "",
+    "tipo": "suscetibilidade",
+    "municipios": ["Contagem"],
+    "tipo_fonte": "arcgis",
+    "url": "https://geoprocessamento.contagem.mg.gov.br/arcgis/rest/services/Hosted/Setoriza%C3%A7%C3%A3o_de_risco_geol%C3%B3gico/FeatureServer/0",
+    "url_pagina": "https://geoprocessamento.contagem.mg.gov.br/arcgis/rest/services/Hosted/Setoriza%C3%A7%C3%A3o_de_risco_geol%C3%B3gico/FeatureServer",
+    "campo_classe": "grau_risco",
+    "campo_nome": "local",
+    "mapa": {"Baixo": 1, "Médio": 2, "Medio": 2, "Alto": 3, "Muito Alto": 3}
+  },
+  {
+    "id": "bh-risco-geologico",
+    "nome": "Áreas de risco geológico de Belo Horizonte (PBH)",
+    "orgao": "Prefeitura de Belo Horizonte (dados abertos)",
+    "ano": "2025",
+    "tipo": "deslizamento",
+    "municipios": ["Belo Horizonte"],
+    "tipo_fonte": "csv_wkt",
+    "url": "https://ckan.pbh.gov.br/dataset/303d0e6a-dca9-41e8-b4cb-289dc5297615/resource/a5846209-2281-462b-9a49-94d56769497e/download/20250102_area_risco_geologico.csv",
+    "url_pagina": "https://dados.pbh.gov.br/en/dataset/area-risco-geologico",
+    "campo_geom": "GEOMETRIA",
+    "crs": "EPSG:31983",
+    "campo_classe": "RISCO_GEOLOGICO",
+    "mapa": {"Baixo": 1, "Médio": 2, "Medio": 2, "Alto": 3, "Muito Alto": 3, "R1": 1, "R2": 2, "R3": 3, "R4": 3}
+  }
+]
