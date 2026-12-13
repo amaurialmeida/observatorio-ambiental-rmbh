@@ -180,3 +180,86 @@ def test_telas_novas_abrem_e_resumo_mostra_pdf_da_rotina(tmp_path, monkeypatch):
     assert not at.exception
     assert len(at.get("imgdata")) >= 1 or "Resumo da rotina automática" in " ".join(c.value for c in at.caption)
     assert not [e for e in at.error]
+
+
+# ------------------------------------------------------------------ download das áreas (sem rede)
+def _modulo_baixar():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("baixar", RAIZ / "scripts" / "baixar_areas_risco.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _feicao(x0, y0, grau, d=0.002):
+    anel = [[x0, y0], [x0 + d, y0], [x0 + d, y0 + d], [x0, y0 + d], [x0, y0]]
+    return {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [anel]}, "properties": {"grau_risco": grau, "local": f"Vila {grau}"}}
+
+
+class _R:
+    def __init__(self, dados=None, texto=""):
+        self.dados, self.texto = dados, texto
+    def raise_for_status(self): pass
+    def json(self): return self.dados
+    def iter_content(self, n): yield self.texto.encode("utf-8")
+
+
+def test_baixar_arcgis_pagina_mapeia_classes_e_descarta_desconhecidas(tmp_path):
+    b = _modulo_baixar()
+    todas = [_feicao(-44.05 + i * 0.003, -19.93, "Alto") for i in range(5)] + [_feicao(-44.0, -19.9, "Muito Alto"), _feicao(-44.0, -19.91, "Médio"), _feicao(-44.0, -19.92, "Zumbi")]
+    chamadas = []
+
+    def get(url, params=None, **k):
+        chamadas.append(params["resultOffset"])
+        lote = todas[params["resultOffset"]: params["resultOffset"] + params["resultRecordCount"]]
+        return _R({"type": "FeatureCollection", "features": lote, "exceededTransferLimit": len(lote) == params["resultRecordCount"]})
+    fonte = {"id": "teste-x", "nome": "Teste X", "orgao": "Órgão", "tipo": "suscetibilidade", "municipios": ["Contagem"], "tipo_fonte": "arcgis",
+             "url": "https://exemplo/FeatureServer/0", "campo_classe": "grau_risco", "campo_nome": "local",
+             "mapa": {"Médio": 2, "Alto": 3, "Muito Alto": 3}}
+    b.feicoes_arcgis.__defaults__ = ("1=1", get, 3, 60)          # páginas de 3 para forçar a paginação
+    res = b.baixar([fonte], get, tmp_path)
+    f, r, erro = res[0]
+    assert erro is None and r["gravadas"] == 7 and r["sem_classe"] == 1 and chamadas == [0, 3, 6]
+    areas, cat, av = ar.carregar(tmp_path)
+    assert len(areas) == 7 and sorted({a["nivel"] for a in areas}) == [2, 3] and cat[0]["municipios"] == ["Contagem"]
+    rel = b.relatorio(res)
+    assert "Zumbi" in rel and "ok" in rel
+
+
+def test_baixar_falha_mantem_arquivo_anterior_e_rejeita_crs_errado(tmp_path):
+    b = _modulo_baixar()
+    fonte = {"id": "bh", "nome": "BH", "orgao": "PBH", "tipo": "deslizamento", "municipios": ["Belo Horizonte"], "tipo_fonte": "csv_wkt",
+             "url": "https://exemplo/x.csv", "campo_geom": "GEOMETRIA", "crs": "EPSG:31983", "campo_classe": "RISCO", "mapa": {"Alto": 3}}
+    import pyproj
+    x, y = pyproj.Transformer.from_crs(4326, 31983, always_xy=True).transform(-43.94, -19.92)
+    wkt = f"POLYGON(({x} {y},{x + 200} {y},{x + 200} {y + 200},{x} {y + 200},{x} {y}))"
+    csv_ok = f'ID;RISCO;GEOMETRIA\n1;Alto;"{wkt}"\n'
+    res = b.baixar([fonte], lambda *a, **k: _R(texto=csv_ok), tmp_path)
+    assert res[0][2] is None, res[0][2]
+    antes = (tmp_path / "bh.geojson").read_text(encoding="utf-8")
+    # fonte cai: o arquivo anterior fica como estava
+    def get_falha(*a, **k):
+        raise ConnectionError("fora do ar")
+    res = b.baixar([fonte], get_falha, tmp_path)
+    assert res[0][1] is None and "ConnectionError" in res[0][2]
+    assert (tmp_path / "bh.geojson").read_text(encoding="utf-8") == antes
+    # CRS errado (graus lidos como UTM) cai fora da região e NÃO é gravado
+    errado = dict(fonte, id="errado", crs="EPSG:4326")
+    csv_utm = f'ID;RISCO;GEOMETRIA\n1;Alto;"{wkt}"\n'
+    res = b.baixar([errado], lambda *a, **k: _R(texto=csv_utm), tmp_path)
+    assert res[0][2] and not (tmp_path / "errado.geojson").exists()
+
+
+def test_inspecionar_lista_camadas_campos_e_valores():
+    b = _modulo_baixar()
+    def get(url, params=None, **k):
+        p = params or {}
+        if url.endswith("/0/query"):
+            if p.get("returnCountOnly"):
+                return _R({"count": 42})
+            return _R({"features": [{"attributes": {"grau_risco": "Alto"}}, {"attributes": {"grau_risco": "Baixo"}}]})
+        if url.endswith("/0"):
+            return _R({"geometryType": "esriGeometryPolygon", "maxRecordCount": 2000, "fields": [{"name": "grau_risco"}, {"name": "munic"}]})
+        return _R({"layers": [{"id": 0, "name": "Setores"}], "capabilities": "Map,Query"})
+    t = b.inspecionar("https://exemplo/MapServer", get)
+    assert "Setores" in t and "42 feições" in t and "grau_risco" in t and "Alto, Baixo" in t
