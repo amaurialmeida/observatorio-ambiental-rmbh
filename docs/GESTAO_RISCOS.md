@@ -40,3 +40,14 @@ Sem a camada de áreas, as alternativas ficam parecidas, porque só o clima dos 
 
 **Privacidade e serviços externos.** Os textos de origem e destino vão ao OpenStreetMap (Nominatim e OSRM/FOSSGIS), serviços públicos de uso justo; nada é guardado no painel. Os arquivos de áreas ficam só na sessão.
 Arquivos: `ormbh/geo_risco.py`, `ormbh/rotas.py`, `ormbh/paginas/gestao_geo.py`, `tests/test_gestao_geo.py`.
+
+## Observado agora (ANA, Cemaden, IGAM, MapBiomas)
+Visão com **medições** (não previsão), em abas:
+- **ANA · rios e chuva**: estações telemétricas ativas dentro da região, com a última leitura, nível e chuva das últimas 24 h. Operadora (ex.: IGAM) quando a ANA informa.
+- **Cemaden · pluviômetros**: estações do Cemaden na região, lidas de uma cópia publicada pelo SGB (não é o canal oficial do Cemaden). A fonte não informa o período da chuva nem o fuso, então os valores aparecem como vêm.
+- **IGAM**: não há API pública conhecida; a aba explica e indica a Sala de Situação. Estações do IGAM que transmitem à ANA aparecem na aba da ANA.
+- **MapBiomas Fogo e Alerta**: ainda não ligados (Alerta exige login com token; Fogo é produto mensal/anual, sem API simples). A aba explica.
+
+Regras: medição bruta e sem validação; estação sem leitura recente aparece como tal; nada é completado nem estimado; falha de fonte aparece dentro da aba (não na faixa vermelha de todas as telas).
+
+**Formato real ainda por confirmar:** o leitor foi escrito a partir da documentação pública. Rode o workflow **Sondar fontes observadas** (GitHub → Actions) e envie `docs/fontes_observadas_relatorio.md` para conferir campos, datas e unidades. Para testar o MapBiomas Alerta, crie os Secrets `MAPBIOMAS_ALERTA_EMAIL` e `MAPBIOMAS_ALERTA_SENHA`.
