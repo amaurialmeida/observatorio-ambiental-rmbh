@@ -234,6 +234,8 @@ def test_tela_trajeto_calcula_com_servicos_simulados(monkeypatch):
     monkeypatch.setattr(pg.rt, "rotas", lambda o, d, p, get=None: [{"coords": ROTA_A, "dist_m": 8500, "dur_s": 600}, {"coords": ROTA_B, "dist_m": 9800, "dur_s": 700}])
     pg._busca.clear()
     at = _tela("Exposição de trajeto")
+    at.radio(key="gr_origem_modo").set_value("Buscar endereço ou coordenadas").run()
+    at.radio(key="gr_destino_modo").set_value("Buscar endereço ou coordenadas").run()
     at.text_input(key="gr_origem_txt").set_value("A origem")
     at.text_input(key="gr_destino_txt").set_value("B destino")
     at.run()
@@ -254,6 +256,8 @@ def test_tela_trajeto_erro_de_rota_vira_mensagem(monkeypatch):
     monkeypatch.setattr(pg.rt, "rotas", cai)
     pg._busca.clear()
     at = _tela("Exposição de trajeto")
+    at.radio(key="gr_origem_modo").set_value("Buscar endereço ou coordenadas").run()
+    at.radio(key="gr_destino_modo").set_value("Buscar endereço ou coordenadas").run()
     at.text_input(key="gr_origem_txt").set_value("Aqui")
     at.text_input(key="gr_destino_txt").set_value("Ali")
     at.run()
@@ -278,3 +282,40 @@ def test_tela_dbscan_com_focos(monkeypatch):
     assert not at.exception, [e.value[:300] for e in at.exception]
     valores = {m.label: m.value for m in at.metric}
     assert valores["Focos nas últimas 48 h"] == "6" and valores["Grupos encontrados"] == "1" and valores["Focos isolados"] == "1"
+
+
+def test_pontos_de_referencia_sao_validos():
+    from ormbh import pontos_referencia as pr
+    nomes = [pr.rotulo(p) for p in pr.PONTOS]
+    assert len(nomes) == len(set(nomes)) >= 40
+    for cidade, nome, lat, lon, grupo in pr.PONTOS:
+        assert -20.3 < lat < -19.4 and -44.5 < lon < -43.6, nome
+        assert grupo in pr.GRUPOS
+    assert any("Savassi" in n for n in nomes) and any("Mineirão" in n for n in nomes)
+
+
+def test_busca_tenta_de_novo_com_minas_gerais():
+    chamadas = []
+
+    class R:
+        def __init__(self, dados): self.dados = dados
+        def raise_for_status(self): pass
+        def json(self): return self.dados
+
+    def get(url, params=None, **k):
+        chamadas.append(params["q"])
+        return R([] if len(chamadas) == 1 else [{"display_name": "Rua X, BH", "lat": "-19.9", "lon": "-43.9"}])
+    r = rt.geocodificar("Rua X", get)
+    assert chamadas == ["Rua X", "Rua X, Minas Gerais"] and r[0][1] == -19.9
+
+
+def test_escolher_ponto_da_lista_libera_o_calculo():
+    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+    at.session_state["nav_principal"] = "Gestão de Riscos"
+    at.run()
+    at.segmented_control[0].set_value("Exposição de trajeto").run() if at.segmented_control else None
+    sel = [x for x in at.selectbox if x.key in ("gr_origem_lista", "gr_destino_lista")]
+    assert len(sel) == 2
+    sel[0].set_value(0).run()
+    at.selectbox(key="gr_destino_lista").set_value(3).run()
+    assert not at.button(key="gr_calcular").disabled
