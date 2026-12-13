@@ -8,7 +8,7 @@ import streamlit as st
 
 from . import saude, visibilidade
 from .paginas import (alertas, antes_depois, caderno, cidades, chuva, el_nino, fontes, gestao_geo, gestao_riscos, historico_risco, indicadores, informado, mapa, mapas,
-                      monitoramento, panorama, panorama_dados, relatorio, resumo_diario, risco, saude_fontes, satelites, urbano)
+                      monitoramento, observado as observado_pg, panorama, panorama_dados, relatorio, resumo_diario, risco, saude_fontes, satelites, urbano)
 
 SECOES = {
     "Painel Geral": [
@@ -23,6 +23,7 @@ SECOES = {
     "Risco & Vulnerabilidade": [("Painel de Risco", risco.render)],
     "Gestão de Riscos": [
         ("Situação agora", gestao_riscos.situacao),
+        ("Observado agora", observado_pg.render),
         ("Registro de riscos", gestao_riscos.registro),
         ("Áreas de risco", gestao_geo.areas_de_risco),
         ("Histórico de risco", historico_risco.render),

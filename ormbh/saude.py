@@ -34,7 +34,11 @@ FONTES = {
     "dengue": ("Dengue", "InfoDengue (Fiocruz/FGV)", "Painel Geral, Painel de Risco", "6 h"),
     "focos": ("Focos de calor", "NASA FIRMS (VIIRS)", "Painel Geral, mapa operacional", "30 min"),
     "avisos_inmet": ("Avisos meteorológicos", "INMET", "Alertas Oficiais, Painel Geral", "5 min"),
+    "ana_tel": ("Rios e chuva observados", "ANA (telemetria)", "Gestão de Riscos · Observado agora", "10 min"),
+    "cemaden": ("Pluviômetros observados", "Cemaden (cópia do SGB)", "Gestão de Riscos · Observado agora", "10 min"),
 }
+# Fontes opcionais de uma aba só: se falharem, avisam dentro da aba, não na faixa vermelha de todas as telas.
+SO_NA_ABA = {"ana_tel", "cemaden"}
 
 _REG = {}
 _TRAVA = threading.Lock()
@@ -143,7 +147,7 @@ def resumo_linha():
 
 def fontes_com_problema():
     """([sem resposta nenhuma], [falhou agora mas há resultado bom anterior]) entre as fontes já consultadas."""
-    estados = {k: estado(k)[0] for k in FONTES}
+    estados = {k: estado(k)[0] for k in FONTES if k not in SO_NA_ABA}
     return ([FONTES[k][0] for k, e in estados.items() if e == "falha"],
             [FONTES[k][0] for k, e in estados.items() if e == "reserva"])
 

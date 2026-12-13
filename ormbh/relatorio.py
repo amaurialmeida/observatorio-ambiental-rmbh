@@ -177,7 +177,7 @@ def _rodape(c, doc):
 def _fontes(horas):
     linhas = []
     for chave, (nome, prov, _, _) in saude.FONTES.items():
-        if chave == "temp":  # não entra nestes relatórios
+        if chave == "temp" or chave in saude.SO_NA_ABA:  # não entram nestes relatórios
             continue
         h = horas.get(chave)
         ausente = "sem chave FIRMS_MAP_KEY ou fonte indisponível" if chave == "focos" else "fonte indisponível no momento da geração"
