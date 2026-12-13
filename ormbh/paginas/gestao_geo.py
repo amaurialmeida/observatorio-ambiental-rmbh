@@ -317,17 +317,12 @@ def areas_de_risco(*_a, **_k):
         st.warning("Nenhum mapa instalado ainda. Veja abaixo como instalar.")
     st.markdown("**Cobertura por cidade**")
     st.dataframe(pd.DataFrame(linhas), hide_index=True, width="stretch", height=320)
-    with st.expander("Onde conseguir os mapas e como instalar"):
+    with st.expander("De onde vêm os mapas e como incluir mais cidades"):
         st.markdown(
-            "**Fontes oficiais (verifique a licença e o ano de cada uma):**\n"
-            "- **SGB/CPRM**, *Cartas de suscetibilidade a movimentos gravitacionais de massa e inundação*, por município, em "
-            "[rigeo.sgb.gov.br](https://rigeo.sgb.gov.br) (há arquivos vetoriais por município, por exemplo a de Betim, 2015).\n"
-            "- **Prefeitura de Belo Horizonte**, *Cartas de inundação* (2009 e atualização do Arrudas, 2023), visíveis no "
-            "[BH Map](https://bhmap.pbh.gov.br/v2/mapa/idebhgeo); peça à PBH o arquivo geográfico se não houver download.\n"
-            "- Defesa Civil municipal e estadual: setorização de risco e áreas de inundação de cada cidade.\n\n"
-            "**Como instalar (no seu computador):**\n"
-            "1. `pip install pyshp pyproj shapely`\n"
-            "2. `python scripts/importar_areas_risco.py ARQUIVO --listar` mostra os campos e as classes.\n"
-            "3. Rode de novo com `--nome`, `--orgao`, `--ano`, `--tipo`, `--municipio`, `--campo` e `--mapa` (como a classe vira nível 1, 2 ou 3).\n"
-            "4. Suba para o GitHub o arquivo novo e o `catalogo.json` em `data/areas_risco/`.\n\n"
-            "Detalhes e exemplo em `docs/AREAS_DE_RISCO.md`.")
+            "**Sem arquivos pesados.** Os mapas são baixados direto das fontes oficiais pelo GitHub (workflow **Baixar áreas de risco**), "
+            "já simplificados. Cada fonte fica registrada em `data/areas_risco/fontes.json`.\n\n"
+            "**Fontes já configuradas:** setorização de risco geológico de Contagem (SGB/CPRM, serviço da prefeitura) e áreas de risco "
+            "geológico de Belo Horizonte (portal de dados abertos da PBH).\n\n"
+            "**Para incluir outra cidade:** rode o workflow com a ação *inspecionar* e a URL do serviço da prefeitura ou do SGB; "
+            "ele lista camadas, campos e classes. Depois é só acrescentar uma entrada em `fontes.json`.\n\n"
+            "Detalhes em `docs/AREAS_DE_RISCO.md`.")

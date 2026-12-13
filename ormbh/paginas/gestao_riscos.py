@@ -1,5 +1,4 @@
-"""Página: Gestão de Riscos (situação agora, registro de riscos e orientações), com a organização do portal da Defesa Civil de Betim
-como modelo de leitura: o estado de cada fonte sempre à vista ("ao vivo", "cópia", "indisponível"), o 199 em destaque e as orientações
+"""Página: Gestão de Riscos (situação agora, registro de riscos e orientações): o estado de cada fonte sempre à vista ("ao vivo", "cópia", "indisponível"), o 199 em destaque e as orientações
 por tipo de risco. Este painel NÃO recebe chamados nem emite alertas; o canal de emergência é o 199.
 """
 import html
@@ -322,6 +321,5 @@ def prepare_se(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populac
     st.markdown("#### Contatos e consulta")
     st.markdown("- Defesa Civil: **199** · Bombeiros: **193** · SAMU: **192** · Polícia Militar: **190**\n"
                 "- INMET, avisos meteorológicos: [alertas2.inmet.gov.br](https://alertas2.inmet.gov.br/)\n"
-                "- Betim: [portal da Defesa Civil de Betim](https://defesa-civil.betim.digital), usado como referência de organização desta aba.\n"
                 "- Para os outros municípios, procure a Defesa Civil na prefeitura.")
     st.caption("Orientações gerais de autoproteção, resumidas de materiais públicos da Defesa Civil. Siga sempre as instruções das autoridades locais.")
