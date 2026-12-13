@@ -26,6 +26,7 @@ def _zoom_para(lats, lons):
 import streamlit as st
 
 from .. import geo_risco as geo
+from .. import pontos_referencia as pontos_ref
 from .. import rotas as rt
 from .. import saude
 from ..alertas import avisos_cache
@@ -55,14 +56,24 @@ def _busca(texto):
 
 
 def _ponto(rotulo, chave):
-    """Campo de texto + seleção do resultado. Devolve (lat, lon, nome) ou None."""
-    texto = st.text_input(rotulo, key=f"gr_{chave}_txt", placeholder="Ex.: Hospital Odilon Behrens, Belo Horizonte  ·  ou  -19.92, -43.94")
+    """Escolhe o ponto numa lista de lugares conhecidos ou busca por endereço/coordenadas. Devolve (lat, lon, nome) ou None."""
+    modo = st.radio(rotulo, ["Lista de pontos conhecidos", "Buscar endereço ou coordenadas"], horizontal=True, key=f"gr_{chave}_modo")
+    if modo.startswith("Lista"):
+        itens = pontos_ref.lista()
+        k = st.selectbox("Ponto", range(len(itens)), index=None, placeholder="Digite para filtrar: Savassi, Mineirão, Betim...",
+                         format_func=lambda n: f"{pontos_ref.rotulo(itens[n])}", key=f"gr_{chave}_lista", label_visibility="collapsed")
+        if k is None:
+            return None
+        p = itens[k]
+        return p[2], p[3], pontos_ref.rotulo(p)
+    texto = st.text_input("Endereço", key=f"gr_{chave}_txt", label_visibility="collapsed",
+                          placeholder="Ex.: Rua da Bahia, Belo Horizonte  ·  ou  -19.92, -43.94")
     if not texto.strip():
         return None
     try:
         achados = _busca(texto.strip())
     except rt.ErroRota as e:
-        st.warning(str(e))
+        st.warning(str(e) + " Você também pode escolher um ponto na lista.")
         return None
     i = st.selectbox("Resultado", range(len(achados)), format_func=lambda k: achados[k][0][:110], key=f"gr_{chave}_sel", label_visibility="collapsed") \
         if len(achados) > 1 else 0
