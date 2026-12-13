@@ -40,13 +40,17 @@ def geocodificar(texto, get=requests.get):
         return [(f"{c[0]:.5f}, {c[1]:.5f}", c[0], c[1])]
     if len(str(texto or "").strip()) < 3:
         raise ErroRota("Digite pelo menos 3 letras do endereço ou lugar.")
-    try:
-        r = get(NOMINATIM, params={"q": texto, "format": "jsonv2", "limit": 5, "countrycodes": "br", "viewbox": VIEWBOX, "bounded": 0},
+    def _consulta(q):
+        r = get(NOMINATIM, params={"q": q, "format": "jsonv2", "limit": 5, "countrycodes": "br", "viewbox": VIEWBOX, "bounded": 0},
                 headers=UA, timeout=(6, 15))
         r.raise_for_status()
-        achados = [(d["display_name"], float(d["lat"]), float(d["lon"])) for d in r.json()]
+        return [(d["display_name"], float(d["lat"]), float(d["lon"])) for d in r.json()]
+    try:
+        achados = _consulta(texto)
+        if not achados and "minas" not in str(texto).lower():
+            achados = _consulta(f"{texto}, Minas Gerais")  # 2ª tentativa: o Nominatim acerta mais com o estado no texto
     except Exception as e:
-        raise ErroRota(f"A busca de endereços não respondeu agora ({e.__class__.__name__}). Tente de novo ou digite as coordenadas (lat, lon).")
+        raise ErroRota(f"A busca de endereços não respondeu agora ({e.__class__.__name__}). Tente de novo, escolha um ponto na lista ou digite as coordenadas (lat, lon).")
     if not achados:
         raise ErroRota("Nenhum lugar encontrado. Tente incluir o bairro e a cidade, ou digite as coordenadas (lat, lon).")
     return achados
