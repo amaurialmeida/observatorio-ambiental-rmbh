@@ -1,6 +1,6 @@
 # Gestão de Riscos
 
-Seção do menu com três visões, organizada a partir da leitura do portal da Defesa Civil de Betim (https://defesa-civil.betim.digital):
+Seção do menu com visões de situação, registro, áreas de risco, histórico, trajeto e orientações:
 o estado de cada fonte sempre à vista, o 199 em destaque, orientações por tipo de risco.
 
 | Visão | O que faz |
