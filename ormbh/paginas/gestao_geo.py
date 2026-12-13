@@ -8,6 +8,21 @@ import html
 
 import pandas as pd
 import pydeck as pdk
+
+# Mapa-base próprio (o estilo "light" do pydeck depende de serviço externo e saía como tela roxa no celular).
+BASE_MAPA = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+
+
+def _base():
+    return pdk.Layer("TileLayer", id="base", data=BASE_MAPA, min_zoom=0, max_zoom=19, tile_size=256, pickable=False)
+
+
+def _zoom_para(lats, lons):
+    """Zoom aproximado para caber todos os pontos numa tela de ~700 px."""
+    import math
+    dlat = max(max(lats) - min(lats), 0.005)
+    dlon = max(max(lons) - min(lons), 0.005)
+    return max(5.0, min(14.0, math.log2(360 / max(dlon * 1.4, dlat * 2.0)) - 0.3))
 import streamlit as st
 
 from .. import geo_risco as geo
@@ -153,7 +168,7 @@ def trajeto(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=
 
 
 def _mapa_rota(res, ver):
-    camadas = []
+    camadas = [_base()]
     for i, r in enumerate(res["rotas"]):
         if i != ver:
             camadas.append(pdk.Layer("PathLayer", [{"path": [list(c) for c in r["coords"]]}], get_path="path", get_color=[150, 160, 165, 140], get_width=4, width_units="pixels"))
@@ -170,8 +185,10 @@ def _mapa_rota(res, ver):
     camadas.append(pdk.Layer("ScatterplotLayer", pts, get_position="p", get_fill_color="c", get_radius=14, radius_units="pixels", pickable=True))
     lon = (res["origem"][1] + res["destino"][1]) / 2
     lat = (res["origem"][0] + res["destino"][0]) / 2
-    st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=11),
-                             tooltip={"text": "{faixa}{t}{nome}"}, map_style="light"), height=460)
+    todos = [c for r in res["rotas"] for c in r["coords"]]
+    zoom = _zoom_para([c[1] for c in todos], [c[0] for c in todos]) if todos else 11
+    st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=zoom),
+                             tooltip={"text": "{faixa}{t}{nome}"}, map_style=None), height=460)
     legenda = "".join(f'<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgb({",".join(map(str, c))});margin:0 4px 0 12px"></span>{html.escape(n)}'
                       for n, c in COR_FAIXA.items())
     st.markdown(f'<div style="font-size:.8rem">{legenda}<span style="margin-left:12px;opacity:.7">cinza = outras rotas · azul = áreas enviadas</span></div>', unsafe_allow_html=True)
@@ -219,12 +236,12 @@ def focos_agrupados(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_po
         st.caption("O perfil de cobertura é do município inteiro (valores das fichas, em verificação), não do local do grupo. FRP = potência radiativa do fogo, medida pelo satélite.")
     else:
         st.info("Nenhum grupo com esses parâmetros: os focos estão dispersos. Aumente a distância ou diminua o mínimo.")
-    camadas = []
+    camadas = [_base()]
     if grupos:
         camadas.append(pdk.Layer("PolygonLayer", [{"poly": [list(c) for c in g["casco"]], "t": f"Grupo {g['id']} · {g['n']} focos"} for g in grupos], get_polygon="poly",
                                  get_fill_color=[214, 58, 47, 70], get_line_color=[214, 58, 47, 220], line_width_min_pixels=2, pickable=True))
     camadas.append(pdk.Layer("ScatterplotLayer", [{"p": [lon, lat], "t": f"foco · FRP {frp if frp is not None else '—'}", "c": [214, 58, 47] if any((lat, lon, frp) == q for g in grupos for q in g["pontos"]) else [120, 130, 135]}
                                                    for lat, lon, frp in pts[:3000]], get_position="p", get_fill_color="c", get_radius=5, radius_units="pixels", pickable=True))
-    st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=-19.9, longitude=-44.0, zoom=7.8), tooltip={"text": "{t}"}, map_style="light"), height=460)
-    st.caption("Vermelho = focos em grupo; cinza = focos isolados. Cada grupo é o casco convexo dos seus focos, com 300 m de margem. "
+    st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=-19.9, longitude=-44.0, zoom=7.8), tooltip={"text": "{t}"}, map_style=None), height=460)
+    st.caption("Mapa-base: Esri. Vermelho = focos em grupo; cinza = focos isolados. Cada grupo é o casco convexo dos seus focos, com 300 m de margem. "
                f"Fonte: NASA FIRMS (VIIRS NOAA-20 e NOAA-21, confiança baixa descartada) · leitura de {saude.hora_br(quando) if quando else '—'}.")
