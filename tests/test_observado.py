@@ -117,3 +117,11 @@ def test_fonte_so_da_aba_nao_acende_a_faixa_vermelha_de_todas_as_telas():
     saude.registrar("cemaden", False, "ConnectionError")
     fora, reserva = saude.fontes_com_problema()
     assert "Rios e chuva observados" not in fora and "Pluviômetros observados" not in fora
+
+
+def test_ler_xml_ignora_o_esquema_e_le_as_linhas():
+    xml = ('<DataSet xmlns="http://MRCS/"><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a"/><xs:element name="b"/></xs:schema>'
+           '<diffgr><Table><CodEstacao>1</CodEstacao><NomeEstacao>X</NomeEstacao></Table></diffgr></DataSet>')
+    from ormbh import observado as ob
+    linhas = ob.ler_xml(xml)
+    assert linhas == [{"codestacao": "1", "nomeestacao": "X"}]

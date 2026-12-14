@@ -263,3 +263,18 @@ def test_inspecionar_lista_camadas_campos_e_valores():
         return _R({"layers": [{"id": 0, "name": "Setores"}], "capabilities": "Map,Query"})
     t = b.inspecionar("https://exemplo/MapServer", get)
     assert "Setores" in t and "42 feições" in t and "grau_risco" in t and "Alto, Baixo" in t
+
+
+def test_filtro_separa_inundacao_de_escorregamento(tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import baixar_areas_risco as b
+    poly = {"type": "Polygon", "coordinates": [[[-43.95, -19.93], [-43.94, -19.93], [-43.94, -19.92], [-43.95, -19.92], [-43.95, -19.93]]]}
+    feicoes = [{"type": "Feature", "geometry": poly, "properties": {"TIPO": "RISCO INUNDAÇÕES"}},
+               {"type": "Feature", "geometry": poly, "properties": {"TIPO": "RISCO DE EROSÃO E ASSOREAMENTO"}}]
+    b.feicoes_arcgis = lambda *a, **k: feicoes
+    fonte = {"id": "t-inund", "nome": "T", "orgao": "O", "tipo": "inundação", "municipios": ["Belo Horizonte"], "tipo_fonte": "arcgis",
+             "url": "http://x/0", "filtro": {"campo": "TIPO", "valores": ["RISCO INUNDAÇÕES"]}}
+    r = b.processar(fonte, pasta=tmp_path)
+    assert r["gravadas"] == 1 and "TIPO" in r["colunas"]
