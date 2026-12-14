@@ -1,4 +1,4 @@
-# Conferência das fichas com o IBGE · 11/12/2026
+# Conferência das fichas com o IBGE · 14/12/2026
 
 Compara os campos que o IBGE publica por município. Variáveis e categorias foram escolhidas pelo nome nos metadados oficiais; o que não casou de forma única aparece como **não conferido**, com o motivo.
 
