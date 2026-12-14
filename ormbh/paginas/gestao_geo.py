@@ -200,23 +200,23 @@ def _mapa_rota(res, ver):
     for i, r in enumerate(res["rotas"]):
         if i != ver:
             camadas.append(pdk.Layer("PathLayer", [{"path": [list(c) for c in r["coords"]]}], get_path="path", get_color=[150, 160, 165, 140], get_width=15, width_min_pixels=3, width_max_pixels=5))
-    trechos = [{"path": [list(c) for c in t["coords"]], "cor": COR_FAIXA[t["faixa"]] + [235], "faixa": t["faixa"]} for t in res["rotas"][ver]["exp"]["trechos"]]
+    trechos = [{"path": [list(c) for c in t["coords"]], "cor": COR_FAIXA[t["faixa"]] + [235], "tip": "Exposição " + t["faixa"]} for t in res["rotas"][ver]["exp"]["trechos"]]
     camadas.append(pdk.Layer("PathLayer", trechos, get_path="path", get_color="cor", get_width=25, width_min_pixels=5, width_max_pixels=9, pickable=True))
     if res["areas"]:
         dados = []
         for a in res["areas"][:400]:
             g = a["geom"]
             for pol in (g.geoms if g.geom_type == "MultiPolygon" else [g]):
-                dados.append({"poly": [list(c) for c in pol.exterior.coords], "nome": a["nome"]})
+                dados.append({"poly": [list(c) for c in pol.exterior.coords], "tip": a["nome"]})
         camadas.append(pdk.Layer("PolygonLayer", dados, get_polygon="poly", get_fill_color=[60, 120, 220, 70], get_line_color=[60, 120, 220, 200], line_width_min_pixels=1, pickable=True))
-    pts = [{"p": [res["origem"][1], res["origem"][0]], "t": "A · origem", "c": [30, 120, 220]}, {"p": [res["destino"][1], res["destino"][0]], "t": "B · destino", "c": [120, 60, 200]}]
+    pts = [{"p": [res["origem"][1], res["origem"][0]], "tip": "A · origem", "c": [30, 120, 220]}, {"p": [res["destino"][1], res["destino"][0]], "tip": "B · destino", "c": [120, 60, 200]}]
     camadas.append(pdk.Layer("ScatterplotLayer", pts, get_position="p", get_fill_color="c", get_radius=60, radius_min_pixels=7, radius_max_pixels=12, pickable=True))
     lon = (res["origem"][1] + res["destino"][1]) / 2
     lat = (res["origem"][0] + res["destino"][0]) / 2
     todos = [c for r in res["rotas"] for c in r["coords"]]
     zoom = _zoom_para([c[1] for c in todos], [c[0] for c in todos]) if todos else 11
     st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=zoom),
-                             tooltip={"text": "{faixa}{t}{nome}"}, map_style=None), height=460)
+                             tooltip={"text": "{tip}"}, map_style=None), height=460)
     legenda = "".join(f'<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgb({",".join(map(str, c))});margin:0 4px 0 12px"></span>{html.escape(n)}'
                       for n, c in COR_FAIXA.items())
     st.markdown(f'<div style="font-size:.8rem">{legenda}<span style="margin-left:12px;opacity:.7">cinza = outras rotas · azul = áreas enviadas</span></div>', unsafe_allow_html=True)
