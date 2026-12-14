@@ -32,8 +32,8 @@ def _chip(chave, rotulo):
 def _mapa(linhas, chave_pt):
     pts = [{"lon": l["lon"], "lat": l["lat"], "cor": COR.get(l["situacao"], COR["sem leitura"]),
             "t": f"{l['nome']} · {l['situacao']}" + (f" · chuva {l[chave_pt]} mm" if l.get(chave_pt) is not None else "")} for l in linhas]
-    st.pydeck_chart(pdk.Deck(layers=[_base(), pdk.Layer("ScatterplotLayer", pts, get_position="[lon, lat]", get_fill_color="cor", get_radius=9,
-                                                        radius_units="pixels", pickable=True, stroked=True, get_line_color=[20, 20, 20, 200], line_width_min_pixels=1)],
+    st.pydeck_chart(pdk.Deck(layers=[_base(), pdk.Layer("ScatterplotLayer", pts, get_position="[lon, lat]", get_fill_color="cor", get_radius=50,
+                                                        radius_min_pixels=6, radius_max_pixels=10, pickable=True, stroked=True, get_line_color=[20, 20, 20, 200], line_width_min_pixels=1)],
                              initial_view_state=pdk.ViewState(latitude=sum(p["lat"] for p in pts) / len(pts), longitude=sum(p["lon"] for p in pts) / len(pts),
                                                               zoom=_zoom_para([p["lat"] for p in pts], [p["lon"] for p in pts])),
                              tooltip={"text": "{t}"}, map_style=None), height=380)

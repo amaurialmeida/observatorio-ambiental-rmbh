@@ -199,9 +199,9 @@ def _mapa_rota(res, ver):
     camadas = [_base()]
     for i, r in enumerate(res["rotas"]):
         if i != ver:
-            camadas.append(pdk.Layer("PathLayer", [{"path": [list(c) for c in r["coords"]]}], get_path="path", get_color=[150, 160, 165, 140], get_width=4, width_units="pixels"))
+            camadas.append(pdk.Layer("PathLayer", [{"path": [list(c) for c in r["coords"]]}], get_path="path", get_color=[150, 160, 165, 140], get_width=15, width_min_pixels=3, width_max_pixels=5))
     trechos = [{"path": [list(c) for c in t["coords"]], "cor": COR_FAIXA[t["faixa"]] + [235], "faixa": t["faixa"]} for t in res["rotas"][ver]["exp"]["trechos"]]
-    camadas.append(pdk.Layer("PathLayer", trechos, get_path="path", get_color="cor", get_width=7, width_units="pixels", pickable=True))
+    camadas.append(pdk.Layer("PathLayer", trechos, get_path="path", get_color="cor", get_width=25, width_min_pixels=5, width_max_pixels=9, pickable=True))
     if res["areas"]:
         dados = []
         for a in res["areas"][:400]:
@@ -210,7 +210,7 @@ def _mapa_rota(res, ver):
                 dados.append({"poly": [list(c) for c in pol.exterior.coords], "nome": a["nome"]})
         camadas.append(pdk.Layer("PolygonLayer", dados, get_polygon="poly", get_fill_color=[60, 120, 220, 70], get_line_color=[60, 120, 220, 200], line_width_min_pixels=1, pickable=True))
     pts = [{"p": [res["origem"][1], res["origem"][0]], "t": "A · origem", "c": [30, 120, 220]}, {"p": [res["destino"][1], res["destino"][0]], "t": "B · destino", "c": [120, 60, 200]}]
-    camadas.append(pdk.Layer("ScatterplotLayer", pts, get_position="p", get_fill_color="c", get_radius=14, radius_units="pixels", pickable=True))
+    camadas.append(pdk.Layer("ScatterplotLayer", pts, get_position="p", get_fill_color="c", get_radius=60, radius_min_pixels=7, radius_max_pixels=12, pickable=True))
     lon = (res["origem"][1] + res["destino"][1]) / 2
     lat = (res["origem"][0] + res["destino"][0]) / 2
     todos = [c for r in res["rotas"] for c in r["coords"]]
@@ -269,7 +269,7 @@ def focos_agrupados(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_po
         camadas.append(pdk.Layer("PolygonLayer", [{"poly": [list(c) for c in g["casco"]], "t": f"Grupo {g['id']} · {g['n']} focos"} for g in grupos], get_polygon="poly",
                                  get_fill_color=[214, 58, 47, 70], get_line_color=[214, 58, 47, 220], line_width_min_pixels=2, pickable=True))
     camadas.append(pdk.Layer("ScatterplotLayer", [{"p": [lon, lat], "t": f"foco · FRP {frp if frp is not None else '—'}", "c": [214, 58, 47] if any((lat, lon, frp) == q for g in grupos for q in g["pontos"]) else [120, 130, 135]}
-                                                   for lat, lon, frp in pts[:3000]], get_position="p", get_fill_color="c", get_radius=5, radius_units="pixels", pickable=True))
+                                                   for lat, lon, frp in pts[:3000]], get_position="p", get_fill_color="c", get_radius=30, radius_min_pixels=3, radius_max_pixels=6, pickable=True))
     st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=-19.9, longitude=-44.0, zoom=7.8), tooltip={"text": "{t}"}, map_style=None), height=460)
     st.caption("Mapa-base: Esri. Vermelho = focos em grupo; cinza = focos isolados. Cada grupo é o casco convexo dos seus focos, com 300 m de margem. "
                f"Fonte: NASA FIRMS (VIIRS NOAA-20 e NOAA-21, confiança baixa descartada) · leitura de {saude.hora_br(quando) if quando else '—'}.")
