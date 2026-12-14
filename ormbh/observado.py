@@ -9,6 +9,7 @@ Sem Streamlit aqui, para poder testar. Regras:
 """
 import math
 import re
+import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -33,7 +34,13 @@ def ler_xml(texto):
         raise ValueError("resposta XML recusada (declara DOCTYPE/ENTITY)")
     raiz = ET.fromstring(texto)
     linhas = []
+    dentro_do_esquema = set()
+    for sch in raiz.iter():
+        if str(sch.tag).lower().endswith("}schema") or str(sch.tag).lower() == "schema":
+            dentro_do_esquema.update(id(x) for x in sch.iter())
     for el in raiz.iter():
+        if id(el) in dentro_do_esquema:
+            continue
         filhos = list(el)
         if len(filhos) >= 2 and all(len(f) == 0 for f in filhos):
             linhas.append({re.sub(r"^\{.*\}", "", f.tag).lower(): (f.text or "").strip() for f in filhos})
@@ -167,13 +174,23 @@ def ana(get=requests.get, agora=None):
 def cemaden(get=requests.get, agora=None):
     """Estações do Cemaden em Minas Gerais dentro da região, com chuva e hora informadas. Levanta erro se a consulta falhar."""
     agora = agora or datetime.now(timezone.utc)
-    r = get(CEMADEN, headers=UA, timeout=(10, 60), params={
-        "where": "uf='MG'", "outFields": "*", "returnGeometry": "false", "f": "json", "resultRecordCount": 2000,
-        "geometry": f"{BBOX[0]},{BBOX[1]},{BBOX[2]},{BBOX[3]}", "geometryType": "esriGeometryEnvelope", "inSR": 4326, "spatialRel": "esriSpatialRelIntersects"})
-    r.raise_for_status()
-    d = r.json()
-    if isinstance(d, dict) and d.get("error"):
-        raise ValueError(f"o serviço recusou a consulta: {str(d['error'])[:120]}")
+    params = {"where": "uf='MG'", "outFields": "*", "returnGeometry": "false", "f": "json", "resultRecordCount": 2000,
+              "geometry": f"{BBOX[0]},{BBOX[1]},{BBOX[2]},{BBOX[3]}", "geometryType": "esriGeometryEnvelope", "inSR": 4326, "spatialRel": "esriSpatialRelIntersects"}
+    d, ultimo = None, None
+    for tentativa in range(3):  # o serviço do SGB às vezes responde 503 "Wait timeout": tenta de novo
+        try:
+            r = get(CEMADEN, headers=UA, timeout=(10, 90), params=params)
+            r.raise_for_status()
+            d = r.json()
+            if isinstance(d, dict) and d.get("error"):
+                raise ValueError(f"o serviço recusou a consulta: {str(d['error'])[:120]}")
+            break
+        except (requests.RequestException, ValueError) as e:
+            ultimo, d = e, None
+            if tentativa < 2:
+                time.sleep(3 * (tentativa + 1))
+    if d is None:
+        raise ultimo
     saida = []
     for f in (d.get("features") or []):
         a = {k.lower(): v for k, v in (f.get("attributes") or {}).items()}
