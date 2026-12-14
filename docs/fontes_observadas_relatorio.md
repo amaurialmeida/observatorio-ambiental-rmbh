@@ -1,4 +1,4 @@
-# Fontes observadas · sonda de 14/12/2026 05:40 UTC
+# Fontes observadas · sonda de 14/12/2026 14:57 UTC
 
 ## ANA · telemetria
 
@@ -46,10 +46,9 @@ Amostra: 01943010 CAETÉ (None, Caeté); 01943146 CGH MARZAGÃO BARRAMENTO (None
 
 HTTP 200.
 ```
-{"displayFieldName":"codestacao","fieldAliases":{"OBJECTID":"OBJECTID","codestacao":"codestacao","latitude":"latitude","longitude":"longitude","cidade":"cidade","nome":"nome","tipo":"tipo","uf":"uf","chuva":"chuva","dataHora":"dataHora"},"fields":[{"name":"OBJECTID","type":"esriFieldTypeOID","alias":"OBJECTID"},{"name":"codestacao","type":"esriFieldTypeString","alias":"codestacao","length":30},{"name":"latitude","type":"esriFieldTypeDouble","alias":"latitude"},{"name":"longitude","type":"esriFieldTypeDouble","alias":"longitude"},{"name":"cidade","type":"esriFieldTypeString","alias":"cidade","length":30},{"name":"nome","type":"esriFieldTypeString","alias":"nome","length":30},{"name":"tipo","type":"esriFieldTypeString","alias":"tipo","length":30},{"name":"uf","type":"esriFieldTypeString","alias":"uf","length":30},{"name":"chuva","type":"esriFieldTypeDouble","alias":"chuva"},{"name":"dataHo
+{"error":{"code":503,"message":"Error handling service request :Wait timeout for the request exceeded.","details":[]}}
 ```
-Estações dentro da região: **0**. Situações: {}
-Amostra de horas informadas: 
+FALHOU: ReadTimeout: HTTPSConnectionPool(host='geoportal.sgb.gov.br', port=443): Read timed out. (read timeout=60)
 
 ## MapBiomas Alerta
 
