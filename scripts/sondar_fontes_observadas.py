@@ -45,14 +45,23 @@ def sonda_ana():
         out.append(f"Estações dentro da região (bbox): **{len(ests)}**. Operadoras vistas: {sorted({e['operadora'] for e in ests if e['operadora']})[:15]}")
         out.append("Amostra: " + "; ".join(f"{e['codigo']} {e['nome']} ({e['rio']}, {e['municipio'] or e['municipio_ref']})" for e in ests[:6]))
         agora = datetime.now(timezone.utc)
-        for e in ests[:3]:
-            for formato in ("%d/%m/%Y", "%Y-%m-%d"):
-                rr = requests.get(f"{ob.ANA}/DadosHidrometeorologicos", headers=ob.UA, timeout=(10, 60), params={
-                    "codEstacao": e["codigo"], "dataInicio": (agora - timedelta(days=2)).astimezone(ob.BRT).strftime(formato),
-                    "dataFim": agora.astimezone(ob.BRT).strftime(formato)})
-                ls = ob.ler_xml(rr.text) if rr.ok and "<" in rr.text else []
-                out.append(f"- Estação {e['codigo']}, data no formato `{formato}`: HTTP {rr.status_code}, {len(ls)} linhas. 1ª linha: {ls[0] if ls else rr.text[:200]}")
-            out.append(f"  - Leitura interpretada: {ob.leituras_ana(e['codigo'], agora)}")
+        pref = sorted(ests, key=lambda e: (0 if re.search(r"IGAM|SGB|CPRM|ANA", e["operadora"] or "") else 1, 0 if e["rio"] else 1))[:14]
+        com_dado, mostradas = 0, 0
+        for e in pref:
+            rr = requests.get(f"{ob.ANA}/DadosHidrometeorologicos", headers=ob.UA, timeout=(10, 60), params={
+                "codEstacao": e["codigo"], "dataInicio": (agora - timedelta(days=3)).astimezone(ob.BRT).strftime("%d/%m/%Y"),
+                "dataFim": agora.astimezone(ob.BRT).strftime("%d/%m/%Y")})
+            ls = ob.ler_xml(rr.text) if rr.ok and "<" in rr.text else []
+            if ls:
+                com_dado += 1
+            if ls and mostradas < 2:
+                mostradas += 1
+                out.append(f"- Estação {e['codigo']} {e['nome']} ({e['operadora']}): HTTP {rr.status_code}, {len(ls)} linhas. 1ª linha: {ls[0]}")
+                out.append(f"  - Leitura interpretada: {ob.leituras_ana(e['codigo'], agora)}")
+            elif not ls and mostradas == 0 and e is pref[0]:
+                corpo = rr.text.split("</xs:schema>")[-1][:300]
+                out.append(f"- Estação {e['codigo']}: HTTP {rr.status_code}, sem linhas. Depois do esquema: {corpo!r}")
+        out.append(f"Estações testadas: {len(pref)}. Com leituras nos últimos 3 dias: **{com_dado}**.")
     except Exception as e:
         out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
     return bloco("ANA · telemetria", out)

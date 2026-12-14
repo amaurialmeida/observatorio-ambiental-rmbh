@@ -103,6 +103,13 @@ def processar(fonte, get=requests.get, pasta=PASTA):
         raise Falha(f"tipo_fonte desconhecido: {kind!r}")
     if not feicoes:
         raise Falha("a fonte não devolveu nenhuma feição")
+    colunas = sorted((feicoes[0].get("properties") or {}).keys())
+    filtro = fonte.get("filtro")  # {"campo": ..., "valores": [...]}: fica só com um tipo de risco (ex.: só inundações)
+    if filtro:
+        quer = {str(v).strip().lower() for v in filtro["valores"]}
+        feicoes = [f for f in feicoes if str((f.get("properties") or {}).get(filtro["campo"], "")).strip().lower() in quer]
+        if not feicoes:
+            raise Falha(f"o filtro {filtro['valores']} não encontrou nenhuma feição em {filtro['campo']!r}")
     campo = fonte.get("campo_classe")
     classes = Counter(str((f.get("properties") or {}).get(campo, "")).strip() for f in feicoes) if campo else Counter()
     mapa = {k.lower(): int(v) for k, v in (fonte.get("mapa") or {}).items()}
@@ -126,7 +133,7 @@ def processar(fonte, get=requests.get, pasta=PASTA):
     ar.registrar({"arquivo": nome_arq, "nome": fonte["nome"], "orgao": fonte["orgao"], "ano": str(fonte.get("ano", "")), "tipo": fonte["tipo"],
                   "municipios": fonte["municipios"], "url": fonte.get("url_pagina") or fonte["url"], "classes": mapa,
                   "baixado_em": datetime.now(timezone.utc).strftime("%Y-%m-%d")}, pasta)
-    return {"id": fonte["id"], "arquivo": nome_arq, "kb": len(conteudo) // 1024, "classes_encontradas": dict(classes), **est}
+    return {"id": fonte["id"], "arquivo": nome_arq, "kb": len(conteudo) // 1024, "classes_encontradas": dict(classes), "colunas": colunas, **est}
 
 
 def baixar(fontes, get=requests.get, pasta=PASTA):
@@ -196,6 +203,7 @@ def relatorio(resultados, inspecoes=()):
         for f, r, erro in resultados:
             if r:
                 md.append(f"Classes encontradas em **{f['nome']}**: {r['classes_encontradas']}")
+                md.append(f"Colunas da fonte: {r.get('colunas')}")
         md.append("")
     for t in inspecoes:
         md.append(t)
