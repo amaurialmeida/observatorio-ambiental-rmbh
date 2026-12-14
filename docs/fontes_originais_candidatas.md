@@ -1,14 +1,14 @@
 # Fontes originais candidatas
 
-Gerado em 11/12/2026 16:00 UTC por `scripts/explorar_fontes_originais.py`. Só descobre o que responde e quais arquivos existem; nenhum número foi comparado ainda.
+Gerado em 14/12/2026 14:54 UTC por `scripts/explorar_fontes_originais.py`. Só descobre o que responde e quais arquivos existem; nenhum número foi comparado ainda.
 
 ## empregos_formais, ocupacoes (RAIS)
 
 | Fonte | Resposta | Tipo | Observação |
 | --- | --- | --- | --- |
-| [PDET · microdados RAIS e Novo Caged](http://pdet.mte.gov.br/microdados-rais-e-caged) | HTTP 404 | application/json | 1750 ms · redireciona para https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho |
-| [PDET · bases estatísticas RAIS](http://pdet.mte.gov.br/rais) | HTTP 404 | application/json | 2631 ms · redireciona para https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho |
-| [dados.gov.br · RAIS](https://dados.gov.br/dados/conjuntos-dados/relacao-anual-de-informacoes-sociais-rais) | HTTP 200 | text/html | 629 ms |
+| [PDET · microdados RAIS e Novo Caged](http://pdet.mte.gov.br/microdados-rais-e-caged) | HTTP 404 | application/json | 1405 ms · redireciona para https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho |
+| [PDET · bases estatísticas RAIS](http://pdet.mte.gov.br/rais) | HTTP 404 | application/json | 1428 ms · redireciona para https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/estatisticas-trabalho |
+| [dados.gov.br · RAIS](https://dados.gov.br/dados/conjuntos-dados/relacao-anual-de-informacoes-sociais-rais) | HTTP 200 | text/html | 567 ms |
 
 Nenhum link direto de arquivo apareceu no HTML (a página pode montar os links por JavaScript).
 
@@ -16,9 +16,9 @@ Nenhum link direto de arquivo apareceu no HTML (a página pode montar os links p
 
 | Fonte | Resposta | Tipo | Observação |
 | --- | --- | --- | --- |
-| [Atlas Brasil · início](http://www.atlasbrasil.org.br/) | falhou (SSLError) | — | 1830 ms |
-| [Atlas Brasil · acervo (bases)](http://www.atlasbrasil.org.br/acervo/biblioteca) | falhou (SSLError) | — | 1752 ms |
-| [PNUD Brasil · Atlas](https://www.undp.org/pt/brazil/desenvolvimento-humano-e-idh) | HTTP 403 | text/html | 183 ms |
+| [Atlas Brasil · início](http://www.atlasbrasil.org.br/) | falhou (SSLError) | — | 1733 ms |
+| [Atlas Brasil · acervo (bases)](http://www.atlasbrasil.org.br/acervo/biblioteca) | falhou (SSLError) | — | 1775 ms |
+| [PNUD Brasil · Atlas](https://www.undp.org/pt/brazil/desenvolvimento-humano-e-idh) | HTTP 403 | text/html | 145 ms |
 
 Nenhum link direto de arquivo apareceu no HTML (a página pode montar os links por JavaScript).
 
@@ -26,9 +26,9 @@ Nenhum link direto de arquivo apareceu no HTML (a página pode montar os links p
 
 | Fonte | Resposta | Tipo | Observação |
 | --- | --- | --- | --- |
-| [MapBiomas · estatísticas (downloads)](https://brasil.mapbiomas.org/downloads/estatisticas/) | HTTP 200 | text/html | 711 ms |
-| [MapBiomas · coleções](https://brasil.mapbiomas.org/colecoes-mapbiomas/) | HTTP 404 | text/html | 844 ms |
-| [MapBiomas · plataforma de estatísticas](https://plataforma.brasil.mapbiomas.org/) | HTTP 200 | text/html | 447 ms · redireciona para https://plataforma.mapbiomas.org/projects/mapbiomas/brazil |
+| [MapBiomas · estatísticas (downloads)](https://brasil.mapbiomas.org/downloads/estatisticas/) | HTTP 200 | text/html | 726 ms |
+| [MapBiomas · coleções](https://brasil.mapbiomas.org/colecoes-mapbiomas/) | HTTP 404 | text/html | 645 ms |
+| [MapBiomas · plataforma de estatísticas](https://plataforma.brasil.mapbiomas.org/) | HTTP 200 | text/html | 387 ms · redireciona para https://plataforma.mapbiomas.org/projects/mapbiomas/brazil |
 
 Arquivos de dados encontrados nessas páginas:
 
@@ -57,14 +57,77 @@ Arquivos de dados encontrados nessas páginas:
 - https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-MINED-SUBSTANCES-MATOPIBA-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
 - https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-MINED-SUBSTANCES-LEGAL-AMAZON-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
 - https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-MINED-SUBSTANCES-DHN250-LEVEL_3-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-MINED-SUBSTANCES-BIOSPHERE-RESERVE-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-MINED-SUBSTANCES-ATLANTIC-FOREST-LAW-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-MINED-SUBSTANCES-AMACRO-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-AMACRO-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-ATLANTIC-FOREST-LAW-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-DHN250-LEVEL_3-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-INDIGENOUS_TERRITORIES-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-MATOPIBA-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-MUNICIPALITY-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-QUILOMBO-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-DEFORESTATION-ANNUAL-SEMIARID-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AMACRO-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-ATLANTIC-FOREST-LAW-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-DHN250-LEVEL_3-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-INDIGENOUS_TERRITORIES-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-LEGAL-AMAZON-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-MATOPIBA-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-MUNICIPALITY-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-QUILOMBO-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-SEMIARID-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-PRIORITY-AREAS-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-AMACRO-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-ATLANTIC-FOREST-LAW-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-DHN250-LEVEL_3-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-INDIGENOUS_TERRITORIES-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-LEGAL_AMAZON-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-MATOPIBA-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-QUILOMBOS-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/MAPBIOMAS-BRAZIL-SECONDARY-VEGETATION-AGE-SEMIARID-COLLECTION_11.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-ATLANTIC_FOREST_LAW.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-BIOSPHERE_RESERVE.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-DHN250.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-LEGAL_AMAZON.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-MATOPIBA.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-MUNICIPALITY.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-PRIORITY-AREAS-MMA.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-QUILOMBOS.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AGRICULTURE-USE-SECOND-CROP-SEMIARID.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-AMACRO_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-ATLANTIC_FOREST_LAW_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-BIOSPHERE_RESERVE_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-DHN250_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-LEGAL_AMAZON_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-MATOPIBA_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-MUNICIPALITY_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-PRIORITY-AREAS-MMA_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-QUILOMBOS_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-ANNUAL-NUMBER-OF-CROP-CYCLES-SEMIARID_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-AMACRO_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-AMAZON-LEGAL_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-ATLANTIC-FOREST-LAW_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-BIOSPHERE_RESERVE_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-DHN250_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-MATOPIBA_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-MUNICIPALITY_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-PRIORITY-AREAS-MMA_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-QUILOMBOS_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/MAPBIOMAS-BRAZIL-AVERAGE-NUMBER-OF-CROP-CYCLES-SEMIARID_10M.xlsx  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/12/MAPBIOMAS-BRAZIL-FIRE-ANNUAL_BURNED_AREA_BY_COVERAGE-COLLECTION_11-MULTIPLE_TERRITORIES.zip  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/12/MAPBIOMAS-BRAZIL-FIRE-MONTHLY_BURNED_AREAS-COLLECTION_5.1-MULTIPLE_TERRITORIES.zip  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/12/MAPBIOMAS-BRAZIL-FIRE-ANNUAL_FIRE_SEVERITY-COLLECTION_5.1-MULTIPLE_TERRITORIES.zip  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/12/MAPBIOMAS-BRAZIL-FIRE-ANNUAL_FIRE_SCAR_SIZE-COLLECTION_5.1-MULTIPLE_TERRITORIES.zip  _(em: MapBiomas · estatísticas (downloads))_
+- https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/12/MAPBIOMAS-BRAZIL-FIRE-INTERVAL_SINCE_LAST_FIRE-COLLECTION_5.1-MULTIPLE_TERRITORIES.zip  _(em: MapBiomas · estatísticas (downloads))_
 
 ## desastres (S2iD / Atlas Digital de Desastres)
 
 | Fonte | Resposta | Tipo | Observação |
 | --- | --- | --- | --- |
-| [Atlas Digital · downloads](https://atlasdigital.mdr.gov.br/paginas/downloads.xhtml) | HTTP 200 | text/html | 1147 ms |
-| [S2iD · relatórios](https://s2id.mi.gov.br/) | HTTP 403 | ? | 940 ms |
-| [dados.gov.br · desastres](https://dados.gov.br/dados/conjuntos-dados/atlas-digital-de-desastres-no-brasil) | HTTP 200 | text/html | 432 ms |
+| [Atlas Digital · downloads](https://atlasdigital.mdr.gov.br/paginas/downloads.xhtml) | HTTP 200 | text/html | 1298 ms |
+| [S2iD · relatórios](https://s2id.mi.gov.br/) | HTTP 403 | ? | 3192 ms |
+| [dados.gov.br · desastres](https://dados.gov.br/dados/conjuntos-dados/atlas-digital-de-desastres-no-brasil) | HTTP 200 | text/html | 424 ms |
 
 Arquivos de dados encontrados nessas páginas:
 
@@ -76,9 +139,9 @@ Arquivos de dados encontrados nessas páginas:
 
 | Fonte | Resposta | Tipo | Observação |
 | --- | --- | --- | --- |
-| [ANM · dados abertos](https://dados.gov.br/dados/organizacoes/visualizar/agencia-nacional-de-mineracao) | HTTP 200 | text/html | 437 ms |
-| [ANM · CFEM arrecadação (dados.gov.br)](https://dados.gov.br/dados/conjuntos-dados/cfem-arrecadacao) | HTTP 200 | text/html | 185 ms |
-| [ANM · portal de dados abertos](https://app.anm.gov.br/dadosabertos/) | falhou (ReadTimeout) | — | 8560 ms |
+| [ANM · dados abertos](https://dados.gov.br/dados/organizacoes/visualizar/agencia-nacional-de-mineracao) | HTTP 200 | text/html | 178 ms |
+| [ANM · CFEM arrecadação (dados.gov.br)](https://dados.gov.br/dados/conjuntos-dados/cfem-arrecadacao) | HTTP 200 | text/html | 181 ms |
+| [ANM · portal de dados abertos](https://app.anm.gov.br/dadosabertos/) | falhou (ReadTimeout) | — | 8607 ms |
 
 Nenhum link direto de arquivo apareceu no HTML (a página pode montar os links por JavaScript).
 
