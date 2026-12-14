@@ -12,6 +12,7 @@ as classes encontradas aparecem no relatório para você (ou eu) conferir o mape
 import csv
 import json
 import sys
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +30,9 @@ from ormbh import geo_risco as geo  # noqa: E402
 UA = {"User-Agent": "ORMBH-IA/areas-risco (+https://github.com/amaurialmeida/observatorio-ambiental-rmbh)"}
 LIMITE_MB = 20
 PASTA = RAIZ / "data" / "areas_risco"
+
+
+_CSV_CACHE = {}
 
 
 class Falha(Exception):
@@ -63,15 +67,29 @@ def feicoes_csv_wkt(url, campo_geom, get=requests.get, limite_mb=60):
     """Feições de um CSV com uma coluna de geometria em WKT (como o portal de dados abertos da PBH)."""
     from shapely import wkt
     from shapely.geometry import mapping
-    r = get(url, headers=UA, timeout=(10, 120), stream=True)
-    r.raise_for_status()
-    corpo, total = [], 0
-    for pedaco in r.iter_content(1 << 20):
-        total += len(pedaco)
-        if total > limite_mb * 1024 * 1024:
-            raise Falha("CSV maior que o limite")
-        corpo.append(pedaco)
-    texto = b"".join(corpo).decode("utf-8-sig", errors="replace")
+    if url in _CSV_CACHE:  # várias fontes (inundação, escorregamento) usam o mesmo arquivo: baixa uma vez só
+        texto = _CSV_CACHE[url]
+    else:
+        ultimo = None
+        for tentativa in range(3):  # o portal da PBH às vezes demora mais de 2 min para começar a responder
+            try:
+                r = get(url, headers=UA, timeout=(15, 300), stream=True)
+                r.raise_for_status()
+                corpo, total = [], 0
+                for pedaco in r.iter_content(1 << 20):
+                    total += len(pedaco)
+                    if total > limite_mb * 1024 * 1024:
+                        raise Falha("CSV maior que o limite")
+                    corpo.append(pedaco)
+                texto = b"".join(corpo).decode("utf-8-sig", errors="replace")
+                _CSV_CACHE[url] = texto
+                break
+            except requests.RequestException as e:
+                ultimo = e
+                if tentativa < 2:
+                    time.sleep(5 * (tentativa + 1))
+        else:
+            raise ultimo
     csv.field_size_limit(10**8)
     cabeca = texto.split("\n", 1)[0]  # o separador vem do cabeçalho (o WKT das linhas tem vírgulas)
     leitor = csv.DictReader(texto.splitlines(), delimiter=";" if cabeca.count(";") > cabeca.count(",") else ",")
@@ -138,6 +156,7 @@ def processar(fonte, get=requests.get, pasta=PASTA):
 
 def baixar(fontes, get=requests.get, pasta=PASTA):
     """Processa todas as fontes. Devolve [(fonte, resultado_ou_None, erro_ou_None)]."""
+    _CSV_CACHE.clear()
     saida = []
     for f in fontes:
         try:
