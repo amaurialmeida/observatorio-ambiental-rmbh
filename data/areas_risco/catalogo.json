@@ -1,1 +1,21 @@
-[]
+[
+ {
+  "arquivo": "contagem-risco-geologico.geojson",
+  "nome": "Setorização de risco geológico de Contagem (SGB/CPRM)",
+  "orgao": "SGB/CPRM, publicada pela Prefeitura de Contagem",
+  "ano": "",
+  "tipo": "suscetibilidade",
+  "municipios": [
+   "Contagem"
+  ],
+  "url": "https://geoprocessamento.contagem.mg.gov.br/arcgis/rest/services/Hosted/Setoriza%C3%A7%C3%A3o_de_risco_geol%C3%B3gico/FeatureServer",
+  "classes": {
+   "baixo": 1,
+   "médio": 2,
+   "medio": 2,
+   "alto": 3,
+   "muito alto": 3
+  },
+  "baixado_em": "2026-12-14"
+ }
+]
