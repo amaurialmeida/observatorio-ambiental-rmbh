@@ -11,7 +11,9 @@ as classes encontradas aparecem no relatório para você (ou eu) conferir o mape
 """
 import csv
 import json
+import re
 import sys
+import unicodedata
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -33,6 +35,12 @@ PASTA = RAIZ / "data" / "areas_risco"
 
 
 _CSV_CACHE = {}
+
+
+def _norm(t):
+    """Nome de município sem acento, sem sufixo ' (MG)' e em minúsculas, para comparar."""
+    t = re.sub(r"\s*\([A-Za-z]{2}\)\s*$", "", str(t or ""))
+    return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii").strip().lower()
 
 
 class Falha(Exception):
@@ -128,6 +136,21 @@ def processar(fonte, get=requests.get, pasta=PASTA):
         feicoes = [f for f in feicoes if str((f.get("properties") or {}).get(filtro["campo"], "")).strip().lower() in quer]
         if not feicoes:
             raise Falha(f"o filtro {filtro['valores']} não encontrou nenhuma feição em {filtro['campo']!r}")
+    cobertos = list(fonte["municipios"])
+    cm = fonte.get("campo_municipio")  # serviço nacional: fica só com os municípios do painel e declara só os que de fato apareceram
+    if cm:
+        quer = {_norm(n): n for n in fonte["municipios"]}
+        achou = {}
+        mantidas = []
+        for f in feicoes:
+            n = quer.get(_norm((f.get("properties") or {}).get(cm)))
+            if n:
+                achou[n] = achou.get(n, 0) + 1
+                mantidas.append(f)
+        feicoes = mantidas
+        if not feicoes:
+            raise Falha(f"nenhum município do painel apareceu no campo {cm!r}")
+        cobertos = sorted(achou)
     campo = fonte.get("campo_classe")
     classes = Counter(str((f.get("properties") or {}).get(campo, "")).strip() for f in feicoes) if campo else Counter()
     mapa = {k.lower(): int(v) for k, v in (fonte.get("mapa") or {}).items()}
@@ -149,9 +172,9 @@ def processar(fonte, get=requests.get, pasta=PASTA):
     pasta.mkdir(parents=True, exist_ok=True)
     (pasta / nome_arq).write_text(texto, encoding="utf-8")
     ar.registrar({"arquivo": nome_arq, "nome": fonte["nome"], "orgao": fonte["orgao"], "ano": str(fonte.get("ano", "")), "tipo": fonte["tipo"],
-                  "municipios": fonte["municipios"], "url": fonte.get("url_pagina") or fonte["url"], "classes": mapa,
+                  "municipios": cobertos, "url": fonte.get("url_pagina") or fonte["url"], "classes": mapa,
                   "baixado_em": datetime.now(timezone.utc).strftime("%Y-%m-%d")}, pasta)
-    return {"id": fonte["id"], "arquivo": nome_arq, "kb": len(conteudo) // 1024, "classes_encontradas": dict(classes), "colunas": colunas, **est}
+    return {"id": fonte["id"], "arquivo": nome_arq, "kb": len(conteudo) // 1024, "classes_encontradas": dict(classes), "colunas": colunas, "municipios_cobertos": cobertos, **est}
 
 
 def baixar(fontes, get=requests.get, pasta=PASTA):
@@ -223,6 +246,8 @@ def relatorio(resultados, inspecoes=()):
             if r:
                 md.append(f"Classes encontradas em **{f['nome']}**: {r['classes_encontradas']}")
                 md.append(f"Colunas da fonte: {r.get('colunas')}")
+                if f.get("campo_municipio"):
+                    md.append(f"Municípios do painel com áreas nesta fonte: {len(r['municipios_cobertos'])} de {len(f['municipios'])}: {', '.join(r['municipios_cobertos'])}")
         md.append("")
     for t in inspecoes:
         md.append(t)
