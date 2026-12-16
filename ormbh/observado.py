@@ -107,10 +107,21 @@ def municipio_mais_proximo(lat, lon, limite_km=25):
 # ------------------------------------------------------------------ ANA
 def estacoes_ana(get=requests.get):
     """Estações telemétricas ativas da ANA dentro da região. [{codigo, nome, lat, lon, rio, operadora, municipio, municipio_ref}]."""
-    r = get(f"{ANA}/ListaEstacoesTelemetricas", params={"statusEstacoes": "0", "origem": ""}, headers=UA, timeout=(10, 60))
-    r.raise_for_status()
+    r, ultimo = None, None
+    for tentativa in range(3):  # o servidor da ANA às vezes devolve 504; a lista costuma vir na tentativa seguinte
+        try:
+            r = get(f"{ANA}/ListaEstacoesTelemetricas", params={"statusEstacoes": "0", "origem": ""}, headers=UA, timeout=(10, 90))
+            r.raise_for_status()
+            linhas = ler_xml(r.text)
+            break
+        except (requests.RequestException, ValueError, ET.ParseError) as e:
+            r, ultimo = None, e
+            if tentativa < 2:
+                time.sleep(4 * (tentativa + 1))
+    if r is None:
+        raise ultimo
     saida = []
-    for d in ler_xml(r.text):
+    for d in linhas:
         cod = _campo(d, "codestacao", "codigoestacao", "codigo")
         lat, lon = _num(_campo(d, "latitude", "lat")), _num(_campo(d, "longitude", "lon", "long"))
         if not cod or not dentro(lat, lon):
