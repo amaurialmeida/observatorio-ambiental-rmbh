@@ -94,6 +94,22 @@ def sonda_cemaden():
         out.append("Amostra de horas informadas: " + "; ".join(f"{e['nome']}: {e['hora_texto']} (chuva {e['chuva']})" for e in ests[:6]))
     except Exception as e:
         out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
+    # Teste de leitura do canal do próprio Cemaden (mapa interativo). Só diagnóstico: o painel não usa isto.
+    for url in ("http://sjc.salvar.cemaden.gov.br/resources/graficos/interativo/getJson2.php?uf=MG",
+                "https://sjc.salvar.cemaden.gov.br/resources/graficos/interativo/getJson2.php?uf=MG"):
+        try:
+            r = requests.get(url, headers=ob.UA, timeout=(10, 60))
+            corpo = r.text
+            out.append(f"- Canal do Cemaden {url}: HTTP {r.status_code}, {len(corpo)} caracteres. Início: {corpo[:700]!r}")
+            try:
+                j = r.json()
+                itens = j if isinstance(j, list) else (j.get("estacoes") or j.get("features") or [])
+                out.append(f"  - JSON válido, {len(itens)} itens. 1º: {str(itens[0])[:500] if itens else '—'}")
+            except ValueError:
+                pass
+            break
+        except Exception as e:
+            out.append(f"- Canal do Cemaden {url}: FALHOU {e.__class__.__name__}: {str(e)[:150]}")
     return bloco("Cemaden (cópia publicada pelo SGB)", out)
 
 
