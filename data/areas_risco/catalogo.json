@@ -17,5 +17,41 @@
    "muito alto": 3
   },
   "baixado_em": "2026-12-16"
+ },
+ {
+  "arquivo": "sgb-risco-geologico-mg.geojson",
+  "nome": "Setorização de risco geológico (SGB/CPRM, camada nacional), municípios do painel",
+  "orgao": "SGB/CPRM",
+  "ano": "",
+  "tipo": "suscetibilidade",
+  "municipios": [
+   "Belo Vale",
+   "Betim",
+   "Brumadinho",
+   "Caeté",
+   "Contagem",
+   "Esmeraldas",
+   "Ibirité",
+   "Igarapé",
+   "Itaguara",
+   "Nova Lima",
+   "Pará de Minas",
+   "Raposos",
+   "Ribeirão das Neves",
+   "Rio Acima",
+   "Sabará",
+   "Santa Luzia",
+   "Sete Lagoas",
+   "Vespasiano"
+  ],
+  "url": "https://geoportal.sgb.gov.br/server/rest/services/gestaoterritorial/risco/MapServer",
+  "classes": {
+   "médio": 2,
+   "medio": 2,
+   "alto": 3,
+   "muito alto": 3,
+   "baixo": 1
+  },
+  "baixado_em": "2026-12-16"
  }
 ]
