@@ -70,10 +70,27 @@ def sonda_ana():
 def sonda_cemaden():
     out = []
     try:
-        r = requests.get(ob.CEMADEN, headers=ob.UA, timeout=(10, 90), params={"where": "uf='MG'", "outFields": "*", "returnGeometry": "false", "f": "json", "resultRecordCount": 5})
-        out += [f"HTTP {r.status_code}.", "```", r.text[:900].replace("```", "'''"), "```"]
+        base = {"outFields": "*", "f": "json"}
+
+        def consulta(rotulo, **extra):
+            try:
+                r = requests.get(ob.CEMADEN, headers=ob.UA, timeout=(10, 90), params={**base, **extra})
+                out.append(f"- {rotulo}: HTTP {r.status_code}")
+                return r.json()
+            except Exception as e:
+                out.append(f"- {rotulo}: FALHOU {e.__class__.__name__}: {str(e)[:150]}")
+                return {}
+        for rot, w in (("total de estações (where 1=1)", "1=1"), ("com uf='MG'", "uf='MG'")):
+            d = consulta(rot, where=w, returnCountOnly="true")
+            out.append(f"  - contagem: {d.get('count')}")
+        d = consulta("3 estações de exemplo", where="1=1", resultRecordCount=3, returnGeometry="true", outSR=4326)
+        out.append("  - campos: " + ", ".join(f"{c.get('name')}({c.get('type', '').replace('esriFieldType', '')})" for c in d.get("fields", [])))
+        for f in (d.get("features") or [])[:3]:
+            out.append(f"  - exemplo: {str(f.get('attributes'))[:600]} geometria: {str(f.get('geometry'))[:120]}")
+        d = consulta("valores distintos de uf", where="1=1", outFields="uf", returnGeometry="false", returnDistinctValues="true")
+        out.append("  - ufs: " + ", ".join(sorted({str((f.get('attributes') or {}).get('uf')) for f in d.get("features", [])})))
         ests = ob.cemaden()
-        out.append(f"Estações dentro da região: **{len(ests)}**. Situações: { {s: sum(1 for e in ests if e['situacao'] == s) for s in {e['situacao'] for e in ests}} }")
+        out.append(f"Leitura pelo painel: estações dentro da região: **{len(ests)}**. Situações: { {s: sum(1 for e in ests if e['situacao'] == s) for s in {e['situacao'] for e in ests}} }")
         out.append("Amostra de horas informadas: " + "; ".join(f"{e['nome']}: {e['hora_texto']} (chuva {e['chuva']})" for e in ests[:6]))
     except Exception as e:
         out.append(f"FALHOU: {e.__class__.__name__}: {str(e)[:300]}")
