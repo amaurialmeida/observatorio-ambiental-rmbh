@@ -1,4 +1,4 @@
-# Fontes observadas · sonda de 14/12/2026 14:57 UTC
+# Fontes observadas · sonda de 16/12/2026 03:19 UTC
 
 ## ANA · telemetria
 
@@ -17,38 +17,23 @@ Lista de estações: HTTP 200, 4027694 caracteres.
                 <xs:element name="CodEstacao" type="xs:string" minOccurs="0" />
                 <xs:element name="Bacia" type="xs:string" minOccu
 ```
-Linhas lidas: 5529. Campos da 1ª linha: ['element']
+Linhas lidas: 5528. Campos da 1ª linha: ['altitude', 'bacia', 'codestacao', 'codrio', 'latitude', 'longitude', 'municipio-uf', 'nomeestacao', 'nomerio', 'operadora', 'origem', 'responsavel', 'statusestacao', 'subbacia']
 Estações dentro da região (bbox): **47**. Operadoras vistas: ['00082 - SGB-CPRM - Serviço Geológico do Brasil', '00101 - IGAM-MG - Instituto Mineiro de Gestão das Águas', '00205 - FERTILIGAS - Fertiligas Industria e Comércio Ltda.', '00340 - ANGLO GOLD - ANGLO GOLD', '00596 - OPM - OPM Empreendimentos S.A', '00614 - RETIRO BAIXO - Retiro Baixo Energética S.A', '00655 - SÃO GONÇALO - São Gonçalo Energia Ltda.', '00694 - ITAUNENSE - COMPANHIA ITAUNENSE ENERGIA E PARTICIPAÇÕES', '00748 - MACAÚBAS - Macaúbas Energia Renovável Ltda', '00749 - MF PROJETOS - MF Projetos em Energia Ltda', '00954 - DUALBASE - Dualbase Tecnologia Eletronica Ltda', '01061 - CEMIG LESTE - CEMIG  Geração Leste S.A.', '01123 - SZO - SZO Empreendimentos Ltda.', '01175 - GÊNESIS - Gênesis Energia S.A', '01179 - PACÍFICO - Pacífico Mascarenhas Energética Ltda.']
 Amostra: 01943010 CAETÉ (None, Caeté); 01943146 CGH MARZAGÃO BARRAMENTO (None, Sabará); 02043063 UHE PETI SÃO GONÇALO DO RIO ACIMA (None, Barão de Cocais); 40260000 CGH DOUTOR AUGUSTO GONÇALVES BARRAMENTO (RIO SÃO JOÃO, Itaúna); 40710001 BELO VALE (RIO PARAOPEBA, Belo Vale); 40712000 CGH CAQUENDE JUSANTE (RIO MACAÚBAS / RB MACAÚBAS / PEDRA, Bonfim)
-- Estação 01943010, data no formato `%d/%m/%Y`: HTTP 200, 0 linhas. 1ª linha: <?xml version="1.0" encoding="utf-8"?>
-<DataTable xmlns="http://MRCS/">
-  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-
-- Estação 01943010, data no formato `%Y-%m-%d`: HTTP 200, 0 linhas. 1ª linha: <?xml version="1.0" encoding="utf-8"?>
-<DataTable xmlns="http://MRCS/">
-  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-
-  - Leitura interpretada: {'ultima': None, 'nivel': None, 'vazao': None, 'chuva_24h': None, 'n': 0}
-- Estação 01943146, data no formato `%d/%m/%Y`: HTTP 200, 0 linhas. 1ª linha: <?xml version="1.0" encoding="utf-8"?>
-<DataTable xmlns="http://MRCS/">
-  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-
-- Estação 01943146, data no formato `%Y-%m-%d`: HTTP 200, 0 linhas. 1ª linha: <?xml version="1.0" encoding="utf-8"?>
-<DataTable xmlns="http://MRCS/">
-  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-
-  - Leitura interpretada: {'ultima': None, 'nivel': None, 'vazao': None, 'chuva_24h': None, 'n': 0}
-- Estação 02043063, data no formato `%d/%m/%Y`: HTTP 200, 0 linhas. 1ª linha: <?xml version="1.0" encoding="utf-8"?>
-<DataTable xmlns="http://MRCS/">
-  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-
-- Estação 02043063, data no formato `%Y-%m-%d`: HTTP 200, 0 linhas. 1ª linha: <?xml version="1.0" encoding="utf-8"?>
-<DataTable xmlns="http://MRCS/">
-  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-
-  - Leitura interpretada: {'ultima': None, 'nivel': None, 'vazao': None, 'chuva_24h': None, 'n': 0}
+- Estação 40710001 BELO VALE (00101 - IGAM-MG - Instituto Mineiro de Gestão das Águas): HTTP 200, 287 linhas. 1ª linha: {'codestacao': '40710001', 'datahora': '2026-12-15 23:30:00', 'vazao': '50.86', 'nivel': '125.00', 'chuva': '0.00'}
+  - Leitura interpretada: {'ultima': datetime.datetime(2026, 12, 15, 23, 30, tzinfo=datetime.timezone(datetime.timedelta(days=-1, seconds=75600))), 'nivel': 125.0, 'nivel_em': datetime.datetime(2026, 12, 15, 23, 30, tzinfo=datetime.timezone(datetime.timedelta(days=-1, seconds=75600))), 'vazao': 50.86, 'chuva_24h': 0.0, 'n': 191}
+- Estação 40740000 ALBERTO FLORES (00082 - SGB-CPRM - Serviço Geológico do Brasil): HTTP 200, 285 linhas. 1ª linha: {'codestacao': '40740000', 'datahora': '2026-12-15 23:00:00', 'vazao': '99.98', 'nivel': '287.00', 'chuva': '0.00'}
+  - Leitura interpretada: {'ultima': datetime.datetime(2026, 12, 15, 23, 0, tzinfo=datetime.timezone(datetime.timedelta(days=-1, seconds=75600))), 'nivel': 287.0, 'nivel_em': datetime.datetime(2026, 12, 15, 23, 0, tzinfo=datetime.timezone(datetime.timedelta(days=-1, seconds=75600))), 'vazao': 99.98, 'chuva_24h': 0.0, 'n': 189}
+Estações testadas: 14. Com leituras nos últimos 3 dias: **13**.
 
 ## Cemaden (cópia publicada pelo SGB)
 
 HTTP 200.
 ```
-{"error":{"code":503,"message":"Error handling service request :Wait timeout for the request exceeded.","details":[]}}
+{"displayFieldName":"codestacao","fieldAliases":{"OBJECTID":"OBJECTID","codestacao":"codestacao","latitude":"latitude","longitude":"longitude","cidade":"cidade","nome":"nome","tipo":"tipo","uf":"uf","chuva":"chuva","dataHora":"dataHora"},"fields":[{"name":"OBJECTID","type":"esriFieldTypeOID","alias":"OBJECTID"},{"name":"codestacao","type":"esriFieldTypeString","alias":"codestacao","length":30},{"name":"latitude","type":"esriFieldTypeDouble","alias":"latitude"},{"name":"longitude","type":"esriFieldTypeDouble","alias":"longitude"},{"name":"cidade","type":"esriFieldTypeString","alias":"cidade","length":30},{"name":"nome","type":"esriFieldTypeString","alias":"nome","length":30},{"name":"tipo","type":"esriFieldTypeString","alias":"tipo","length":30},{"name":"uf","type":"esriFieldTypeString","alias":"uf","length":30},{"name":"chuva","type":"esriFieldTypeDouble","alias":"chuva"},{"name":"dataHo
 ```
-FALHOU: ReadTimeout: HTTPSConnectionPool(host='geoportal.sgb.gov.br', port=443): Read timed out. (read timeout=60)
+Estações dentro da região: **0**. Situações: {}
+Amostra de horas informadas: 
 
 ## MapBiomas Alerta
 
