@@ -75,6 +75,9 @@ def feicoes_csv_wkt(url, campo_geom, get=requests.get, limite_mb=60):
     """Feições de um CSV com uma coluna de geometria em WKT (como o portal de dados abertos da PBH)."""
     from shapely import wkt
     from shapely.geometry import mapping
+    local = Path(__file__).resolve().parent.parent / "data" / "areas_risco" / "origem" / Path(url).name
+    if local.exists():  # plano B: arquivo baixado à mão e colocado em data/areas_risco/origem/ (útil se o portal estiver fora do ar)
+        _CSV_CACHE[url] = local.read_text(encoding="utf-8-sig", errors="replace")
     if url in _CSV_CACHE:  # várias fontes (inundação, escorregamento) usam o mesmo arquivo: baixa uma vez só
         texto = _CSV_CACHE[url]
     else:
