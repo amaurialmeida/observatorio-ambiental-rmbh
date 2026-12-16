@@ -80,7 +80,8 @@ def _aba_cemaden():
     if reserva:
         st.info(f"Mostrando a última leitura boa, de {_hora(quando)}.")
     if not dados:
-        st.info("A consulta funcionou, mas não há estações do Cemaden na região nessa cópia.")
+        st.info("Esta cópia do Cemaden publicada pelo SGB não traz pluviômetros da região: em 16/12/2026 ela tinha só 242 registros antigos (2019) de outro estado. "
+                "Isso não significa que não haja pluviômetros na RMBH. Consulte o Cemaden (mapa interativo) e a Defesa Civil (199).")
         return
     recentes = sum(1 for e in dados if e["situacao"] == "recente")
     c1, c2 = st.columns(2)
