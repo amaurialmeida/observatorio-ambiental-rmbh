@@ -4,7 +4,8 @@ import streamlit as st
 
 from .. import saude
 
-ICONE = {"ok": "🟢", "reserva": "🟠", "falha": "🔴", "sem_consulta": "⚪"}
+# Cor da célula "Estado" (sem emoji colorido, que não aparece no Chrome do Windows 10)
+COR_ESTADO = {"ok": "#4caf50", "reserva": "#f08c32", "falha": "#cd302c", "sem_consulta": "#cbd5e1"}
 
 
 def render(*args):
@@ -22,7 +23,7 @@ def render(*args):
         est, reg = saude.estado(chave)
         t = teste.get(chave)
         linhas.append({
-            "Estado": f"{ICONE[est]} {saude.ROTULO_ESTADO[est]}",
+            "Estado": saude.ROTULO_ESTADO[est],
             "Dado": nome,
             "Fonte": provedor,
             "Último sucesso": saude.hora_br(reg["ultimo_ok"]) if reg else "—",
@@ -33,7 +34,12 @@ def render(*args):
             "Alimenta": alimenta,
             "Reaproveita a resposta por": cache,
         })
-    st.dataframe(pd.DataFrame(linhas), hide_index=True, width="stretch")
+    df = pd.DataFrame(linhas)
+    cores = {saude.ROTULO_ESTADO[k]: v for k, v in COR_ESTADO.items()}
+    sty = df.style
+    aplicar = getattr(sty, "map", None) or sty.applymap
+    st.dataframe(aplicar(lambda v: f"background-color: {cores[v]}; color: #14201a; font-weight: 600" if v in cores else "", subset=["Estado"]),
+                 hide_index=True, width="stretch")
     st.caption("“Ainda não consultada” significa que ninguém abriu, desde que o servidor ligou, uma tela que usa essa fonte. "
                "Abra o Painel Geral e volte aqui, ou use o botão de teste. A fonte FIRMS só é consultada se a chave FIRMS_MAP_KEY estiver nos Secrets.")
 
