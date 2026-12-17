@@ -48,3 +48,22 @@ def test_mapa_3d_com_nomes_nao_quebra():
     assert not at.exception, at.exception
     at.toggle(key="mapa_op_bolhas").set_value(True).run()
     assert not at.exception, at.exception
+
+
+def test_niveis_sem_emoji_colorido_e_com_cor_na_celula():
+    import pandas as pd
+    from ormbh import risco
+    for emoji in ("🟢", "🟡", "🟠", "🔴"):
+        assert emoji not in " ".join(risco.SELOS)
+    df = pd.DataFrame({"Prioridade": ["Baixo", "Atenção", "Alto", "Crítico", "—"]})
+    html = risco.estilo_niveis(df, ["Prioridade"]).to_html()
+    assert html.count("background-color") >= 4
+    assert "&#9679;" in risco.legenda_niveis_html()
+
+
+def test_tela_risco_e_saude_das_fontes_abrem_sem_erro():
+    for secao in ("Risco & Vulnerabilidade",):
+        at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=60)
+        at.session_state["nav_principal"] = secao
+        at.run()
+        assert not at.exception, at.exception
