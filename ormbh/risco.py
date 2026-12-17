@@ -21,7 +21,8 @@ from .config import COORDENADAS_MUNICIPIOS, MUNICIPIOS_TODOS
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 INFODENGUE = "https://info.dengue.mat.br/api/alertcity"
 NIVEIS = ["Baixo", "Atenção", "Alto", "Crítico"]
-SELOS = ["🟢 Baixo", "🟡 Atenção", "🟠 Alto", "🔴 Crítico"]
+# Sem emoji: 🟢🟡🟠 (Unicode 12) viram quadrado no Chrome do Windows 10. A cor vem do estilo da célula (estilo_niveis).
+SELOS = ["Baixo", "Atenção", "Alto", "Crítico"]
 LIMITES_CHUVA_DIA = (20, 50, 100)  # mm/dia: Atenção, Alto, Crítico
 
 _ULTIMO = {}  # último resultado bom por fonte: {"chuva": (dados, datahora)}
@@ -30,6 +31,27 @@ _ULTIMO = {}  # último resultado bom por fonte: {"chuva": (dados, datahora)}
 TEXTO_LIMIARES = (":material/science: **Limiares em validação.** As faixas de chuva (20, 50 e 100 mm/dia), qualidade do ar (AQI 50, 100 e 150) e focos de calor "
                   "(1, 3 e 10 em 48 h) são referências provisórias, ainda não validadas pela Defesa Civil. Dengue usa os níveis do InfoDengue. "
                   "Não use estas faixas como critério de decisão.")
+
+
+def estilo_niveis(df, colunas, cores=None):
+    """Pinta as células cujo texto é um nível (Baixo/Atenção/Alto/Crítico). Funciona em qualquer navegador, sem emoji."""
+    cores = cores or {n: c for n, c in zip(NIVEIS, CORES_NIVEL)}
+
+    def pinta(v):
+        c = cores.get(v)
+        if not c:
+            return ""
+        return f"background-color: rgb({c[0]},{c[1]},{c[2]}); color: {'#ffffff' if v in ('Crítico',) else '#14201a'}; font-weight: 600"
+    sty = df.style
+    aplicar = getattr(sty, "map", None) or sty.applymap
+    return aplicar(pinta, subset=[c for c in colunas if c in df.columns])
+
+
+def legenda_niveis_html():
+    """Legenda de níveis com bolinhas desenhadas em CSS (sem emoji)."""
+    itens = "".join(f"<span style='white-space:nowrap'><span style='color:rgb({c[0]},{c[1]},{c[2]});font-size:15px'>&#9679;</span> {n}</span>"
+                    for n, c in zip(NIVEIS, CORES_NIVEL))
+    return itens + "<span style='white-space:nowrap'><span style='color:#94a3b8;font-size:15px'>&#9679;</span> Sem dados</span>"
 
 
 def aviso_limiares(curto=False):
