@@ -9,7 +9,7 @@ from ..config import LENTES, VISTAS_MAPA
 from ..fichas import contar_fichas, diagnostico_fichas, exibir_perfil_municipal
 from ..hexmap import construir_hexagonos, exibir_mapa_hexagonal
 from ..recorte import nomes_do_recorte, recorte_de, seletor_recorte
-from ..risco import LENTES_RISCO, NIVEIS, SELOS, acrescentar_risco, aviso_limiares
+from ..risco import LENTES_RISCO, NIVEIS, acrescentar_risco, aviso_limiares, legenda_niveis_html
 
 
 def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, municipio_selecionado):
@@ -57,7 +57,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                     st.warning("Fonte indisponível agora. Nenhum valor foi estimado: os hexágonos ficam cinza.")
                 elif meta["reserva"]:
                     st.warning(f"A fonte não respondeu. Mostrando o último resultado, de {saude.hora_br(meta['quando'])}.")
-                st.markdown("<div class='map-legend'>" + "　".join(SELOS) + "　⬜ Sem dados　|　Âmbar: município em foco　|　Clique em um hexágono para abrir o perfil</div>", unsafe_allow_html=True)
+                st.markdown("<div class='map-legend'>" + legenda_niveis_html().replace("</span><span", "</span>　<span") + "　|　Âmbar: município em foco　|　Clique em um hexágono para abrir o perfil</div>", unsafe_allow_html=True)
                 aviso_limiares(curto=True)
             else:
                 st.markdown("<div class='map-legend'>▰ Menor valor　▰ Médio　▰ Maior valor　|　Âmbar: município em foco　|　Clique em um hexágono para abrir o perfil</div>", unsafe_allow_html=True)
