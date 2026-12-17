@@ -41,13 +41,16 @@ TILES_3D = {
     "Terreno": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
 }
 CAMADAS = ["Fronteiras", "Dengue", "Chuva", "Queimadas", "Ar"]
+# Ícones Material (:material/...) vêm da fonte do próprio Streamlit e aparecem igual no Chrome do Windows 10 e no Android.
+# Emojis recentes (mosquito, tubo de ensaio, cubo) não existem nas fontes do Windows 10.
 ROTULO_CAMADA = {
-    "Fronteiras": "Fronteiras",
-    "Dengue": "🦟 Dengue",
-    "Chuva": "🌧️ Chuva (mm)",
-    "Queimadas": "🔥 Queimadas",
-    "Ar": "💨 Qualidade do ar",
+    "Fronteiras": ":material/border_outer: Fronteiras",
+    "Dengue": ":material/pest_control: Dengue",
+    "Chuva": ":material/water_drop: Chuva (mm)",
+    "Queimadas": ":material/local_fire_department: Queimadas",
+    "Ar": ":material/air: Qualidade do ar",
 }
+ROTULO_BASE = {"Satélite": ":material/satellite_alt: Satélite", "Terreno": ":material/terrain: Terreno"}
 FONTE_CAMADA = {
     "Dengue": "Nível de alerta do InfoDengue na semana mais recente.",
     "Chuva": "Maior chuva diária prevista nos próximos 7 dias (Open-Meteo, modelo). Faixas: 20, 50 e 100 mm/dia.",
@@ -141,9 +144,9 @@ def _legenda_niveis():
 def _legenda_temp(minimo, maximo):
     return (
         '<div style="margin:6px 0;font-size:12px;color:#cfe2da;display:flex;align-items:center;gap:8px">'
-        f"<span>🔵 {minimo:.0f} °C</span>"
+        f"<span>{minimo:.0f} °C</span>"
         '<span style="flex:0 0 140px;height:8px;border-radius:6px;background:linear-gradient(90deg,rgb(30,110,220),rgb(245,205,60),rgb(215,45,45))"></span>'
-        f'<span>{maximo:.0f} °C 🔴</span><span style="color:#88a79c">bolhas: temperatura atual, relativa ao conjunto</span></div>'
+        f'<span>{maximo:.0f} °C</span><span style="color:#88a79c">bolhas: temperatura atual, relativa ao conjunto</span></div>'
     )
 
 
@@ -199,7 +202,7 @@ def _popup_meteorologico(nome, leitura):
     )
 
 
-def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos):
+def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidade=None):
     """Mapa Leaflet 2D com LayerControl, bases Esri/OSM e pop-ups reais."""
     mapa = folium.Map(location=[-19.90, -44.03], zoom_start=8.6, control_scale=True, tiles=None)
     folium.TileLayer(
@@ -233,9 +236,35 @@ def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos):
             name=nome,
             style_function=lambda _feature, fill=cor: {"color": "#d8f3e6", "weight": 1.3, "fillColor": fill, "fillOpacity": 0.62},
             highlight_function=lambda _feature: {"color": "#ffffff", "weight": 3, "fillOpacity": 0.78},
-            tooltip=folium.Tooltip(escape(str(tip)).replace("\n", "<br>")),
+            tooltip=folium.Tooltip(f"<b>{escape(nome)}</b><br>" + escape(str(tip)).replace("\n", "<br>")),
         ).add_to(fronteiras)
     fronteiras.add_to(mapa)
+
+    # Nome de cada município em negrito, fonte pequena, com contorno escuro para ler sobre satélite e mapa claro.
+    nomes_fg = folium.FeatureGroup(name="Nomes dos municípios", show=True)
+    for f in feicoes:
+        folium.Marker(
+            location=[f["ponto"][1], f["ponto"][0]],
+            icon=folium.DivIcon(
+                icon_size=(120, 14), icon_anchor=(60, 7),
+                html=("<div style='width:120px;text-align:center;font:700 10px Arial,sans-serif;color:#fff;white-space:nowrap;"
+                      "text-shadow:-1px -1px 2px #000,1px -1px 2px #000,-1px 1px 2px #000,1px 1px 2px #000;pointer-events:none'>"
+                      f"{escape(f['nome'])}</div>")),
+        ).add_to(nomes_fg)
+    nomes_fg.add_to(mapa)
+
+    # Município escolhido no Painel Geral: o mapa enquadra a cidade e abre o balão com os dados da camada.
+    alvo = next((f for f in feicoes if f["nome"] == cidade), None) if cidade else None
+    if alvo:
+        from shapely.geometry import shape
+        minx, miny, maxx, maxy = shape(alvo["geometry"]).bounds
+        mapa.fit_bounds([[miny, minx], [maxy, maxx]], max_zoom=11)
+        _, texto = niveis.get(cidade, (None, "Sem dados desta fonte"))
+        folium.CircleMarker(
+            location=[alvo["ponto"][1], alvo["ponto"][0]], radius=12, color="#ffd54a", weight=3, fill=False,
+            popup=folium.Popup(f"<div style='font-family:Arial,sans-serif;min-width:200px'><b style='font-size:15px'>{escape(cidade)}</b><br>"
+                               f"{escape(str(texto))}</div>", max_width=300, show=True),
+        ).add_to(mapa)
 
     if bolhas:
         leituras = _leituras_temperatura()
@@ -271,19 +300,26 @@ def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos):
     # Ao clicar/abrir, o usuário vê as duas bases, as fronteiras e, quando ativa,
     # a camada de bolhas; o controle pode ser recolhido novamente pelo próprio Leaflet.
     folium.LayerControl(collapsed=True, position="topright").add_to(mapa)
-    st_folium(mapa, height=altura, use_container_width=True, returned_objects=[], key=f"{key}_leaflet_{base}_{int(bolhas)}")
+    st_folium(mapa, height=altura, use_container_width=True, returned_objects=[], key=f"{key}_leaflet_{base}_{int(bolhas)}_{camada}_{cidade or ''}")
+
+
+def abrir_camada(camada, cidade=None, key="mapa_op"):
+    """Usado como on_click no Painel Geral: troca a camada do mapa e, se vier, destaca o município."""
+    st.session_state[f"{key}_camada"] = camada
+    st.session_state[f"{key}_cidade"] = cidade
+    st.session_state["_mapa_aviso"] = camada
 
 
 def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op"):
     """Desenha os controles e o mapa; dados das camadas chegam já consultados pela página."""
     c1, c2 = st.columns([1.1, 3])
     with c1:
-        base = _escolha("Base do mapa", ["Satélite", "Terreno"], "Satélite", f"{key}_base")
+        base = _escolha("Base do mapa", ["Satélite", "Terreno"], "Satélite", f"{key}_base", lambda b: ROTULO_BASE[b])
     with c2:
         camada = _escolha("Camada de dados", CAMADAS, "Fronteiras", f"{key}_camada", lambda c: ROTULO_CAMADA[c])
     t1, t2, _ = st.columns([1.2, 1, 2])
-    bolhas = t1.toggle("🌡️ Bolhas de temperatura", key=f"{key}_bolhas")
-    em_3d = t2.toggle("🧊 3D", key=f"{key}_3d")
+    bolhas = t1.toggle(":material/thermostat: Bolhas de temperatura", key=f"{key}_bolhas")
+    em_3d = t2.toggle(":material/view_in_ar: 3D", key=f"{key}_3d")
 
     feicoes = _base_geometrias()
     if not feicoes:
@@ -291,6 +327,11 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
         return
 
     niveis = _niveis_camada(camada, chuva, dengue, ar, focos)
+    cidade = st.session_state.get(f"{key}_cidade")
+    if cidade:
+        a, b = st.columns([4, 1])
+        a.caption(f"Município em destaque: **{cidade}**")
+        b.button("Limpar", key=f"{key}_limpar", on_click=lambda: st.session_state.update({f"{key}_cidade": None}), width="stretch")
     avisos = []
     if camada == "Queimadas" and not tem_chave_firms:
         avisos.append("A camada de queimadas precisa da chave gratuita da NASA FIRMS (FIRMS_MAP_KEY nos Secrets do Streamlit).")
@@ -298,7 +339,7 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
         avisos.append("Esta fonte não respondeu agora. Os municípios ficam cinza; nada foi estimado.")
 
     if not em_3d:
-        _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos)
+        _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidade)
         for aviso in avisos:
             st.warning(aviso)
     else:
@@ -335,6 +376,10 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
                 highlight_color=[255, 255, 255, 60],
             ),
         ]
+        nomes3d = [{"pos": f["ponto"] + [elevacao.get(f["nome"], 0) + 40], "nome": f["nome"]} for f in feicoes]
+        camadas.append(pdk.Layer("TextLayer", id="nomes", data=nomes3d, get_position="pos", get_text="nome", get_size=11, size_units="pixels",
+                                 get_color=[255, 255, 255, 255], font_weight=700, outline_width=3, outline_color=[0, 0, 0, 230],
+                                 get_alignment_baseline="'center'", get_text_anchor="'middle'", billboard=True, pickable=False))
         if bolhas:
             temps = com_reserva("temp", temp_cache)[0]
             if not temps:
