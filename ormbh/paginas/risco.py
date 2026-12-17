@@ -6,7 +6,7 @@ import streamlit as st
 from .. import saude
 from ..fichas import carregar_ficha
 from ..recorte import nomes_do_recorte, recorte_de, seletor_recorte
-from ..risco import SELOS, aviso_limiares, chuva_cache, com_reserva, dengue_cache, nivel_chuva, tendencia, ultima_semana
+from ..risco import SELOS, aviso_limiares, estilo_niveis, chuva_cache, com_reserva, dengue_cache, nivel_chuva, tendencia, ultima_semana
 
 
 def _hora(dt):
@@ -91,7 +91,8 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
         k4.metric("Cidades com dengue em nível Laranja ou Vermelho", "—")
 
     st.markdown("#### Cidades por prioridade")
-    st.dataframe(df.drop(columns=["_prio"]), hide_index=True, width="stretch", height=460)
+    st.dataframe(estilo_niveis(df.drop(columns=["_prio"]), ["Prioridade", "Nível chuva", "Nível dengue"]),
+                 hide_index=True, width="stretch", height=460)
     st.caption(f"Chuva atualizada em {_hora(quando_chuva)} · Dengue atualizada em {_hora(quando_den)} · "
                "Esgoto e desastres vêm das fichas (dados fixos, ver ano e fonte em cada ficha).")
 
