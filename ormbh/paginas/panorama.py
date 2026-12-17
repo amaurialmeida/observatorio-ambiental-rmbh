@@ -144,6 +144,11 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
     else:
         st.caption("🔔 Avisos do INMET indisponíveis agora. Isso não significa ausência de avisos.")
 
+    camada_nova = st.session_state.pop("_mapa_aviso", None)
+    if camada_nova:
+        rot = {"Chuva": "Chuva (mm)", "Dengue": "Dengue", "Ar": "Qualidade do ar", "Queimadas": "Queimadas"}.get(camada_nova, camada_nova)
+        st.toast(f"Mapa trocado para {rot}. Ele fica acima ou ao lado desta lista.")
+
     esq, dir_ = st.columns([2.1, 1.25], gap="medium")
     with esq:
         with st.container(border=True):
@@ -160,14 +165,16 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 linhas = '<div class="dash-panel-sub">Sem dados de chuva agora. Nenhum valor foi estimado.</div>'
             else:
                 maior = float(top["Máx. diário previsto (mm)"].iloc[0]) or 1.0
+                linhas = None
+            st.markdown('<div class="dash-panel-title">Ranking de Municípios</div>'
+                        '<div class="dash-panel-sub">Maior chuva diária prevista (mm) nos próximos 7 dias · toque em uma cidade para vê-la no mapa de chuva</div>'
+                        + (linhas or ""), unsafe_allow_html=True)
+            if linhas is None:
                 for _, r in top.iterrows():
                     v = float(r["Máx. diário previsto (mm)"])
-                    pct = max(8, v / maior * 100)
-                    linhas += (f'<div class="ranking-row"><div><div class="ranking-label"><b>{r["Município"]}</b></div>'
-                               f'<div class="rank-bar" style="width:{pct:.0f}%"></div></div><div class="ranking-value">{v:.0f}</div></div>')
-            st.markdown('<div class="dash-panel-title">Ranking de Municípios</div>'
-                        '<div class="dash-panel-sub">Maior chuva diária prevista (mm) nos próximos 7 dias</div>' + linhas,
-                        unsafe_allow_html=True)
+                    nome = r["Município"]
+                    st.button(f"{nome}  ·  {v:.0f} mm", key=f"rank_{nome}", width="stretch", on_click=mapa_operacional.abrir_camada, args=("Chuva", nome))
+                    st.markdown(f'<div class="rank-bar" style="width:{max(8, v / maior * 100):.0f}%;margin:-6px 0 8px 2px"></div>', unsafe_allow_html=True)
 
         with st.container(border=True):
             fatores = [
@@ -176,11 +183,13 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 ("Ar ruim (AQI > 100)", sum(1 for v in (ar or {}).values() if v["aqi"] > 100) if ar else None, "#a87954"),
                 ("Focos de calor detectados", sum(1 for v in (focos or {}).values() if v["n"] > 0) if focos is not None else None, "#d88d55"),
             ]
-            linhas = "".join(f'<div class="factor-row"><span class="factor-tag" style="background:{cor}22;color:{cor};">{nome}</span>'
-                             f'<span class="factor-pct">{_num(valor)}</span></div>' for nome, valor, cor in fatores)
             st.markdown('<div class="dash-panel-title">Alertas ativos por fator</div>'
-                        '<div class="dash-panel-sub">Número de municípios em cada situação, agora</div>' + linhas,
+                        '<div class="dash-panel-sub">Número de municípios em cada situação, agora · toque para abrir o mapa correspondente</div>',
                         unsafe_allow_html=True)
+            camada_do_fator = {"Chuva forte": "Chuva", "Dengue em alerta": "Dengue", "Ar ruim": "Ar", "Focos de calor": "Queimadas"}
+            for nome, valor, cor in fatores:
+                camada = next(c for k, c in camada_do_fator.items() if nome.startswith(k))
+                st.button(f"{nome}:  {_num(valor)}", key=f"fator_{camada}", width="stretch", on_click=mapa_operacional.abrir_camada, args=(camada, None))
 
         with st.container(border=True):
             cobertura, n_fichas = _cobertura_media()
