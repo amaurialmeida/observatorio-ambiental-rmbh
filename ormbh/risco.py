@@ -27,14 +27,14 @@ LIMITES_CHUVA_DIA = (20, 50, 100)  # mm/dia: Atenção, Alto, Crítico
 _ULTIMO = {}  # último resultado bom por fonte: {"chuva": (dados, datahora)}
 
 
-TEXTO_LIMIARES = ("🧪 **Limiares em validação.** As faixas de chuva (20, 50 e 100 mm/dia), qualidade do ar (AQI 50, 100 e 150) e focos de calor "
+TEXTO_LIMIARES = (":material/science: **Limiares em validação.** As faixas de chuva (20, 50 e 100 mm/dia), qualidade do ar (AQI 50, 100 e 150) e focos de calor "
                   "(1, 3 e 10 em 48 h) são referências provisórias, ainda não validadas pela Defesa Civil. Dengue usa os níveis do InfoDengue. "
                   "Não use estas faixas como critério de decisão.")
 
 
 def aviso_limiares(curto=False):
     """Etiqueta fixa mostrada onde os níveis de risco aparecem."""
-    st.caption("🧪 Limiares em validação com a Defesa Civil (referências provisórias)." if curto else TEXTO_LIMIARES)
+    st.caption(":material/science: Limiares em validação com a Defesa Civil (referências provisórias)." if curto else TEXTO_LIMIARES)
 
 
 def nivel_chuva(max_dia_mm):
