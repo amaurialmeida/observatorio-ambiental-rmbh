@@ -1,4 +1,4 @@
-# Áreas de risco · relatório de 16/12/2026 13:41 UTC
+# Áreas de risco · relatório de 18/12/2026 02:41 UTC
 
 | Fonte | Situação | Detalhes |
 |---|---|---|
