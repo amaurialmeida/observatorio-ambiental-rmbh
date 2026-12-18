@@ -67,3 +67,18 @@ def test_tela_risco_e_saude_das_fontes_abrem_sem_erro():
         at.session_state["nav_principal"] = secao
         at.run()
         assert not at.exception, at.exception
+
+
+def test_mapa_de_fronteiras_tem_botao_de_camadas_recolhido_e_nomes(monkeypatch):
+    import json
+    from conftest import _malhas_falsas
+    from ormbh import malhas
+    monkeypatch.setattr(malhas, "carregar_malhas_50", _malhas_falsas)
+    mapa, presentes, total = malhas.mapa_fronteiras()
+    html = mapa.get_root().render()
+    assert presentes > 0
+    for nome in ("Nomes dos municípios", "Fronteiras dos municípios", "True color / imagem de satélite", "OpenStreetMap"):
+        assert json.dumps(nome) in html, nome
+    assert '"collapsed": true' in html
+    assert html.count("L.control.layers") == 1
+    assert "text-shadow" in html and html.count("Belo Horizonte") >= 3  # nome escrito no mapa, além do balão e do aviso
