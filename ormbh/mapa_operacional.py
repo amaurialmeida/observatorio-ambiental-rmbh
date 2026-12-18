@@ -357,18 +357,18 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
             elevacao[nome] = elev
             registros.append({"type": "Feature", "geometry": f["geometry"], "properties": {"fill": cor, "elev": elev, "tip": tip}})
         camadas = [
-            pdk.Layer("TileLayer", id="base", data=TILES_3D[base], min_zoom=0, max_zoom=19, tile_size=256, pickable=False),
             pdk.Layer(
                 "GeoJsonLayer",
                 id="fronteiras",
                 data={"type": "FeatureCollection", "features": registros},
                 get_fill_color="properties.fill",
-                get_line_color=[216, 243, 230, 235],
+                get_line_color=[35, 55, 48, 230],
                 get_line_width=80,
                 line_width_min_pixels=1,
                 filled=True,
                 stroked=True,
                 extruded=True,
+                transitions={"getElevation": {"duration": 1400, "easing": "ease-in-out"}, "getFillColor": 900},
                 wireframe=True,
                 get_elevation="properties.elev",
                 pickable=True,
@@ -395,14 +395,18 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
                     pts.append({"pos": f["ponto"] + [elevacao.get(f["nome"], 0) + 80], "cor": _cor_temp(t, temp_min, temp_max) + [245], "tip": f"{f['nome']}\nTemperatura atual: {t:.1f} °C"})
                 camadas.append(pdk.Layer("ScatterplotLayer", id="temperatura", data=pts, get_position="pos", get_fill_color="cor", get_radius=1700, radius_min_pixels=6, radius_max_pixels=13, stroked=True, get_line_color=[255, 255, 255, 240], line_width_min_pixels=1.5, pickable=True))
                 st.markdown(_legenda_temp(temp_min, temp_max), unsafe_allow_html=True)
-        deck = pdk.Deck(layers=camadas, map_style=None, tooltip={"text": "{tip}"}, initial_view_state=pdk.ViewState(latitude=-19.90, longitude=-44.03, zoom=8.6, pitch=55, bearing=-12))
-        st.pydeck_chart(deck, height=altura, key=f"{key}_deck_{base}_{int(bolhas)}")
+        # Base CARTO/OpenStreetMap do próprio pydeck (funcionava no Chrome do Windows 10); a base de satélite da Esri em 3D deixava o mapa branco.
+        deck = pdk.Deck(layers=camadas, map_style="light", tooltip={"text": "{tip}"}, initial_view_state=pdk.ViewState(latitude=-19.90, longitude=-44.03, zoom=8.6, pitch=55, bearing=-12))
+        st.pydeck_chart(deck, height=altura, key=f"{key}_deck_{int(bolhas)}")
         for aviso in avisos:
             st.warning(aviso)
 
     if camada != "Fronteiras":
         st.markdown(_legenda_niveis(), unsafe_allow_html=True)
     nota = FONTE_CAMADA.get(camada, "Fronteiras oficiais do IBGE; cada cor identifica um município.")
-    st.caption(f"{nota} Imagens: Esri. Fronteiras: IBGE.")
+    if em_3d:
+        st.caption(f"{nota} Modo 3D: base CARTO/OpenStreetMap; arraste com o botão direito (ou dois dedos) para girar e inclinar. Fronteiras: IBGE.")
+    else:
+        st.caption(f"{nota} Imagens: Esri. Fronteiras: IBGE.")
     if camada != "Fronteiras":
         aviso_limiares(curto=True)
