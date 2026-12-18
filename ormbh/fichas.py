@@ -177,15 +177,37 @@ CORES_FE = {"Católicos": "#8470c0", "Evangélicos": "#c76a97", "Espíritas": "#
             "Sem religião": "#b8c0bb", "Outras": "#5a6870"}
 
 
+_TEXTO_CLARO = "#eef6f1"
+
+
+def _claro(cor):
+    h = cor.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150
+
+
+def fundo_transparente(fig, altura, **extra):
+    """Gráfico sem o retângulo branco: fundo transparente e letras claras em negrito, legíveis sobre o fundo escuro do painel."""
+    fig.update_layout(height=altura, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                      font=dict(color=_TEXTO_CLARO, size=14, family="Source Sans Pro, Arial, sans-serif"),
+                      legend=dict(font=dict(color=_TEXTO_CLARO, size=13), title=None), **extra)
+
+
 def _barra_empilhada(dados, cores, titulo):
     df = pd.DataFrame({"Classe": list(dados.keys()), "Valor": list(dados.values())})
     df["Linha"] = titulo
+    df["Rotulo"] = [f"<b>{_num_br(v)}%</b>" if v >= 8 else "" for v in df["Valor"]]
     fig = px.bar(df, x="Valor", y="Linha", color="Classe", orientation="h", barmode="stack",
-                 color_discrete_map=cores, text="Valor")
-    fig.update_traces(texttemplate="%{text}%", textposition="inside", insidetextanchor="middle")
-    fig.update_layout(height=150, margin=dict(l=0, r=0, t=5, b=0), yaxis_title=None, xaxis_title=None,
-                      yaxis=dict(showticklabels=False), legend=dict(orientation="h", y=-0.3, title=None))
-    st.plotly_chart(fig, width="stretch")
+                 color_discrete_map=cores, text="Rotulo", custom_data=["Classe"])
+    fig.update_traces(textposition="inside", insidetextanchor="middle", textangle=0, textfont=dict(size=15),
+                      hovertemplate="%{customdata[0]}: %{x}%<extra></extra>", marker_line=dict(color="rgba(0,0,0,.35)", width=1))
+    for tr in fig.data:
+        cor = (cores.get(tr.name) or "#888888")
+        tr.textfont.color = "#10261e" if _claro(cor) else "#ffffff"
+    fundo_transparente(fig, 160, margin=dict(l=0, r=0, t=5, b=0), yaxis_title=None, xaxis_title=None,
+                        yaxis=dict(showticklabels=False), xaxis=dict(range=[0, 100], tickfont=dict(color=_TEXTO_CLARO, size=12), gridcolor="rgba(255,255,255,.12)"))
+    fig.update_layout(legend=dict(orientation="h", y=-0.35, font=dict(color=_TEXTO_CLARO, size=13), title=None))
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 
 def _bloco_ibge(nome, dados_ibge):
@@ -269,7 +291,8 @@ def exibir_perfil_municipal(nome, dados_ibge):
             st.info(ficha["destaque_cidadaos"])
         if _tem(ficha, "ocupacoes"):
             ocup = pd.DataFrame(ficha["ocupacoes"], columns=["Setor", "Empregos", "Participação (%)", "× Brasil"])
-            st.dataframe(ocup, hide_index=True, width="stretch")
+            from .tabela_bonita import tabela_html
+            st.markdown(tabela_html(ocup, altura=360), unsafe_allow_html=True)
     if _tem(ficha, "renda_pessoa", "superior", "alfabetizacao", "esgoto", "agua", "idhm", "idade_mediana"):
         st.markdown("#### Comodidades")
         if _tem(ficha, "renda_pessoa"):
@@ -309,9 +332,12 @@ def exibir_perfil_municipal(nome, dados_ibge):
             st.caption(f"Composição: dado oficial · {o.get('fonte', 'IBGE')} · confirmado em {_data_br(o.get('consultado_em', ''))}")
         if _tem(ficha, "economia"):
             econ = pd.DataFrame({"Setor": list(ficha["economia"].keys()), "Participação (%)": list(ficha["economia"].values())})
-            fig = px.pie(econ, names="Setor", values="Participação (%)", hole=.55)
-            fig.update_layout(height=260, margin=dict(l=0, r=0, t=15, b=0))
-            st.plotly_chart(fig, width="stretch")
+            fig = px.pie(econ, names="Setor", values="Participação (%)", hole=.55,
+                         color="Setor", color_discrete_map={"Serviços": "#2f7fd6", "Indústria": "#7fb8ee", "Administração pública": "#e0584f", "Agropecuária": "#f1a9a4"})
+            fig.update_traces(texttemplate="<b>%{percent}</b>", textposition="inside", insidetextfont=dict(size=15, color="#ffffff"),
+                              marker=dict(line=dict(color="rgba(0,0,0,.35)", width=1)))
+            fundo_transparente(fig, 280, margin=dict(l=0, r=0, t=15, b=0))
+            st.plotly_chart(fig, width="stretch", theme=None)
     if _tem(ficha, "codigo"):
         st.caption(f"Código IBGE {ficha['codigo']}")
     if _tem(ficha, "fonte"):
