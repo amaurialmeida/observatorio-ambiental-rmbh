@@ -79,7 +79,7 @@ def _cartao(titulo, nivel, valor, fonte):
 
 
 def situacao(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=None, total_pib=None, municipio_selecionado=None):
-    st.markdown('<div class="section-title">Gestão de Riscos · Situação agora</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Situação agora</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     nomes = _municipios()
     padrao = municipio_selecionado if municipio_selecionado in nomes else "Belo Horizonte"
@@ -170,7 +170,7 @@ def _mapa(registros):
 
 
 def registro(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=None, total_pib=None, municipio_selecionado=None):
-    st.markdown('<div class="section-title">Gestão de Riscos · Registro de riscos</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Registro de riscos</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     nomes = _municipios()
     st.session_state.setdefault(CHAVE, [])
@@ -299,7 +299,7 @@ ORIENTACOES = {
 
 
 def prepare_se(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=None, total_pib=None, municipio_selecionado=None):
-    st.markdown('<div class="section-title">Gestão de Riscos · Prepare-se & Contatos</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Prepare-se & Contatos</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     st.markdown("#### Como receber os alertas no celular")
     st.markdown(
@@ -315,7 +315,7 @@ def prepare_se(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populac
         with st.expander(titulo):
             st.markdown("\n".join(f"- {i}" for i in itens))
     st.markdown("#### Plano para o El Niño 2026–2027")
-    st.markdown("Acompanhe a visão **Previsão El Niño** deste painel. Ela mostra a previsão do fenômeno; **não prevê a chuva do seu bairro**. "
+    st.markdown("Acompanhe a aba **Monitor El Niño 2026-27** deste painel. Ela mostra a previsão do fenômeno; **não prevê a chuva do seu bairro**. "
                 "Prepare-se do mesmo jeito: conheça rotas de saída, ponto de encontro da família, lista de telefones e kit básico com água, lanterna, "
                 "documentos e medicamentos.")
     st.markdown("#### Contatos e consulta")

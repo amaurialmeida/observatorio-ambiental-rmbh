@@ -1,4 +1,4 @@
-"""Gestão de Riscos · Exposição de trajeto e Focos de calor agrupados (DBSCAN).
+"""Preparação & Resposta · Exposição de trajeto e Focos de calor agrupados (DBSCAN).
 
 Conceito inspirado em ferramentas de "risco de trajeto" (origem → destino) e em análise espacial, adaptado à Defesa Civil.
 O resultado é uma ESTIMATIVA DE EXPOSIÇÃO GEOGRÁFICA para comparar alternativas. Não é garantia de segurança da rota,
@@ -94,7 +94,7 @@ def _camada_clima(nomes, hoje):
 
 
 def trajeto(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=None, total_pib=None, municipio_selecionado=None):
-    st.markdown('<div class="section-title">Gestão de Riscos · Exposição de trajeto</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Exposição de trajeto</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     st.info(AVISO)
     st.caption("Os textos de origem e destino são enviados ao OpenStreetMap (busca de endereços e rotas). Nada é guardado neste painel. "
@@ -110,9 +110,9 @@ def trajeto(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=
         if _cat:
             com, tot = ar_mod.resumo_cobertura(ar_mod.cobertura(_cat, sorted(MUNICIPIOS_TODOS.values())))
             st.success(f"Mapas oficiais instalados no painel: {len(_cat)} arquivo(s), cobrindo {com} de {tot} cidades. Eles entram no cálculo automaticamente "
-                       f"(veja Gestão de Riscos → Áreas de risco).")
+                       f"(veja Preparação & Resposta → Áreas de risco).")
         else:
-            st.info("Nenhum mapa de áreas de risco está instalado no painel ainda (veja Gestão de Riscos → Áreas de risco). Sem ele, o índice só reflete o clima.")
+            st.info("Nenhum mapa de áreas de risco está instalado no painel ainda (veja Preparação & Resposta → Áreas de risco). Sem ele, o índice só reflete o clima.")
         st.write("Se quiser, envie também polígonos de áreas de risco **validados por você ou pela Defesa Civil** (GeoJSON). "
                  "Se cada feição tiver a propriedade `nivel` (1, 2 ou 3) e `nome`, elas são usadas. Esse envio vale só para este cálculo.")
         arq = st.file_uploader("GeoJSON de áreas", type=["geojson", "json"], key="gr_areas")
@@ -224,7 +224,7 @@ def _mapa_rota(res, ver):
 
 # ---------------------------------------------------------------------------
 def focos_agrupados(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_populacao=None, total_pib=None, municipio_selecionado=None):
-    st.markdown('<div class="section-title">Gestão de Riscos · Focos de calor agrupados (DBSCAN)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Focos de calor agrupados (DBSCAN)</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     st.info("O **DBSCAN** liga focos de calor que estão próximos uns dos outros e separa os isolados. Assim aparecem **concentrações** que a contagem por município esconde. "
             "Focos da NASA FIRMS são **detecções por satélite**, não incêndios confirmados, e o resultado muda com os parâmetros. Não é alerta oficial: em fogo, ligue 193.")
@@ -289,7 +289,7 @@ def focos_agrupados(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_po
 
 
 def areas_de_risco(*_a, **_k):
-    st.markdown('<div class="section-title">Gestão de Riscos · Áreas de risco (inundação e deslizamento)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Áreas de risco (inundação e deslizamento)</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     st.info("Este painel **não cria** mapas de áreas alagáveis. Ele mostra os mapas de órgãos oficiais que foram instalados aqui, com fonte e ano. "
             "Município sem mapa aparece como **sem mapa**, o que não quer dizer que não tenha área de risco.")

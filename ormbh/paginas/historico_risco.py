@@ -1,4 +1,4 @@
-"""Gestão de Riscos · Histórico de risco (evolução dos níveis por dia, a partir da rotina diária)."""
+"""Preparação & Resposta · Histórico de risco (evolução dos níveis por dia, a partir da rotina diária)."""
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -18,7 +18,7 @@ def _df():
 
 
 def render(*_a, **_k):
-    st.markdown('<div class="section-title">Gestão de Riscos · Histórico de risco</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Histórico de risco</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     st.write("Como o nível de risco de cada cidade evoluiu dia a dia. Um registro é gravado todo dia de manhã pela rotina automática "
              "(chuva prevista, dengue, qualidade do ar, focos de calor e avisos do INMET). **Dia sem registro é dia sem dado**, não é dia sem risco.")

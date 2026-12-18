@@ -1,4 +1,4 @@
-"""Gestão de Riscos · Observado agora: medições de rios e chuva (ANA, Cemaden), IGAM e MapBiomas (Fogo e Alerta)."""
+"""Preparação & Resposta · Observado agora: medições de rios e chuva (ANA, Cemaden), IGAM e MapBiomas (Fogo e Alerta)."""
 import html
 
 import pandas as pd
@@ -142,7 +142,7 @@ def _aba_mapbiomas():
 
 
 def render(*_a, **_k):
-    st.markdown('<div class="section-title">Gestão de Riscos · Observado agora</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-title">Preparação & Resposta · Observado agora</div>', unsafe_allow_html=True)
     _faixa_emergencia()
     st.write("Medições de estações (o que **foi medido**), diferentes da previsão. Servem para conferir o que está acontecendo, não para prever. "
              "São dados brutos de terceiros: sensor com defeito e atraso de transmissão acontecem.")
