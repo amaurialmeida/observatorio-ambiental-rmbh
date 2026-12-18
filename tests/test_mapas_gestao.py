@@ -55,3 +55,15 @@ def test_areas_no_mapa_com_poligonos_e_resumo(monkeypatch):
     assert not at.exception, [e.value[:300] for e in at.exception]
     assert "Morro Teste" in html["h"] and "#d63a2f" in html["h"] and "#5b8fd6" in html["h"]
     assert any(len(d.value) == 2 for d in at.dataframe if "Município" in d.value.columns)
+
+
+def test_menu_mostra_os_novos_nomes_e_icones_que_rodam_no_windows_10():
+    from ormbh import navegacao as nv
+    rot = {n: nv._rotulo(n) for n in nv.SECOES}
+    assert "Painel de Risco Integrado" in rot["Risco & Vulnerabilidade"]
+    assert "Preparação & Resposta" in rot["Gestão de Riscos"]
+    assert "Olhar de Satélite" in rot["Focos de Risco & Desmatamento"] and "🛰" in rot["Focos de Risco & Desmatamento"]
+    assert "Chuva, Calor & Tempo Real" in rot["Clima & Recursos Hídricos"] and "🌦" in rot["Clima & Recursos Hídricos"]
+    assert "Monitor El Niño 2026-27" in rot["Previsão El Niño"]
+    assert "Boletins & Relatórios" in rot["Relatórios"]
+    assert "Painel Geral" in rot["Painel Geral"] and "Configurações" in rot["Configurações"]

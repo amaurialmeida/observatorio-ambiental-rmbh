@@ -118,7 +118,7 @@ def _tela(visao):
 
 def test_menu_tem_a_secao():
     at = _tela("Situação agora")
-    assert any("Gestão de Riscos" in o for o in at.radio(key="nav_principal").options)
+    assert any("Preparação & Resposta" in o for o in at.radio(key="nav_principal").options)
 
 
 def test_situacao_mostra_199_estado_das_fontes_e_aviso_de_limiares():
