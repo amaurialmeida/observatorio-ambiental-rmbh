@@ -34,8 +34,8 @@ FONTES = {
     "dengue": ("Dengue", "InfoDengue (Fiocruz/FGV)", "Painel Geral, Painel de Risco", "6 h"),
     "focos": ("Focos de calor", "NASA FIRMS (VIIRS)", "Painel Geral, mapa operacional", "30 min"),
     "avisos_inmet": ("Avisos meteorológicos", "INMET", "Alertas Oficiais, Painel Geral", "5 min"),
-    "ana_tel": ("Rios e chuva observados", "ANA (telemetria)", "Gestão de Riscos · Observado agora", "10 min"),
-    "cemaden": ("Pluviômetros observados", "Cemaden (cópia do SGB)", "Gestão de Riscos · Observado agora", "10 min"),
+    "ana_tel": ("Rios e chuva observados", "ANA (telemetria)", "Preparação & Resposta · Observado agora", "10 min"),
+    "cemaden": ("Pluviômetros observados", "Cemaden (cópia do SGB)", "Preparação & Resposta · Observado agora", "10 min"),
 }
 # Fontes opcionais de uma aba só: se falharem, avisam dentro da aba, não na faixa vermelha de todas as telas.
 SO_NA_ABA = {"ana_tel", "cemaden"}

@@ -68,8 +68,8 @@ ICONES = {
     "Monitoramento Territorial": "🗺️",
     "Risco & Vulnerabilidade": "🚨",
     "Gestão de Riscos": "🛡️",
-    "Focos de Risco & Desmatamento": "🔥",
-    "Clima & Recursos Hídricos": "💧",
+    "Focos de Risco & Desmatamento": "🛰️",
+    "Clima & Recursos Hídricos": "🌦️",
     "Previsão El Niño": "🌊",
     "Áreas Protegidas & Biodiversidade": "🌿",
     "Análise de Dados": "📊",
@@ -78,8 +78,19 @@ ICONES = {
 }
 
 
+# Nome mostrado no menu. As chaves (nomes internos) não mudam, para não perder o que o admin já ocultou ou configurou.
+NOMES_EXIBIDOS = {
+    "Risco & Vulnerabilidade": "Painel de Risco Integrado",
+    "Gestão de Riscos": "Preparação & Resposta",
+    "Focos de Risco & Desmatamento": "Olhar de Satélite",
+    "Clima & Recursos Hídricos": "Chuva, Calor & Tempo Real",
+    "Previsão El Niño": "Monitor El Niño 2026-27",
+    "Relatórios": "Boletins & Relatórios",
+}
+
+
 def _rotulo(nome):
-    return f"{ICONES.get(nome, '')}  {nome}".strip()
+    return f"{ICONES.get(nome, '')}  {NOMES_EXIBIDOS.get(nome, nome)}".strip()
 
 
 def _secao_aparece(nome):
