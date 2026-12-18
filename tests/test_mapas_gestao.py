@@ -67,3 +67,37 @@ def test_menu_mostra_os_novos_nomes_e_icones_que_rodam_no_windows_10():
     assert "Monitor El Niño 2026-27" in rot["Previsão El Niño"]
     assert "Boletins & Relatórios" in rot["Relatórios"]
     assert "Painel Geral" in rot["Painel Geral"] and "Configurações" in rot["Configurações"]
+
+
+def test_tabela_dos_municipios_tem_titulos_em_portugues():
+    import pandas as pd
+    from ormbh.tabela_bonita import renomear, tabela_html
+    df = pd.DataFrame({"hex_id": ["H1"], "municipio": ["Betim"], "recorte": ["RMBH"], "populacao_2022": [411846.0], "pib_per_capita": [127752.4244]})
+    h = tabela_html(df)
+    assert "População (Censo 2022)" in h and "411.846" in h and "127.752" in h and "populacao_2022" not in h
+    assert list(renomear(df).columns)[3] == "População (Censo 2022)"
+
+
+def test_informado_botao_enviar_abre_aviso_sem_enviar_nada():
+    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+    at.session_state["nav_principal"] = "Análise de Dados"
+    at.run()
+    at.segmented_control[0].set_value("Informado pelo município").run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    botao = at.button(key="informado_enviar")
+    assert botao.label.startswith("Enviar formulário de ")
+    botao.click().run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    texto = " ".join(m.value for m in at.markdown)
+    assert "estudando maneiras" in texto and "de forma segura" in texto
+
+
+def test_indicadores_e_urbano_sem_nomes_de_variavel():
+    for visao in ("Indicadores Municipais", "Observatório Urbano"):
+        at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+        at.session_state["nav_principal"] = "Análise de Dados"
+        at.run()
+        at.segmented_control[0].set_value(visao).run()
+        assert not at.exception, [e.value[:300] for e in at.exception]
+        texto = " ".join(m.value for m in at.markdown)
+        assert "populacao_2022" not in texto and "pib_total_mil_reais" not in texto and "vab_agropecuaria" not in texto
