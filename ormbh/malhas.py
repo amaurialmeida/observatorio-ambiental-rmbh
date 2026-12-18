@@ -67,16 +67,33 @@ def carregar_malhas_50():
     return sorted(rows, key=lambda item: item["municipio"])
 
 
+def _ponto_do_municipio(geo):
+    """Ponto dentro do município (lat, lon) para colocar o nome; None se a geometria não puder ser lida."""
+    try:
+        from shapely.geometry import shape
+        g = geo
+        if g.get("type") == "FeatureCollection":
+            g = g["features"][0]
+        if g.get("type") == "Feature":
+            g = g["geometry"]
+        p = shape(g).representative_point()
+        return p.y, p.x
+    except Exception:
+        return None
+
+
 def mapa_fronteiras(height=650, key="mapa_fronteiras"):
     df = municipios_frame()
-    mapa = folium.Map(
-        location=[-19.90, -44.03],
-        zoom_start=9,
-        control_scale=True,
-        tiles="OpenStreetMap",
-    )
-    folium.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr="Esri World Street Map", name="Esri · referência").add_to(mapa)
+    # Mesmo botão de camadas (recolhido, canto superior direito) do mapa operacional do Painel Geral.
+    mapa = folium.Map(location=[-19.90, -44.03], zoom_start=9, control_scale=True, tiles=None)
+    folium.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                     attr="Esri World Street Map", name="Mapa de referência (Esri)", overlay=False, control=True, show=True).add_to(mapa)
+    folium.TileLayer("OpenStreetMap", name="OpenStreetMap", overlay=False, control=True, show=False).add_to(mapa)
+    folium.TileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                     attr="Esri World Imagery", name="True color / imagem de satélite", overlay=False, control=True, show=False).add_to(mapa)
     presentes = {item["codigo"]: item for item in carregar_malhas_50()}
+    fronteiras = folium.FeatureGroup(name="Fronteiras dos municípios", show=True)
+    nomes = folium.FeatureGroup(name="Nomes dos municípios", show=True)
     for row in df.itertuples(index=False):
         item = presentes.get(row.codigo)
         if not item:
@@ -86,34 +103,24 @@ def mapa_fronteiras(height=650, key="mapa_fronteiras"):
         folium.GeoJson(
             item["geo"],
             name=row.municipio,
-            style_function=lambda feature, cor=cor: {
-                "color": cor,
-                "weight": 3,
-                "opacity": 1.0,
-                "fillColor": cor,
-                "fillOpacity": 0.12,
-            },
-            highlight_function=lambda feature, cor=cor: {
-                "color": cor,
-                "weight": 5,
-                "opacity": 1.0,
-                "fillColor": cor,
-                "fillOpacity": 0.28,
-            },
-            tooltip=folium.GeoJsonTooltip(
-                fields=[],
-                aliases=[],
-                labels=False,
-                localize=False,
-                sticky=True,
-                style="font-weight: bold;",
-            ),
-            popup=folium.Popup(
-                f"<b>{row.municipio}</b><br>Recorte: {recorte}<br>Fonte: IBGE · Malhas municipais",
-                max_width=280,
-            ),
-        ).add_to(mapa)
-    folium.LayerControl(collapsed=False).add_to(mapa)
+            style_function=lambda feature, cor=cor: {"color": cor, "weight": 3, "opacity": 1.0, "fillColor": cor, "fillOpacity": 0.12},
+            highlight_function=lambda feature, cor=cor: {"color": cor, "weight": 5, "opacity": 1.0, "fillColor": cor, "fillOpacity": 0.28},
+            tooltip=folium.Tooltip(f"<b>{row.municipio}</b><br>Recorte: {recorte}", sticky=True),
+            popup=folium.Popup(f"<b>{row.municipio}</b><br>Recorte: {recorte}<br>Fonte: IBGE · Malhas municipais", max_width=280),
+        ).add_to(fronteiras)
+        ponto = _ponto_do_municipio(item["geo"])
+        if ponto:
+            folium.Marker(
+                location=list(ponto),
+                icon=folium.DivIcon(
+                    icon_size=(120, 14), icon_anchor=(60, 7),
+                    html=("<div style='width:120px;text-align:center;font:700 10px Arial,sans-serif;color:#1b1b1b;white-space:nowrap;"
+                          "text-shadow:-1px -1px 2px #fff,1px -1px 2px #fff,-1px 1px 2px #fff,1px 1px 2px #fff;pointer-events:none'>"
+                          f"{row.municipio}</div>")),
+            ).add_to(nomes)
+    fronteiras.add_to(mapa)
+    nomes.add_to(mapa)
+    folium.LayerControl(collapsed=True, position="topright").add_to(mapa)
     return mapa, len(presentes), len(df)
 
 
