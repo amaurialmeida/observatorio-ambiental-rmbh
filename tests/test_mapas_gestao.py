@@ -1,0 +1,57 @@
+"""Os três mapas da Gestão de Riscos precisam mostrar conteúdo (Leaflet), não só pontos cinzas."""
+import random
+from pathlib import Path
+
+from shapely.geometry import Polygon
+from streamlit.testing.v1 import AppTest
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+
+def _tela(visao):
+    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+    at.session_state["nav_principal"] = "Gestão de Riscos"
+    at.session_state["visao_Gestão de Riscos"] = visao
+    return at.run()
+
+
+def test_mapa_base_tem_camadas_e_enquadra_pontos():
+    import folium
+    from ormbh.mapa_base import novo_mapa, rotulo_html
+    m = novo_mapa([-20.0, -19.8], [-44.1, -43.9])
+    folium.Marker([-19.9, -44.0], icon=rotulo_html("Betim")).add_to(m)
+    h = m.get_root().render()
+    assert "Esri World Imagery" in h and "OpenStreetMap" in h and "Betim" in h
+
+
+def test_focos_no_mapa_tem_pontos_com_cor(monkeypatch):
+    import ormbh.paginas.gestao_geo as pg
+    random.seed(5)
+    pts = [(-19.90 + random.random() * .01, -43.90 + random.random() * .01, 4.0) for _ in range(5)] + [(-19.5, -43.5, 1.0)]
+    monkeypatch.setattr(pg, "chave_firms", lambda: "chave")
+    monkeypatch.setattr(pg, "focos_pontos_cache", lambda c: pts)
+    monkeypatch.setattr(pg, "carregar_malhas_50", lambda: [])
+    html = {}
+    from ormbh import mapa_base
+    orig = mapa_base.mostrar
+    monkeypatch.setattr(mapa_base, "mostrar", lambda m, key, altura=460: html.update(h=m.get_root().render()) or orig(m, key, altura))
+    at = _tela("Focos agrupados (DBSCAN)")
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    assert "#d63a2f" in html["h"] and "#f08c32" in html["h"] and "Foco isolado" in html["h"]
+
+
+def test_areas_no_mapa_com_poligonos_e_resumo(monkeypatch):
+    import ormbh.paginas.gestao_geo as pg
+    g = Polygon([(-44.10, -19.95), (-44.09, -19.95), (-44.09, -19.94), (-44.10, -19.94)])
+    areas = [{"geom": g, "nivel": 3, "nome": "Morro Teste", "fonte": "SGB", "municipios": ["Betim"]},
+             {"geom": g, "nivel": None, "nome": "Sem classe", "fonte": "SGB", "municipios": ["Contagem"]}]
+    cat = [{"arquivo": "sgb.geojson", "nome": "SGB teste", "orgao": "SGB", "ano": 2024, "tipo": "geológico", "municipios": ["Betim", "Contagem"], "url": ""}]
+    monkeypatch.setattr(pg, "_areas_instaladas", lambda: (areas, cat, []))
+    html = {}
+    from ormbh import mapa_base
+    orig = mapa_base.mostrar
+    monkeypatch.setattr(mapa_base, "mostrar", lambda m, key, altura=460: html.update(h=m.get_root().render()) or orig(m, key, altura))
+    at = _tela("Áreas de risco")
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    assert "Morro Teste" in html["h"] and "#d63a2f" in html["h"] and "#5b8fd6" in html["h"]
+    assert any(len(d.value) == 2 for d in at.dataframe if "Município" in d.value.columns)
