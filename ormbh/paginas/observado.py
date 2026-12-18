@@ -7,7 +7,6 @@ import streamlit as st
 
 from .. import observado, saude
 from ..risco import com_reserva
-from .gestao_geo import _base, _zoom_para
 from .gestao_riscos import ESTADO_ROTULO, _faixa_emergencia
 
 COR = {"recente": [47, 158, 111, 230], "desatualizada": [217, 162, 27, 230], "sem leitura": [122, 135, 148, 200], "hora no futuro (confira)": [122, 135, 148, 200]}
@@ -30,14 +29,38 @@ def _chip(chave, rotulo):
 
 
 def _mapa(linhas, chave_pt):
-    pts = [{"lon": l["lon"], "lat": l["lat"], "cor": COR.get(l["situacao"], COR["sem leitura"]),
-            "t": f"{l['nome']} · {l['situacao']}" + (f" · chuva {l[chave_pt]} mm" if l.get(chave_pt) is not None else "")} for l in linhas]
-    st.pydeck_chart(pdk.Deck(layers=[_base(), pdk.Layer("ScatterplotLayer", pts, get_position="[lon, lat]", get_fill_color="cor", get_radius=50,
-                                                        radius_min_pixels=6, radius_max_pixels=10, pickable=True, stroked=True, get_line_color=[20, 20, 20, 200], line_width_min_pixels=1)],
-                             initial_view_state=pdk.ViewState(latitude=sum(p["lat"] for p in pts) / len(pts), longitude=sum(p["lon"] for p in pts) / len(pts),
-                                                              zoom=_zoom_para([p["lat"] for p in pts], [p["lon"] for p in pts])),
-                             tooltip={"text": "{t}"}, map_style=None), height=380)
-    st.caption("Verde = leitura recente (até 6 h) · amarelo = desatualizada · cinza = sem leitura. Mapa-base: Esri.")
+    """Estações no mapa (Leaflet): cor pela situação da leitura; toque ou passe o mouse para ver nome, rio e valores."""
+    import folium
+    from ..mapa_base import mostrar, novo_mapa, rotulo_html
+    pts = [l for l in linhas if l.get("lat") is not None and l.get("lon") is not None]
+    if not pts:
+        st.info("Nenhuma estação com coordenadas para mostrar no mapa.")
+        return
+    mapa = novo_mapa([p["lat"] for p in pts], [p["lon"] for p in pts])
+    estacoes = folium.FeatureGroup(name="Estações", show=True)
+    nomes = folium.FeatureGroup(name="Nomes das estações", show=False)
+    for l in pts:
+        c = COR.get(l["situacao"], COR["sem leitura"])
+        rgb = f"rgb({c[0]},{c[1]},{c[2]})"
+        det = [f"<b>{html.escape(str(l['nome']))}</b>", f"Situação: {html.escape(str(l['situacao']))}"]
+        for rot, chave in (("Rio", "rio"), ("Cidade", "cidade"), ("Operadora", "operadora"), ("Tipo", "tipo"), ("Hora informada", "hora_texto")):
+            if l.get(chave):
+                det.append(f"{rot}: {html.escape(str(l[chave]))}")
+        if l.get("ultima"):
+            det.append(f"Última leitura: {_hora(l['ultima'])}")
+        if l.get("nivel") is not None:
+            det.append(f"Nível (valor da estação): {l['nivel']}")
+        if l.get(chave_pt) is not None:
+            det.append(f"Chuva: {l[chave_pt]} mm")
+        folium.CircleMarker(location=[l["lat"], l["lon"]], radius=9, color="#1b1b1b", weight=1.5, fill=True, fill_color=rgb, fill_opacity=0.95,
+                            tooltip=folium.Tooltip("<br>".join(det[:3]), sticky=True),
+                            popup=folium.Popup("<div style='font-family:Arial,sans-serif;min-width:200px'>" + "<br>".join(det) + "</div>", max_width=320)).add_to(estacoes)
+        folium.Marker(location=[l["lat"], l["lon"]], icon=rotulo_html(html.escape(str(l["nome"])))).add_to(nomes)
+    estacoes.add_to(mapa)
+    nomes.add_to(mapa)
+    mostrar(mapa, f"obs_mapa_{chave_pt}", 420)
+    st.caption("Verde = leitura recente (até 6 h) · amarelo = desatualizada · cinza = sem leitura. Toque num ponto para ver os dados. "
+               "No botão de camadas (canto superior direito) dá para trocar a base e mostrar os nomes das estações.")
 
 
 def _hora(dt):
