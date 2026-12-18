@@ -264,14 +264,27 @@ def focos_agrupados(dados_ibge=None, fontes_ibge=None, erros_ibge=None, total_po
         st.caption("O perfil de cobertura é do município inteiro (valores das fichas, em verificação), não do local do grupo. FRP = potência radiativa do fogo, medida pelo satélite.")
     else:
         st.info("Nenhum grupo com esses parâmetros: os focos estão dispersos. Aumente a distância ou diminua o mínimo.")
-    camadas = [_base()]
-    if grupos:
-        camadas.append(pdk.Layer("PolygonLayer", [{"poly": [list(c) for c in g["casco"]], "t": f"Grupo {g['id']} · {g['n']} focos"} for g in grupos], get_polygon="poly",
-                                 get_fill_color=[214, 58, 47, 70], get_line_color=[214, 58, 47, 220], line_width_min_pixels=2, pickable=True))
-    camadas.append(pdk.Layer("ScatterplotLayer", [{"p": [lon, lat], "t": f"foco · FRP {frp if frp is not None else '—'}", "c": [214, 58, 47] if any((lat, lon, frp) == q for g in grupos for q in g["pontos"]) else [120, 130, 135]}
-                                                   for lat, lon, frp in pts[:3000]], get_position="p", get_fill_color="c", get_radius=30, radius_min_pixels=3, radius_max_pixels=6, pickable=True))
-    st.pydeck_chart(pdk.Deck(layers=camadas, initial_view_state=pdk.ViewState(latitude=-19.9, longitude=-44.0, zoom=7.8), tooltip={"text": "{t}"}, map_style=None), height=460)
-    st.caption("Mapa-base: Esri. Vermelho = focos em grupo; cinza = focos isolados. Cada grupo é o casco convexo dos seus focos, com 300 m de margem. "
+    import folium
+    from ..mapa_base import mostrar, novo_mapa
+    mapa = novo_mapa([p[0] for p in pts], [p[1] for p in pts])
+    em_grupo = {q for g in grupos for q in g["pontos"]}
+    fg_grupos = folium.FeatureGroup(name="Grupos (casco dos focos)", show=True)
+    for g in grupos:
+        folium.Polygon(locations=[(c[1], c[0]) for c in g["casco"]], color="#d63a2f", weight=3, fill=True, fill_color="#d63a2f", fill_opacity=0.25,
+                       tooltip=f"Grupo {g['id']} · {g['n']} focos · FRP somado {g['frp_total']} MW").add_to(fg_grupos)
+    fg_grupos.add_to(mapa)
+    fg_focos = folium.FeatureGroup(name="Focos de calor (48 h)", show=True)
+    for lat, lon, frp in pts[:3000]:
+        no_grupo = (lat, lon, frp) in em_grupo
+        cor = "#d63a2f" if no_grupo else "#f08c32"
+        txt = (f"<b>Foco de calor</b><br>{'Em grupo' if no_grupo else 'Isolado'}<br>FRP: {frp if frp is not None else '—'} MW<br>"
+               f"Posição: {lat:.4f}, {lon:.4f}<br>Detecção por satélite (NASA FIRMS), não é incêndio confirmado")
+        folium.CircleMarker(location=[lat, lon], radius=8, color="#ffffff", weight=2, fill=True, fill_color=cor, fill_opacity=0.95,
+                            tooltip=folium.Tooltip(f"{'Foco em grupo' if no_grupo else 'Foco isolado'} · FRP {frp if frp is not None else '—'} MW", sticky=True),
+                            popup=folium.Popup(f"<div style='font-family:Arial,sans-serif;min-width:190px'>{txt}</div>", max_width=300)).add_to(fg_focos)
+    fg_focos.add_to(mapa)
+    mostrar(mapa, "focos_mapa", 460)
+    st.caption("Vermelho = focos em grupo; laranja = focos isolados. Cada grupo é o casco convexo dos seus focos. Toque num ponto para ver FRP e posição. "
                f"Fonte: NASA FIRMS (VIIRS NOAA-20 e NOAA-21, confiança baixa descartada) · leitura de {saude.hora_br(quando) if quando else '—'}.")
 
 
@@ -297,21 +310,46 @@ def areas_de_risco(*_a, **_k):
                      hide_index=True, width="stretch", column_config={"Link": st.column_config.LinkColumn("Link")})
         escolha = st.selectbox("Ver no mapa", ["Todas as cidades com mapa"] + sorted({m for e in cat for m in e["municipios"]}), key="ar_cidade")
         sel = [a for a in areas if escolha.startswith("Todas") or escolha in a["municipios"]]
-        dados = []
+        import folium
+        from shapely.geometry import mapping
+        from ..mapa_base import mostrar, novo_mapa
+        COR_NIVEL = {1: "#e8c93a", 2: "#eb8c32", 3: "#d63a2f", None: "#5b8fd6"}
+        feicoes, lats, lons = [], [], []
         for a in sel[:4000]:
             g = a["geom"]
-            for pol in (g.geoms if g.geom_type == "MultiPolygon" else [g]):
-                cor = {1: [240, 210, 70, 110], 2: [235, 140, 50, 130], 3: [214, 58, 47, 150], None: [100, 140, 220, 100]}[a["nivel"]]
-                dados.append({"poly": [list(c) for c in pol.exterior.coords], "cor": cor, "t": f"{a['nome']} · {ar_mod.ROTULO_NIVEL[a['nivel']]} · {a['fonte']}"})
-        if dados:
-            xs = [c[0] for d in dados for c in d["poly"]]
-            ys = [c[1] for d in dados for c in d["poly"]]
-            st.pydeck_chart(pdk.Deck(layers=[_base(), pdk.Layer("PolygonLayer", dados, get_polygon="poly", get_fill_color="cor", get_line_color=[60, 60, 60, 160],
-                                                                  line_width_min_pixels=1, pickable=True)],
-                                     initial_view_state=pdk.ViewState(latitude=(min(ys) + max(ys)) / 2, longitude=(min(xs) + max(xs)) / 2, zoom=_zoom_para(ys, xs)),
-                                     tooltip={"text": "{t}"}, map_style=None), height=460)
-            st.caption("Amarelo = baixo · laranja = médio · vermelho = alto · azul = sem classe. Mapa-base: Esri. "
-                       "Mostra no máximo 4.000 polígonos por vez; escolha uma cidade para ver todos.")
+            p = g.representative_point()
+            lats.append(p.y)
+            lons.append(p.x)
+            feicoes.append({"type": "Feature", "geometry": mapping(g), "properties": {
+                "nivel": a["nivel"], "nome": str(a["nome"] or "Área de risco"), "grau": ar_mod.ROTULO_NIVEL[a["nivel"]].capitalize(),
+                "municipios": ", ".join(a["municipios"]), "fonte": str(a["fonte"]), "cor": COR_NIVEL[a["nivel"]]}})
+        if feicoes:
+            mapa = novo_mapa(lats, lons)
+            fg = folium.FeatureGroup(name="Áreas de risco", show=True)
+            folium.GeoJson({"type": "FeatureCollection", "features": feicoes},
+                           style_function=lambda f: {"color": f["properties"]["cor"], "weight": 2, "fillColor": f["properties"]["cor"], "fillOpacity": 0.45},
+                           tooltip=folium.GeoJsonTooltip(fields=["nome", "grau", "municipios", "fonte"], aliases=["Local", "Grau de risco", "Município", "Fonte"], sticky=True)).add_to(fg)
+            fg.add_to(mapa)
+            # Os setores são pequenos: um ponto colorido garante que apareçam mesmo com o mapa aberto na região toda.
+            pontos = folium.FeatureGroup(name="Pontos de destaque", show=True)
+            for f, la, lo in list(zip(feicoes, lats, lons))[:1500]:
+                pr = f["properties"]
+                folium.CircleMarker(location=[la, lo], radius=5, color="#ffffff", weight=1, fill=True, fill_color=pr["cor"], fill_opacity=0.95,
+                                    tooltip=f"{pr['nome']} · {pr['grau']} · {pr['municipios']}").add_to(pontos)
+            pontos.add_to(mapa)
+            mostrar(mapa, f"areas_mapa_{escolha}", 480)
+            st.caption("Amarelo = baixo · laranja = médio · vermelho = alto · azul = sem classe. Passe o mouse ou toque para ver local, grau, município e fonte. "
+                       "Mostra no máximo 4.000 áreas por vez; escolha uma cidade para ver todas.")
+            resumo = {}
+            for f in feicoes:
+                pr = f["properties"]
+                for m in pr["municipios"].split(", "):
+                    linha = resumo.setdefault(m, {"Município": m, "Baixo": 0, "Médio": 0, "Alto": 0, "Sem classe": 0})
+                    linha[{"Baixo": "Baixo", "Médio": "Médio", "Alto": "Alto"}.get(pr["grau"], "Sem classe")] += 1
+            st.markdown("**Áreas por município e grau de risco**")
+            tabela = pd.DataFrame(sorted(resumo.values(), key=lambda r: -(r["Alto"] + r["Médio"] + r["Baixo"] + r["Sem classe"])))
+            tabela["Total"] = tabela[["Baixo", "Médio", "Alto", "Sem classe"]].sum(axis=1)
+            st.dataframe(tabela, hide_index=True, width="stretch", height=300)
         st.caption("Estes mapas indicam áreas **suscetíveis** (por modelagem ou levantamento). Não dizem se está alagando agora, nem substituem o alerta da Defesa Civil.")
     else:
         st.warning("Nenhum mapa instalado ainda. Veja abaixo como instalar.")
