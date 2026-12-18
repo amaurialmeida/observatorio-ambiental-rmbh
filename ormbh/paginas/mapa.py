@@ -9,7 +9,20 @@ from ..config import LENTES, VISTAS_MAPA
 from ..fichas import contar_fichas, diagnostico_fichas, exibir_perfil_municipal
 from ..hexmap import construir_hexagonos, exibir_mapa_hexagonal
 from ..recorte import nomes_do_recorte, recorte_de, seletor_recorte
+from ..tabela_bonita import renomear, tabela_html
 from ..risco import LENTES_RISCO, NIVEIS, acrescentar_risco, aviso_limiares, legenda_niveis_html
+
+
+ICONE_LENTE = {
+    "População": "groups", "PIB": "payments", "PIB por habitante": "account_balance_wallet", "Indústria": "factory",
+    "Serviços": "storefront", "Agropecuária": "agriculture", "Administração pública": "account_balance",
+    "Dengue · nível de alerta": "pest_control", "Chuva · máx. diário previsto": "rainy", "Ar · AQI (modelo)": "air",
+    "Fogo · focos em 48 h": "local_fire_department",
+}
+
+
+def _rotulo_lente(nome):
+    return f":material/{ICONE_LENTE[nome]}: {nome}" if nome in ICONE_LENTE else nome
 
 
 def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, municipio_selecionado):
@@ -35,9 +48,9 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
         c_mapa, c_perfil = st.columns([2.25, 1], gap="medium")
         with c_mapa:
             try:
-                lente = st.pills("Lente temática", todas_lentes, default="População", key="lente_hex")
+                lente = st.pills("Lente temática", todas_lentes, default="População", key="lente_hex", format_func=_rotulo_lente)
             except Exception:
-                lente = st.radio("Lente temática", todas_lentes, horizontal=True, key="lente_hex_radio")
+                lente = st.radio("Lente temática", todas_lentes, horizontal=True, key="lente_hex_radio", format_func=_rotulo_lente)
             lente = lente or "População"
             risco = lente in LENTES_RISCO
             meta = None
@@ -82,33 +95,34 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                 st.caption(nota + "Dengue: InfoDengue (Fiocruz/FGV), semana epidemiológica mais recente; as últimas semanas costumam ser revisadas. "
                            "Chuva: previsão do modelo Open-Meteo, não é medição; níveis aproximados (20, 50 e 100 mm/dia). "
                            "RMBH e Colar estão incluídos. O alerta oficial é do INMET, do Cemaden e da Defesa Civil.")
-            coluna_lente = LENTES_RISCO[lente]["valor"] if risco else LENTES[lente][0]
-            st.markdown("#### Dados por município")
-            if risco and cfg["fonte"] == "dengue":
-                colunas_tab = ["hex_id", "municipio", "recorte", "dengue_nivel", "dengue_inc", "dengue_casos", "dengue_se", "dengue_tend"]
-            elif risco and cfg["fonte"] == "ar":
-                colunas_tab = ["hex_id", "municipio", "recorte", "ar_nivel", "ar_aqi", "ar_pm25", "ar_pm10"]
-            elif risco and cfg["fonte"] == "focos":
-                colunas_tab = ["hex_id", "municipio", "recorte", "focos_nivel", "focos_n", "focos_frp"]
-            elif risco:
-                colunas_tab = ["hex_id", "municipio", "recorte", "chuva_nivel", "chuva_max_dia", "chuva_prev_mm", "chuva_passado_mm"]
-            else:
-                colunas_tab = ["hex_id", "municipio", "recorte", "populacao_2022", "pib_total_mil_reais", "pib_per_capita",
-                               "vab_industria_mil_reais", "vab_servicos_mil_reais", "vab_agropecuaria_mil_reais",
-                               "vab_administracao_mil_reais"]
-            tabela_hex = hexes[colunas_tab].sort_values(coluna_lente, ascending=False, na_position="last")
-            if risco:
-                nivel_col = LENTES_RISCO[lente]["nivel"]
-                tabela_hex[nivel_col] = tabela_hex[nivel_col].map(lambda n: NIVEIS[int(n)] if pd.notna(n) else "sem dados")
-                if "dengue_se" in tabela_hex:
-                    tabela_hex["dengue_se"] = tabela_hex["dengue_se"].map(lambda v: str(int(v)) if pd.notna(v) else "—")
-            st.dataframe(tabela_hex, width="stretch", hide_index=True)
-            csv_hex = tabela_hex.to_csv(index=False).encode("utf-8-sig")
-            st.download_button("⬇️ Exportar indicadores por município", data=csv_hex,
-                               file_name="ormbh_hexagonos_municipios.csv", mime="text/csv")
         with c_perfil:
             nome_perfil = st.selectbox("Município em foco", opcoes_municipios, key="municipio_perfil_hex")
-            exibir_perfil_municipal(nome_perfil, dados_ibge)
+            with st.container(height=900, border=False):
+                exibir_perfil_municipal(nome_perfil, dados_ibge)
+        coluna_lente = LENTES_RISCO[lente]["valor"] if risco else LENTES[lente][0]
+        st.markdown("#### Dados por município")
+        if risco and cfg["fonte"] == "dengue":
+            colunas_tab = ["hex_id", "municipio", "recorte", "dengue_nivel", "dengue_inc", "dengue_casos", "dengue_se", "dengue_tend"]
+        elif risco and cfg["fonte"] == "ar":
+            colunas_tab = ["hex_id", "municipio", "recorte", "ar_nivel", "ar_aqi", "ar_pm25", "ar_pm10"]
+        elif risco and cfg["fonte"] == "focos":
+            colunas_tab = ["hex_id", "municipio", "recorte", "focos_nivel", "focos_n", "focos_frp"]
+        elif risco:
+            colunas_tab = ["hex_id", "municipio", "recorte", "chuva_nivel", "chuva_max_dia", "chuva_prev_mm", "chuva_passado_mm"]
+        else:
+            colunas_tab = ["hex_id", "municipio", "recorte", "populacao_2022", "pib_total_mil_reais", "pib_per_capita",
+                           "vab_industria_mil_reais", "vab_servicos_mil_reais", "vab_agropecuaria_mil_reais",
+                           "vab_administracao_mil_reais"]
+        tabela_hex = hexes[colunas_tab].sort_values(coluna_lente, ascending=False, na_position="last")
+        if risco:
+            nivel_col = LENTES_RISCO[lente]["nivel"]
+            tabela_hex[nivel_col] = tabela_hex[nivel_col].map(lambda n: NIVEIS[int(n)] if pd.notna(n) else "sem dados")
+            if "dengue_se" in tabela_hex:
+                tabela_hex["dengue_se"] = tabela_hex["dengue_se"].map(lambda v: str(int(v)) if pd.notna(v) else "—")
+        st.markdown(tabela_html(tabela_hex), unsafe_allow_html=True)
+        csv_hex = renomear(tabela_hex).to_csv(index=False).encode("utf-8-sig")
+        st.download_button(":material/download: Exportar indicadores por município", data=csv_hex,
+                           file_name="ormbh_hexagonos_municipios.csv", mime="text/csv")
     except Exception as erro:
         st.error("Não foi possível construir o Atlas Hexagonal.")
         st.exception(erro)
