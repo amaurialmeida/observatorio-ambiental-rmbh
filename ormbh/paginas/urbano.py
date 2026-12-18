@@ -3,6 +3,7 @@ import streamlit as st
 
 from ..fichas import contar_fichas, exibir_perfil_municipal
 from ..metropolitano import municipios_frame
+from ..tabela_bonita import tabela_html
 from ..recorte import nomes_do_recorte, seletor_recorte
 
 
@@ -22,10 +23,11 @@ def render(dados_ibge, *args):
     nomes = nomes_do_recorte(filtro)
     visivel = frame[frame["municipio"].isin(nomes)]
     st.markdown("### Distribuição territorial")
-    st.dataframe(visivel[["municipio", "recorte", "lat", "lon"]].rename(
-        columns={"municipio": "Município", "recorte": "Recorte", "lat": "Latitude", "lon": "Longitude"}),
-        width="stretch", hide_index=True)
-    st.download_button("⬇️ Exportar cadastro dos municípios exibidos", visivel.to_csv(index=False).encode("utf-8-sig"),
+    mostrada = visivel[["municipio", "recorte", "lat", "lon"]].copy().reset_index(drop=True)
+    for c in ("lat", "lon"):
+        mostrada[c] = mostrada[c].map(lambda v: f"{v:.4f}".replace(".", ",") if v == v else "—")
+    st.markdown(tabela_html(mostrada, altura=420), unsafe_allow_html=True)
+    st.download_button(":material/download: Exportar cadastro dos municípios exibidos", visivel.to_csv(index=False).encode("utf-8-sig"),
                        "ormbh_municipios.csv", "text/csv")
     st.markdown("### Ficha municipal")
     padrao = nomes.index("Belo Horizonte") if "Belo Horizonte" in nomes else 0

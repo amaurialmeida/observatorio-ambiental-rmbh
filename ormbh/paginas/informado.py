@@ -1,4 +1,6 @@
 """Página: dados informados pelos próprios municípios (formulário PDF), com a etiqueta fixa."""
+import html
+
 import pandas as pd
 import streamlit as st
 
@@ -16,6 +18,22 @@ def _pdf(nome):
 
 
 _SELO = f'<span style="background:#e3f1ea;color:#1f5c45;border:1px solid #9cc9b4;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600">🏷️ {ETIQUETA}</span>'
+
+
+@st.dialog("Envio do formulário")
+def _aviso_envio(cidade):
+    """Aviso no estilo da página 404 do portfólio: nada é enviado nem coletado, só explica que o envio seguro está em estudo."""
+    st.markdown(
+        "<div style='background:#0d1714;border:1px solid rgba(168,197,192,.3);border-radius:10px;padding:1.6rem 1.2rem;text-align:center;color:#f0ebe0'>"
+        "<div style='font-family:monospace;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:#c9a84c;margin-bottom:.9rem'>"
+        "Observatório Ambiental RMBH · Informado pelo município</div>"
+        "<div style='font-family:Georgia,serif;font-style:italic;font-weight:300;font-size:2.6rem;line-height:1.1'>Em breve</div>"
+        f"<div style='font-family:Georgia,serif;font-size:1.25rem;margin-top:.8rem'>O envio do formulário de {html.escape(cidade)} ainda não está ativo</div>"
+        "<p style='font-size:.95rem;color:rgba(240,235,224,.75);line-height:1.7;margin:1rem auto 0;max-width:30rem'>"
+        "Estamos estudando maneiras de receber o formulário <b style='color:#a8c5c0'>de forma segura</b>. "
+        "Aguarde a próxima atualização do projeto. Obrigado!</p>"
+        "<p style='font-family:monospace;font-size:.62rem;letter-spacing:.06em;color:#6b7a72;text-transform:uppercase;margin-top:1rem'>"
+        "Nenhum dado foi enviado ou guardado neste clique.</p></div>", unsafe_allow_html=True)
 
 
 def _mostrar(reg):
@@ -45,6 +63,8 @@ def render(*_args):
         alvo = st.selectbox("Formulário da cidade", sorted(MUNICIPIOS_TODOS.values()), key="informado_form_cidade")
         st.download_button(f"Baixar o formulário de {alvo} (PDF editável)", _pdf(alvo), f"formulario_{slug(alvo)}.pdf",
                            "application/pdf", icon=":material/download:", key="informado_baixar_cidade")
+        if st.button(f"Enviar formulário de {alvo}", icon=":material/send:", key="informado_enviar"):
+            _aviso_envio(alvo)
         st.caption("Cada cidade tem o seu arquivo, com o município travado. Não reaproveite o arquivo de uma cidade para outra: "
                    "o painel recusa arquivos alterados e avisa quando duas cidades têm respostas copiadas. "
                    "Nome, e-mail e telefone de quem preenche não são publicados.")
