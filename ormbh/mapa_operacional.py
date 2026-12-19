@@ -202,9 +202,17 @@ def _popup_meteorologico(nome, leitura):
     )
 
 
-def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidade=None):
-    """Mapa Leaflet 2D com LayerControl, bases Esri/OSM e pop-ups reais."""
+_CSS_3D = "<style>" + "".join(
+    f".ext{k}{{filter:{' '.join(['drop-shadow(0 3px 0 rgba(6,24,18,.95))'] * (1 + 2 * k))} drop-shadow(0 6px 5px rgba(0,0,0,.55));transition:filter .6s ease}}"
+    for k in range(5)) + ".leaflet-overlay-pane svg{overflow:visible}</style>"
+
+
+def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidade=None, em_3d=False):
+    """Mapa Leaflet com LayerControl, bases Esri/OSM e pop-ups reais. Com em_3d, os municípios ganham altura (extrusão por sombras CSS),
+    sem WebGL, e por isso aparecem em qualquer navegador."""
     mapa = folium.Map(location=[-19.90, -44.03], zoom_start=8.6, control_scale=True, tiles=None)
+    if em_3d:
+        mapa.get_root().header.add_child(folium.Element(_CSS_3D))
     folium.TileLayer(
         tiles=TILES["True color / imagem de satélite"],
         attr="Esri World Imagery",
@@ -231,10 +239,12 @@ def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidad
         else:
             nivel, tip = niveis.get(nome, (None, "Sem dados desta fonte"))
             cor = "#64748b" if nivel is None else "#%02x%02x%02x" % tuple(CORES_NIVEL[nivel][:3])
+        alt = 2 if camada == "Fronteiras" else (1 + nivel if nivel is not None else 0)
         folium.GeoJson(
             f["geometry"],
             name=nome,
-            style_function=lambda _feature, fill=cor: {"color": "#d8f3e6", "weight": 1.3, "fillColor": fill, "fillOpacity": 0.62},
+            style_function=lambda _feature, fill=cor, a=alt: {"color": "#d8f3e6", "weight": 1.3, "fillColor": fill, "fillOpacity": 0.62 if not em_3d else 0.85,
+                                                              **({"className": f"ext{a}"} if em_3d else {})},
             highlight_function=lambda _feature: {"color": "#ffffff", "weight": 3, "fillOpacity": 0.78},
             tooltip=folium.Tooltip(f"<b>{escape(nome)}</b><br>" + escape(str(tip)).replace("\n", "<br>")),
         ).add_to(fronteiras)
@@ -300,7 +310,7 @@ def _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidad
     # Ao clicar/abrir, o usuário vê as duas bases, as fronteiras e, quando ativa,
     # a camada de bolhas; o controle pode ser recolhido novamente pelo próprio Leaflet.
     folium.LayerControl(collapsed=True, position="topright").add_to(mapa)
-    st_folium(mapa, height=altura, use_container_width=True, returned_objects=[], key=f"{key}_leaflet_{base}_{int(bolhas)}_{camada}_{cidade or ''}")
+    st_folium(mapa, height=altura, use_container_width=True, returned_objects=[], key=f"{key}_leaflet_{base}_{int(bolhas)}_{camada}_{cidade or ''}_{int(em_3d)}")
 
 
 def abrir_camada(camada, cidade=None, key="mapa_op"):
@@ -338,8 +348,9 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
     elif camada != "Fronteiras" and not niveis:
         avisos.append("Esta fonte não respondeu agora. Os municípios ficam cinza; nada foi estimado.")
 
-    if not em_3d:
-        _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidade)
+    avancado = em_3d and st.checkbox("3D avançado (WebGL, pode ficar em branco em alguns navegadores)", key=f"{key}_3d_avancado")
+    if not avancado:
+        _render_2d(feicoes, camada, niveis, base, bolhas, altura, key, avisos, cidade, em_3d=em_3d)
         for aviso in avisos:
             st.warning(aviso)
     else:
@@ -408,8 +419,10 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
     if camada != "Fronteiras":
         st.markdown(_legenda_niveis(), unsafe_allow_html=True)
     nota = FONTE_CAMADA.get(camada, "Fronteiras oficiais do IBGE; cada cor identifica um município.")
-    if em_3d:
-        st.caption(f"{nota} Modo 3D: maquete sem mapa de fundo, para abrir em qualquer navegador; arraste com o botão direito (ou dois dedos) para girar e inclinar. Fronteiras: IBGE.")
+    if em_3d and not avancado:
+        st.caption(f"{nota} Modo 3D: a altura de cada município mostra o nível da camada (mais alto = nível maior). Funciona em qualquer navegador. Imagens: Esri. Fronteiras: IBGE.")
+    elif em_3d:
+        st.caption(f"{nota} 3D avançado: maquete sem mapa de fundo; arraste com o botão direito (ou dois dedos) para girar e inclinar. Fronteiras: IBGE.")
     else:
         st.caption(f"{nota} Imagens: Esri. Fronteiras: IBGE.")
     if camada != "Fronteiras":
