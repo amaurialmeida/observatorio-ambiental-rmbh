@@ -357,6 +357,9 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
             elevacao[nome] = elev
             registros.append({"type": "Feature", "geometry": f["geometry"], "properties": {"fill": cor, "elev": elev, "tip": tip}})
         camadas = [
+            # Chão escuro desenhado pelo próprio deck.gl: o 3D não depende de nenhum mapa de fundo externo (que deixava o mapa branco).
+            pdk.Layer("PolygonLayer", id="chao", data=[{"p": [[-46.4, -21.8], [-41.6, -21.8], [-41.6, -18.0], [-46.4, -18.0]]}],
+                      get_polygon="p", get_fill_color=[15, 50, 42, 255], stroked=False, pickable=False),
             pdk.Layer(
                 "GeoJsonLayer",
                 id="fronteiras",
@@ -368,7 +371,8 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
                 filled=True,
                 stroked=True,
                 extruded=True,
-                transitions={"getElevation": {"duration": 1400, "easing": "ease-in-out"}, "getFillColor": 900},
+                elevation_scale=2.5,
+                transitions={"getElevation": 1400, "getFillColor": 900},
                 wireframe=True,
                 get_elevation="properties.elev",
                 pickable=True,
@@ -395,8 +399,8 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
                     pts.append({"pos": f["ponto"] + [elevacao.get(f["nome"], 0) + 80], "cor": _cor_temp(t, temp_min, temp_max) + [245], "tip": f"{f['nome']}\nTemperatura atual: {t:.1f} °C"})
                 camadas.append(pdk.Layer("ScatterplotLayer", id="temperatura", data=pts, get_position="pos", get_fill_color="cor", get_radius=1700, radius_min_pixels=6, radius_max_pixels=13, stroked=True, get_line_color=[255, 255, 255, 240], line_width_min_pixels=1.5, pickable=True))
                 st.markdown(_legenda_temp(temp_min, temp_max), unsafe_allow_html=True)
-        # Base CARTO/OpenStreetMap do próprio pydeck (funcionava no Chrome do Windows 10); a base de satélite da Esri em 3D deixava o mapa branco.
-        deck = pdk.Deck(layers=camadas, map_style="light", tooltip={"text": "{tip}"}, initial_view_state=pdk.ViewState(latitude=-19.90, longitude=-44.03, zoom=8.6, pitch=55, bearing=-12))
+        # Sem mapa de fundo: as bases externas (Esri e CARTO) deixavam o 3D branco em alguns navegadores.
+        deck = pdk.Deck(layers=camadas, map_style=None, tooltip={"text": "{tip}"}, initial_view_state=pdk.ViewState(latitude=-19.90, longitude=-44.03, zoom=8.6, pitch=55, bearing=-12))
         st.pydeck_chart(deck, height=altura, key=f"{key}_deck_{int(bolhas)}")
         for aviso in avisos:
             st.warning(aviso)
@@ -405,7 +409,7 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
         st.markdown(_legenda_niveis(), unsafe_allow_html=True)
     nota = FONTE_CAMADA.get(camada, "Fronteiras oficiais do IBGE; cada cor identifica um município.")
     if em_3d:
-        st.caption(f"{nota} Modo 3D: base CARTO/OpenStreetMap; arraste com o botão direito (ou dois dedos) para girar e inclinar. Fronteiras: IBGE.")
+        st.caption(f"{nota} Modo 3D: maquete sem mapa de fundo, para abrir em qualquer navegador; arraste com o botão direito (ou dois dedos) para girar e inclinar. Fronteiras: IBGE.")
     else:
         st.caption(f"{nota} Imagens: Esri. Fronteiras: IBGE.")
     if camada != "Fronteiras":
