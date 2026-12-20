@@ -44,6 +44,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
         if problemas:
             st.warning("Fichas que não puderam ser lidas: " + "; ".join(f"{n} ({m})" for n, m in problemas))
 
+        busca = st.container()  # barra de busca no topo; preenchida depois do clique no mapa (o clique também troca o município)
         todas_lentes = list(LENTES) + list(LENTES_RISCO)
         c_mapa, c_perfil = st.columns([2.25, 1], gap="medium")
         with c_mapa:
@@ -96,7 +97,10 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
                            "Chuva: previsão do modelo Open-Meteo, não é medição; níveis aproximados (20, 50 e 100 mm/dia). "
                            "RMBH e Colar estão incluídos. O alerta oficial é do INMET, do Cemaden e da Defesa Civil.")
         with c_perfil:
-            nome_perfil = st.selectbox("Município em foco", opcoes_municipios, key="municipio_perfil_hex")
+            with busca:
+                nome_perfil = st.selectbox(":material/search: Buscar município", opcoes_municipios, key="municipio_perfil_hex",
+                                           help="Clique e digite as primeiras letras (por exemplo, \"Pedr\"): a lista mostra só os nomes que combinam. "
+                                                "O mapa e o perfil passam para o município escolhido.")
             with st.container(height=900, border=False):
                 exibir_perfil_municipal(nome_perfil, dados_ibge)
         coluna_lente = LENTES_RISCO[lente]["valor"] if risco else LENTES[lente][0]

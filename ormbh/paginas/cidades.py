@@ -25,7 +25,8 @@ def render(dados_ibge, *args):
         st.dataframe(tabela, width="stretch", hide_index=True)
     with col_side:
         padrao = nomes.index("Belo Horizonte") if "Belo Horizonte" in nomes else 0
-        nome = st.selectbox("Município em foco", nomes, index=padrao, key=f"cidade_foco_{filtro}")
+        nome = st.selectbox(":material/search: Buscar município", nomes, index=padrao, key=f"cidade_foco_{filtro}",
+                            help="Clique e digite as primeiras letras (por exemplo, \"Pedr\"): a lista mostra só os nomes que combinam.")
         recorte = df.loc[df["municipio"] == nome, "recorte"].iloc[0]
         st.markdown(f"<div class='profile-kicker'>★ MUNICÍPIO · {recorte}</div>", unsafe_allow_html=True)
         st.markdown(f"<div class='profile-name'>{nome}</div>", unsafe_allow_html=True)
