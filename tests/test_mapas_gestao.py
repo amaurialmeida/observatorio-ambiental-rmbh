@@ -101,3 +101,16 @@ def test_indicadores_e_urbano_sem_nomes_de_variavel():
         assert not at.exception, [e.value[:300] for e in at.exception]
         texto = " ".join(m.value for m in at.markdown)
         assert "populacao_2022" not in texto and "pib_total_mil_reais" not in texto and "vab_agropecuaria" not in texto
+
+
+def test_busca_de_municipio_no_monitoramento_territorial():
+    at = AppTest.from_file(str(RAIZ / "app.py"), default_timeout=180)
+    at.session_state["nav_principal"] = "Monitoramento Territorial"
+    at.session_state["visao_Monitoramento Territorial"] = "Mapa Hexagonal"
+    at.run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    caixa = at.selectbox(key="municipio_perfil_hex")
+    assert "Buscar município" in caixa.label and "Pedro Leopoldo" in caixa.options
+    caixa.select("Pedro Leopoldo").run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    assert at.session_state["municipio_perfil_hex"] == "Pedro Leopoldo"
