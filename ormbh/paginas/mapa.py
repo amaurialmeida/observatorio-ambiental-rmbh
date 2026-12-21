@@ -26,6 +26,10 @@ def _rotulo_lente(nome):
 
 
 def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, municipio_selecionado):
+    # As lentes passam para a linha de baixo quando faltam pixels, em vez de ficarem cortadas com degradê (mesmo jeito do Painel Geral).
+    st.markdown("<style>[data-testid='stButtonGroup'],[data-testid='stButtonGroup'] > div{display:flex !important;flex-wrap:wrap !important;"
+                "overflow:visible !important;-webkit-mask-image:none !important;mask-image:none !important;height:auto !important;"
+                "max-width:100% !important;gap:.35rem !important}[data-testid='stButtonGroup'] *{overflow:visible}</style>", unsafe_allow_html=True)
     st.markdown('<div class="section-title">Atlas de Inteligência Territorial · RMBH</div>', unsafe_allow_html=True)
     st.write("50 hexágonos de terra inspirados no Terra Brasilis, um para cada cidade: 34 da RMBH e 16 do Colar. "
              "Filtre o recorte, troque a lente e clique em uma célula para abrir o perfil municipal.")
