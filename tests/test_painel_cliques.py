@@ -82,3 +82,15 @@ def test_mapa_de_fronteiras_tem_botao_de_camadas_recolhido_e_nomes(monkeypatch):
     assert '"collapsed": true' in html
     assert html.count("L.control.layers") == 1
     assert "text-shadow" in html and html.count("Belo Horizonte") >= 3  # nome escrito no mapa, além do balão e do aviso
+
+
+def test_clique_no_ranking_marca_o_botao_de_chuva_nos_botoes_de_camada():
+    from streamlit.testing.v1 import AppTest
+    from pathlib import Path
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=180).run()
+    botoes = [b for b in at.button if str(b.key).startswith("rank_")]
+    assert botoes
+    botoes[0].click().run()
+    assert not at.exception, [e.value[:300] for e in at.exception]
+    assert at.session_state["mapa_op_camada"] == "Chuva"
+    assert any(g.value == "Chuva" for g in at.get("button_group"))
