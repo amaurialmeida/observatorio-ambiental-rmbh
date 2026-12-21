@@ -63,9 +63,11 @@ def _grafico_chuva(df, coluna):
                            marker_color="#76c997", marker_line_width=0,
                            hovertemplate="%{y}: %{x:.1f} mm<extra></extra>"))
     fig.update_layout(height=330, margin=dict(l=0, r=15, t=8, b=0), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#b8cbc5", size=11),
-                      xaxis=dict(title="mm de chuva", gridcolor="rgba(160,210,190,.12)", zeroline=False),
-                      yaxis=dict(showgrid=False))
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#ffffff", size=13),
+                      xaxis=dict(title=dict(text="<b>mm de chuva</b>", font=dict(color="#ffffff", size=13)), tickfont=dict(color="#ffffff", size=12),
+                                 gridcolor="rgba(160,210,190,.18)", zeroline=False),
+                      yaxis=dict(showgrid=False, tickfont=dict(color="#ffffff", size=13), tickmode="array",
+                                 tickvals=list(view["Município"]), ticktext=[f"<b>{m}</b>" for m in view["Município"]]))
     return fig
 
 
@@ -220,7 +222,7 @@ def render(dados_ibge, fontes_ibge, erros_ibge, total_populacao, total_pib, muni
             abas = st.tabs(list(colunas.values()))
             for aba, (coluna, rotulo) in zip(abas, colunas.items()):
                 with aba:
-                    st.plotly_chart(_grafico_chuva(tab, coluna), width="stretch", config={"displayModeBar": False})
+                    st.plotly_chart(_grafico_chuva(tab, coluna), width="stretch", config={"displayModeBar": False}, theme=None)
                     st.dataframe(tab[["Município", coluna]].sort_values(coluna, ascending=False), width="stretch", hide_index=True, height=220)
     aviso_limiares(curto=True)
     st.caption("Indicativo para apoio à decisão. O alerta oficial é o do INMET, do Cemaden e da Defesa Civil.")
