@@ -58,16 +58,20 @@ def _grafico_cobertura(valores):
 
 
 def _grafico_chuva(df, coluna):
+    """Barras com o nome do município e o valor escritos sempre (branco, negrito) sobre o início de cada barra; sem precisar passar o mouse."""
     view = df.dropna(subset=[coluna]).sort_values(coluna, ascending=False).head(10).sort_values(coluna)
+    maximo = float(view[coluna].max()) if len(view) else 1.0
     fig = go.Figure(go.Bar(x=view[coluna], y=view["Município"], orientation="h",
-                           marker_color="#76c997", marker_line_width=0,
+                           marker_color="#2f8f63", marker_line_width=0,
                            hovertemplate="%{y}: %{x:.1f} mm<extra></extra>"))
-    fig.update_layout(height=330, margin=dict(l=0, r=15, t=8, b=0), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#ffffff", size=13),
+    for nome, valor in zip(view["Município"], view[coluna]):
+        fig.add_annotation(x=0, y=nome, xref="x", yref="y", xanchor="left", yanchor="middle", showarrow=False, xshift=8,
+                           text=f"<b>{nome} · {valor:.1f} mm</b>".replace(".", ","), font=dict(color="#ffffff", size=14))
+    fig.update_layout(height=380, margin=dict(l=0, r=15, t=8, b=45), paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#ffffff", size=13), bargap=0.22,
                       xaxis=dict(title=dict(text="<b>mm de chuva</b>", font=dict(color="#ffffff", size=13)), tickfont=dict(color="#ffffff", size=12),
-                                 gridcolor="rgba(160,210,190,.18)", zeroline=False),
-                      yaxis=dict(showgrid=False, tickfont=dict(color="#ffffff", size=13), tickmode="array",
-                                 tickvals=list(view["Município"]), ticktext=[f"<b>{m}</b>" for m in view["Município"]]))
+                                 gridcolor="rgba(160,210,190,.18)", zeroline=False, range=[0, maximo * 1.05 if maximo else 1]),
+                      yaxis=dict(showgrid=False, showticklabels=False))
     return fig
 
 
