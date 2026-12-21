@@ -150,8 +150,12 @@ def _legenda_temp(minimo, maximo):
     )
 
 
-def _escolha(rotulo, opcoes, padrao, chave, formato=None):
+def _escolha(rotulo, opcoes, padrao, chave, formato=None, quebra=False):
+    """quebra=True usa botões que passam para a linha de baixo quando faltar espaço (nenhum fica escondido no celular nem no Windows)."""
     try:
+        if quebra:
+            v = st.pills(rotulo, opcoes, default=padrao, key=chave, format_func=formato or str, label_visibility="collapsed")
+            return v or padrao
         v = st.segmented_control(rotulo, opcoes, default=padrao, key=chave, format_func=formato or str, label_visibility="collapsed")
     except Exception:
         v = st.radio(rotulo, opcoes, horizontal=True, key=chave + "_r", format_func=formato or str, label_visibility="collapsed")
@@ -326,7 +330,7 @@ def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op")
     with c1:
         base = _escolha("Base do mapa", ["Satélite", "Terreno"], "Satélite", f"{key}_base", lambda b: ROTULO_BASE[b])
     with c2:
-        camada = _escolha("Camada de dados", CAMADAS, "Fronteiras", f"{key}_camada", lambda c: ROTULO_CAMADA[c])
+        camada = _escolha("Camada de dados", CAMADAS, "Fronteiras", f"{key}_camada", lambda c: ROTULO_CAMADA[c], quebra=True)
     t1, t2, _ = st.columns([1.2, 1, 2])
     bolhas = t1.toggle(":material/thermostat: Bolhas de temperatura", key=f"{key}_bolhas")
     em_3d = t2.toggle(":material/view_in_ar: 3D", key=f"{key}_3d")
