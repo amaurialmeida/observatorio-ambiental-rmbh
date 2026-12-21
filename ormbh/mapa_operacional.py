@@ -326,6 +326,10 @@ def abrir_camada(camada, cidade=None, key="mapa_op"):
 
 def render(chuva, dengue, ar, focos, tem_chave_firms, altura=560, key="mapa_op"):
     """Desenha os controles e o mapa; dados das camadas chegam já consultados pela página."""
+    # Os botões de camada passam para a linha de baixo quando faltam pixels, em vez de ficarem cortados com degradê.
+    st.markdown("<style>[data-testid='stButtonGroup'],[data-testid='stButtonGroup'] > div{display:flex !important;flex-wrap:wrap !important;"
+                "overflow:visible !important;-webkit-mask-image:none !important;mask-image:none !important;height:auto !important;"
+                "max-width:100% !important;gap:.35rem !important}[data-testid='stButtonGroup'] *{overflow:visible}</style>", unsafe_allow_html=True)
     c1, c2 = st.columns([1.1, 3])
     with c1:
         base = _escolha("Base do mapa", ["Satélite", "Terreno"], "Satélite", f"{key}_base", lambda b: ROTULO_BASE[b])
