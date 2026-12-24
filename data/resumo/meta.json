@@ -1,11 +1,11 @@
 {
- "gerado_em": "2026-12-24T14:55:46.295434+00:00",
+ "gerado_em": "2026-12-24T15:12:08.994380+00:00",
  "dia": "2026-12-24",
  "fontes_ok": {
   "chuva": true,
   "dengue": true,
   "ar": true,
-  "focos": false,
+  "focos": true,
   "avisos_inmet": true
  }
 }
