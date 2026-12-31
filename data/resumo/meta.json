@@ -1,8 +1,8 @@
 {
- "gerado_em": "2026-12-30T16:21:41.834313+00:00",
- "dia": "2026-12-30",
+ "gerado_em": "2026-12-31T16:36:49.378101+00:00",
+ "dia": "2026-12-31",
  "fontes_ok": {
-  "chuva": false,
+  "chuva": true,
   "dengue": true,
   "ar": true,
   "focos": true,
